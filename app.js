@@ -6,7 +6,7 @@
   var app = document.getElementById("app");
 
   // ---------- uložený stav ----------
-  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0,
+  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {},
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -116,7 +116,7 @@
   }
 
   // ---------- stav obrazovky ----------
-  var S = { view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, nextBig: 5, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
+  var S = { view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
 
   // ---------- vykreslení textu ke čtení ----------
   function cased(s) { return store.caps ? s.toLocaleUpperCase(store.lang) : s; }
@@ -166,15 +166,105 @@
     g.gain.setValueAtTime(0.0001, actx.currentTime + start);
     g.gain.exponentialRampToValueAtTime(0.22, actx.currentTime + start + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + dur);
-    o.connect(g); g.connect(actx.destination);
+    o.connect(g); g.connect(master);
     o.start(actx.currentTime + start); o.stop(actx.currentTime + start + dur + 0.05);
   }
   function play(notes) {
     if (!store.sound) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
+      wakeAudio();
       notes.forEach(function (n) { tone(n[0], n[1], n[2], n[3], n[4]); });
+    } catch (e) { /* zvuk není k dispozici */ }
+  }
+  var master = null, noiseBuf = null;
+  function wakeAudio() {
+    if (!actx) {
+      // iPhone: zvuk appky hrá aj pri stlmenom zvonení (vypína sa v nastaveniach appky)
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* nic */ }
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      setupAudio(actx);
+    }
+    if (actx.state !== "running") actx.resume();
+  }
+  function setupAudio(c) { // kompresor drží hlasné zvuky pokope, aby nepraskali
+    master = c.createDynamicsCompressor();
+    master.threshold.value = -14; master.ratio.value = 8;
+    var level = c.createGain(); level.gain.value = 0.7; master.connect(level); level.connect(c.destination);
+    noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  // Zvuky vozidiel. Časy sú v sekundách od začiatku, hlasitosť 0 až 1.
+  // Malý reproduktor telefónu nehrá hlboké tóny, preto má každý motor aj vyššie zložky a šum.
+  function env(start, dur, vol, attack) {
+    var g = actx.createGain(), a = actx.currentTime + start;
+    g.gain.setValueAtTime(0.0001, a);
+    g.gain.linearRampToValueAtTime(vol, a + Math.min(attack || 0.03, dur / 3));
+    g.gain.setValueAtTime(vol, a + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, a + dur);
+    return g;
+  }
+  function osc(type, f0, f1, start, dur, out) {
+    var o = actx.createOscillator(), a = actx.currentTime + start;
+    o.type = type; o.frequency.setValueAtTime(f0, a);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, a + dur);
+    o.connect(out); o.start(a); o.stop(a + dur + 0.05);
+    return o;
+  }
+  var VOICES = {
+    noise: function (out, start, dur, f0, f1, vol, q) { // fúkanie, para, dunenie
+      var b = actx.createBufferSource(), f = actx.createBiquadFilter(), g = env(start, dur, vol), a = actx.currentTime + start;
+      b.buffer = noiseBuf; b.loop = true; f.type = "bandpass"; f.Q.value = q || 0.8;
+      f.frequency.setValueAtTime(f0, a); f.frequency.exponentialRampToValueAtTime(f1, a + dur);
+      b.connect(f); f.connect(g); g.connect(out); b.start(a); b.stop(a + dur + 0.05);
+    },
+    horn: function (out, start, dur, freqs, vol) { // húkačka: rozladené píly cez filter
+      var f = actx.createBiquadFilter(), g = env(start, dur, vol / freqs.length);
+      f.type = "lowpass"; f.frequency.value = 2600; f.connect(g); g.connect(out);
+      freqs.forEach(function (x) { osc("sawtooth", x, x, start, dur, f); osc("sawtooth", x * 1.007, x * 1.007, start, dur, f); });
+    },
+    engine: function (out, start, dur, f0, f1, vol, beat) { // motor: bručí a chveje sa
+      var f = actx.createBiquadFilter(), g = env(start, dur, vol, 0.2), m = actx.createGain(), depth = actx.createGain();
+      f.type = "lowpass"; f.frequency.value = 1100; m.gain.value = 0.65; depth.gain.value = 0.35;
+      osc("sine", beat || 18, beat || 18, start, dur, depth); depth.connect(m.gain);
+      osc("sawtooth", f0, f1, start, dur, f); osc("square", f0 * 1.5, f1 * 1.5, start, dur, f);
+      f.connect(m); m.connect(g); g.connect(out);
+    },
+    siren: function (out, start, dur, lo, hi, step, vol) { // dvojtónová húkačka
+      var f = actx.createBiquadFilter(), g = env(start, dur, vol);
+      f.type = "lowpass"; f.frequency.value = 3200; f.connect(g); g.connect(out);
+      var o = osc("square", lo, lo, start, dur, f), a = actx.currentTime + start;
+      for (var k = 0; k * step < dur; k++) o.frequency.setValueAtTime(k % 2 ? hi : lo, a + k * step);
+    },
+    wail: function (out, start, dur, lo, hi, step, vol) { // kĺzavá siréna
+      var f = actx.createBiquadFilter(), g = env(start, dur, vol);
+      f.type = "lowpass"; f.frequency.value = 3200; f.connect(g); g.connect(out);
+      var o = osc("sawtooth", lo, lo, start, dur, f), a = actx.currentTime + start;
+      for (var k = 1; (k - 1) * step < dur; k++) o.frequency.linearRampToValueAtTime(k % 2 ? hi : lo, a + k * step);
+    },
+    bell: function (out, start, f, vol) { // zvonec električky
+      [1, 2.01, 2.76, 5.4].forEach(function (m, i) {
+        var g = actx.createGain(), a = actx.currentTime + start;
+        g.gain.setValueAtTime(vol / (i + 1), a); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.6 / (1 + i * 0.4));
+        osc("sine", f * m, f * m, start, 0.6, g); g.connect(out);
+      });
+    },
+    thud: function (out, start, vol) { // úder, tresk
+      VOICES.noise(out, start, 0.5, 900, 120, vol, 0.5);
+      var g = env(start, 0.4, vol, 0.005); osc("triangle", 190, 45, start, 0.4, g); g.connect(out);
+    },
+  };
+  function sfx(list, pan) { // pan 1: zvuk prejde zľava doprava, -1: sprava doľava
+    if (!store.sound) return;
+    try {
+      wakeAudio();
+      var out = master;
+      if (pan && actx.createStereoPanner) {
+        out = actx.createStereoPanner(); out.connect(master);
+        out.pan.setValueAtTime(-0.8 * pan, actx.currentTime);
+        out.pan.linearRampToValueAtTime(0.8 * pan, actx.currentTime + 2.4);
+      }
+      list.forEach(function (n) { VOICES[n[0]].apply(null, [out].concat(n.slice(1))); });
     } catch (e) { /* zvuk není k dispozici */ }
   }
   // Bežné „OK“: krátka melódia, zakaždým trochu iná, aby neomrzela.
@@ -222,17 +312,21 @@
     }
     if (!raf) raf = requestAnimationFrame(tick);
   }
-  function tick() {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    ctx.lineCap = "round";
+  var lastTs = 0, owed = 0, STEP = 1000 / 60;
+  function tick(ts) {
+    owed = lastTs ? Math.min(owed + ts - lastTs, STEP * 4) : STEP;
+    lastTs = ts;
+    while (owed > STEP * 0.9) { owed -= STEP; moveFx(); }
+    drawFx();
+    raf = sparks.length || sprites.length || flash > 0 ? requestAnimationFrame(tick) : 0;
+    if (!raf) { lastTs = 0; owed = 0; }
+  }
+  function moveFx() {
+    tint = null;
     sparks = sparks.filter(function (p) { return p.life > 0; });
     sparks.forEach(function (p) {
-      var px = p.x, py = p.y;
       p.vy += 0.16; p.vx *= 0.985; p.vy *= 0.985;
       p.x += p.vx; p.y += p.vy; p.life -= p.fade;
-      ctx.globalAlpha = Math.max(p.life, 0);
-      ctx.strokeStyle = p.c; ctx.lineWidth = p.w;
-      ctx.beginPath(); ctx.moveTo(px - p.vx, py - p.vy); ctx.lineTo(p.x, p.y); ctx.stroke();
     });
     sprites = sprites.filter(function (p) { return p.life > 0; });
     sprites.forEach(function (p) {
@@ -240,29 +334,95 @@
       if (p.step) p.step(p);
       p.x += p.vx; p.y += p.vy; p.vy += p.g || 0;
       p.life -= p.fade || 0;
-      ctx.globalAlpha = Math.max(Math.min(p.life, 1), 0);
-      ctx.save(); ctx.translate(p.x, p.y); if (p.rot) ctx.rotate(p.rot); if (p.flip) ctx.scale(-1, 1);
-      ctx.font = p.size + "px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(p.e, 0, 0); ctx.restore();
     });
-    if (flash > 0) { ctx.globalAlpha = flash; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, innerWidth, innerHeight); flash = Math.max(0, flash - 0.05); }
-    ctx.globalAlpha = 1;
-    raf = sparks.length || sprites.length || flash > 0 ? requestAnimationFrame(tick) : 0;
+    if (flash > 0) flash = Math.max(0, flash - 0.05);
   }
+  function drawFx() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (tint) { ctx.globalAlpha = 0.22; ctx.fillStyle = tint; ctx.fillRect(0, 0, innerWidth, innerHeight); }
+    ctx.lineCap = "round";
+    sparks.forEach(function (p) {
+      if (p.life <= 0) return;
+      ctx.globalAlpha = p.life;
+      ctx.strokeStyle = p.c; ctx.lineWidth = p.w;
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * 2, p.y - p.vy * 2); ctx.lineTo(p.x, p.y); ctx.stroke();
+    });
+    sprites.forEach(function (p) {
+      if (p.life <= 0) return;
+      ctx.globalAlpha = Math.min(p.life, 1);
+      ctx.save(); ctx.translate(p.x, p.y); if (p.rot) ctx.rotate(p.rot); if (p.flip) ctx.scale(-1, 1);
+      if (p.draw) p.draw(ctx, p); else glyph(p.e, p.size, 0, 0);
+      ctx.restore();
+    });
+    if (flash > 0) { ctx.globalAlpha = flash; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, innerWidth, innerHeight); }
+    ctx.globalAlpha = 1;
+  }
+  function glyph(e, size, x, y) {
+    ctx.font = size + "px system-ui, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#17233f";
+    ctx.fillText(e, x, y);
+  }
+  function clearFx() { sprites = []; sparks = []; tint = null; flash = 0; }
   function sprite(o) { o.t = 0; o.life = o.life || 1; sprites.push(o); if (!raf) raf = requestAnimationFrame(tick); }
 
-  // Väčšia oslava zhruba po každej piatej správnej položke. Najprv krátke napätie
+  // Väčšia oslava po každých `store.wow` správnych položkách. Najprv krátke napätie
   // (prečítané slovo sa roztrasie, bubnuje sa a vystrelí), potom veľké predstavenie, zakaždým iné. Skončí pred ďalším slovom.
   var W = function () { return innerWidth; }, H = function () { return innerHeight; };
-  var U = function () { return Math.min(innerWidth, innerHeight); };
-  var flash = 0;
-  function shake(kind, ms) {
-    var a = document.getElementById("app");
-    a.classList.remove("shake", "rumble"); void a.offsetWidth; a.classList.add(kind);
-    setTimeout(function () { a.classList.remove(kind); }, ms);
+  // Mierka vozidiel: na ležato ju určuje výška, na stojato šírka; má vyplniť veľkú časť obrazovky.
+  var U = function () { return Math.min(innerWidth * 1.3, innerHeight * 1.45); };
+  var flash = 0, lastFlash = 0, tint = null;
+  function blink(v) { // záblesk najviac dvakrát za sekundu, rýchle blikanie deťom neprospieva
+    var now = Date.now();
+    if (now - lastFlash < 500) return;
+    lastFlash = now; flash = v;
   }
-  function boom(x, y, n, power) { burst(x, y, n, power); flash = 0.55; play([[110, 0, 0.35, "sawtooth", 40], [70, 0.02, 0.5, "square", 35]]); }
+  // Otras obrazovky: druh určí len to, či je krátky alebo dlhý; konkrétny pohyb je zakaždým iný.
+  var MOVES = { shake: ["shake", "knock", "tilt", "punch"], rumble: ["rumble", "pulse", "sway", "bounce"] };
+  var moveBag = { shake: [], rumble: [] }, moveTimer = 0;
+  function shake(kind, ms) {
+    var a = document.getElementById("app"), all = MOVES.shake.concat(MOVES.rumble);
+    if (!moveBag[kind].length) moveBag[kind] = shuffle(MOVES[kind].slice());
+    var move = moveBag[kind].pop();
+    a.classList.remove.apply(a.classList, all); void a.offsetWidth; a.classList.add(move);
+    clearTimeout(moveTimer);
+    moveTimer = setTimeout(function () { a.classList.remove(move); }, kind === "shake" ? Math.max(ms, 480) : ms);
+  }
+  function boom(x, y, n, power) { burst(x, y, n, power); blink(0.5); sfx([["thud", 0, 0.8]]); }
+  // Prejazd vozidla sprava doľava so zastávkou v strede: príde, v čase stojí niečo urobí, odíde.
+  function visit(p, y, sz, stopFrom, stopTo, end) {
+    var t = p.t, e, x0 = W() + sz, xm = W() * 0.5, x1 = -sz;
+    if (t < stopFrom) { e = t / stopFrom; p.x = x0 + (xm - x0) * (1 - Math.pow(1 - e, 2)); }
+    else if (t < stopTo) p.x = xm;
+    else { e = (t - stopTo) / (end - stopTo); p.x = xm + (x1 - xm) * e * e; }
+    p.y = y + (t < stopFrom || t > stopTo ? Math.sin(t / 2) * 3 : 0);
+    if (t > end) p.life = 0;
+  }
+  function smoke(x, y, size, vx, vy) { sprite({ e: "💨", size: size, x: x, y: y, vx: vx, vy: vy, fade: 0.03, step: function (q) { q.size *= 1.03; } }); }
+  // Popelářske auto (emoji preň nie je): oranžové, s majákom, vzadu vyklápa popolnicu.
+  function drawGarbage(c, p) {
+    var s = p.size, k = p.lift || 0;
+    function box(col, x, y, w, h) { c.fillStyle = col; c.fillRect(x * s, y * s, w * s, h * s); }
+    function poly(col, pts) { c.fillStyle = col; c.beginPath(); pts.forEach(function (q, i) { c[i ? "lineTo" : "moveTo"](q[0] * s, q[1] * s); }); c.closePath(); c.fill(); }
+    box("#3a4256", -0.48, 0.17, 0.94, 0.06);
+    poly("#f07d1a", [[-0.2, -0.3], [0.3, -0.3], [0.36, -0.2], [0.36, 0.18], [-0.2, 0.18]]);
+    box("#ffffff", -0.2, 0.06, 0.56, 0.035);
+    poly("#c95f0c", [[0.32, -0.27], [0.47, -0.1], [0.47, 0.18], [0.32, 0.18]]);
+    poly("#f59a3c", [[-0.22, -0.2], [-0.42, -0.2], [-0.49, 0], [-0.49, 0.18], [-0.22, 0.18]]);
+    poly("#bfe3ff", [[-0.27, -0.15], [-0.4, -0.15], [-0.45, 0], [-0.27, 0]]);
+    box("#fff3b0", -0.49, 0.07, 0.03, 0.05);
+    c.fillStyle = Math.floor(p.t / 15) % 2 ? "#ffe25a" : "#e08a00"; c.beginPath(); c.arc(-0.32 * s, -0.21 * s, 0.035 * s, Math.PI, 0); c.fill();
+    glyph("♻️", s * 0.2, 0.07 * s, -0.12 * s);
+    [-0.34, 0.1, 0.3].forEach(function (x) {
+      c.fillStyle = "#1d2333"; c.beginPath(); c.arc(x * s, 0.24 * s, 0.085 * s, 0, 7); c.fill();
+      c.fillStyle = "#aab3c5"; c.beginPath(); c.arc(x * s, 0.24 * s, 0.035 * s, 0, 7); c.fill();
+    });
+    if (p.bin) { // popolnica sa zdvihne a preklopí do auta
+      c.save(); c.translate((0.56 - k * 0.04) * s, (0.2 - k * 0.36) * s); c.rotate(-2.1 * k);
+      poly("#2f6b3c", [[-0.07, -0.2], [0.09, -0.2], [0.07, 0.1], [-0.05, 0.1]]);
+      c.save(); c.translate(0.1 * s, -0.2 * s); c.rotate(1.6 * k); box("#235230", -0.19, -0.035, 0.2, 0.035); c.restore();
+      c.restore();
+    }
+  }
   var EFFECTS = {
     raketa: function () { // obrovská raketa preletí šikmo cez celú obrazovku a vybuchne
       var u = U(), x0 = -u * 0.3, y0 = H() + u * 0.3, x1 = W() + u * 0.3, y1 = -u * 0.3, N = 80;
@@ -277,7 +437,7 @@
           if (p.t > N + 10) p.life = 0;
         } });
       shake("rumble", 1400);
-      play([[90, 0, 1.3, "sawtooth", 1600], [60, 0, 1.3, "square", 300]]);
+      sfx([["noise", 0, 1.7, 350, 2600, 0.7], ["engine", 0, 1.6, 90, 460, 0.4, 30]], 1);
     },
     vlak: function () { // veľký vlak prejde cez obrazovku, zem sa trasie
       var u = U(), sz = u * 0.34, y = H() * 0.62, cars = ["🚂", "🚃", "🚃", "🚃"], v = (W() + sz * 5) / 120;
@@ -290,9 +450,9 @@
           } });
       });
       shake("rumble", 2000);
-      var n = [[880, 0, 0.35, "sine"], [1109, 0, 0.35, "sine"], [880, 0.42, 0.6, "sine"], [1109, 0.42, 0.6, "sine"]];
-      for (var k = 0; k < 10; k++) n.push([70, 0.2 + k * 0.18, 0.09, "square"]);
-      play(n);
+      var n = [["horn", 0, 0.4, [622, 740, 932], 0.5], ["noise", 0, 0.4, 2600, 2400, 0.15], ["horn", 0.5, 0.8, [622, 740, 932], 0.55], ["noise", 0.5, 0.8, 2600, 2400, 0.2]];
+      for (var k = 0; k < 13; k++) n.push(["noise", 0.1 + k * 0.17, 0.12, 700, 260, k % 2 ? 0.45 : 0.7]);
+      sfx(n, 1);
     },
     kamion: function () { // obrovský kamión prefrčí sprava doľava a dvakrát zatrúbi
       var u = U(), sz = u * 0.55, y = H() * 0.62, v = -(W() + sz * 2) / 110;
@@ -300,10 +460,11 @@
         step: function (p) {
           p.y = y + Math.sin(p.t / 1.8) * 4;
           if (p.t % 4 === 0) sprite({ e: "💨", size: sz * 0.3, x: p.x + sz * 0.45, y: p.y + sz * 0.3, vx: 3, vy: -1, fade: 0.03, step: function (q) { q.size *= 1.03; } });
-          if (p.t === 30 || p.t === 52) shake("shake", 350);
+          if (p.t === 28) shake("shake", 350);
+          if (p.t === 60) shake("rumble", 800);
           if (p.x < -sz) p.life = 0;
         } });
-      play([[330, 0.45, 0.28, "square"], [415, 0.45, 0.28, "square"], [330, 0.82, 0.4, "square"], [415, 0.82, 0.4, "square"]]);
+      sfx([["engine", 0, 2.3, 85, 120, 0.5, 14], ["noise", 0, 2.3, 260, 420, 0.3], ["horn", 0.45, 0.28, [233, 294, 370], 0.6], ["horn", 0.85, 0.8, [233, 294, 370], 0.7]], -1);
     },
     dort: function () { // obrovská torta vyskočí zdola a z rohov vystrelia konfety
       var u = U(), cy = H() * 0.5, sz = u * 0.6;
@@ -313,7 +474,7 @@
           p.y = cy + (H() * 0.5 + sz) * (1 - k) - Math.sin(Math.min(p.t / 40, 1) * Math.PI * 3) * 30 * (p.t > 22 ? 1 : 0) * Math.max(0, 1 - (p.t - 22) / 40);
           p.rot = Math.sin(p.t / 6) * 0.06;
           if (p.t === 22) {
-            flash = 0.4; shake("shake", 400);
+            blink(0.4); shake("shake", 400); sfx([["thud", 0, 0.5]]);
             [[0, H()], [W(), H()]].forEach(function (c, s) {
               for (var i = 0; i < 160; i++) {
                 var a = -Math.PI / 2 + (s ? -1 : 1) * (0.25 + Math.random() * 0.55), sp = 10 + Math.random() * 12;
@@ -332,6 +493,7 @@
         setTimeout(function () {
           var x = W() * (0.18 + Math.random() * 0.64), y = H() * (0.15 + Math.random() * 0.3);
           boom(x, y, i === 4 ? 320 : 160, i === 4 ? 17 : 13);
+          if (i === 0) shake("rumble", 900);
           if (i === 4) shake("shake", 450);
         }, d);
       });
@@ -349,6 +511,7 @@
             } });
         })(i);
       }
+      shake("rumble", 1200);
       play([[523, 0, 0.12], [659, 0.1, 0.12], [784, 0.2, 0.12], [1047, 0.3, 0.3], [1319, 0.45, 0.4]]);
     },
     // --- ďalšie dopravné prostriedky (želanie rodiča po prvom behu) ---
@@ -356,10 +519,11 @@
       var u = U(), sz = u * 0.45, y0 = H() * 0.32, N = 120;
       sprite({ e: "✈️", size: sz, x: -sz, y: y0 + sz * 0.3, vx: (W() + sz * 2) / N, vy: -sz * 0.6 / N, rot: Math.PI / 4 - 0.25, fade: 0,
         step: function (p) {
-          for (var i = 0; i < 3; i++) sparks.push({ x: p.x - sz * 0.35, y: p.y + sz * 0.12 + (Math.random() - 0.5) * 6, vx: -0.5, vy: 0, life: 1, fade: 0.012, c: "#ffffff", w: 7 });
+          for (var i = 0; i < 3; i++) sparks.push({ x: p.x - sz * 0.35, y: p.y + sz * 0.12 + (Math.random() - 0.5) * 6, vx: -0.5, vy: 0, life: 1, fade: 0.025, c: "#ffffff", w: 10 });
           if (p.x > W() + sz) p.life = 0;
         } });
-      play([[140, 0, 1.8, "sawtooth", 180], [70, 0, 1.8, "triangle", 90]]);
+      shake("rumble", 1700);
+      sfx([["noise", 0, 2.2, 500, 1500, 0.8], ["engine", 0, 2.2, 190, 130, 0.35, 40], ["noise", 0.4, 1.4, 2600, 900, 0.25]], 1);
     },
     stihacka: function () { // tri stíhačky prefrčia, potom tresk zvukovej bariéry
       var u = U(), sz = u * 0.26, N = 55;
@@ -372,10 +536,10 @@
             if (p.x > W() + sz * 2) p.life = 0;
           } });
       });
-      play([[1800, 0, 0.7, "sawtooth", 200]]);
+      sfx([["noise", 0, 0.8, 3200, 700, 0.9], ["engine", 0, 0.8, 520, 180, 0.3, 45]], 1);
     },
     titanic: function () { // obrovská loď sa pomaly preplaví po vlnách a zatrúbi
-      var u = U(), sz = u * 0.62, y = H() * 0.66, N = 150;
+      var u = U(), sz = u * 0.62, y = H() * 0.66, N = 128;
       for (var w = 0; w < 7; w++) (function (w) {
         sprite({ e: "🌊", size: u * 0.2, x: W() * (w / 6), y: y + sz * 0.32, vx: 0, vy: 0, fade: 0,
           step: function (p) { p.y = y + sz * 0.32 + Math.sin(p.t / 8 + w) * 6; if (p.t > N) p.life -= 0.08; } });
@@ -386,7 +550,7 @@
           if (p.t % 7 === 0) sprite({ e: "💨", size: sz * 0.25, x: p.x + sz * 0.05, y: p.y - sz * 0.45, vx: 1.5, vy: -2, fade: 0.025, step: function (q) { q.size *= 1.02; } });
           if (p.x < -sz * 0.6) p.life = 0;
         } });
-      play([[98, 0.1, 0.9, "sawtooth"], [147, 0.1, 0.9, "triangle"], [98, 1.15, 0.9, "sawtooth"], [147, 1.15, 0.9, "triangle"]]);
+      sfx([["horn", 0.1, 0.95, [110, 165, 220], 0.8], ["horn", 1.2, 1.1, [110, 165, 220], 0.8], ["noise", 0, 2.4, 500, 800, 0.25]], -1);
       shake("rumble", 900);
     },
     autobus: function () { // autobus prijde na zastávku, cinkne dverami a odíde
@@ -401,17 +565,20 @@
           p.y = y + (t < 45 || t > 90 ? Math.sin(t / 2) * 2 : 0);
           if (t > 140) p.life = 0;
         } });
-      play([[110, 0, 0.5, "square", 70]]);
+      shake("rumble", 700);
+      sfx([["engine", 0, 0.75, 130, 70, 0.5, 14], ["noise", 0.7, 0.25, 3000, 1800, 0.35], ["engine", 1.5, 0.9, 75, 150, 0.5, 14]], -1);
     },
     trolejbus: function () { // trolejbus prefrčí a z tyčí na streche lietajú iskry
       var u = U(), sz = u * 0.5, y = H() * 0.62;
       sprite({ e: "🚎", size: sz, x: W() + sz * 0.7, y: y, vx: -(W() + sz * 1.4) / 115, vy: 0, fade: 0,
         step: function (p) {
           if (p.t % 2 === 0) for (var k = 0; k < 5; k++) sparks.push({ x: p.x + sz * 0.1, y: p.y - sz * 0.5, vx: (Math.random() - 0.3) * 6, vy: -Math.random() * 5, life: 1, fade: 0.04, c: Math.random() < 0.5 ? "#7fd6ff" : "#ffffff", w: 3 });
-          if (p.t % 25 === 0) { flash = 0.18; play([[2400, 0, 0.06, "square", 900]]); }
+          if (p.t % 25 === 0) { blink(0.18); sfx([["noise", 0, 0.09, 4500, 2500, 0.6]]); }
           p.y = y + Math.sin(p.t / 2) * 2;
           if (p.x < -sz) p.life = 0;
         } });
+      shake("rumble", 1300);
+      sfx([["engine", 0, 2, 260, 520, 0.25, 50], ["noise", 0, 2, 500, 700, 0.3], ["horn", 0.4, 0.3, [349, 440], 0.45]], -1);
     },
     tramvaj: function () { // tramvaj s dvoma vozňami prejde a zvoní „cink cink“
       var u = U(), sz = u * 0.36, y = H() * 0.63, v = (W() + sz * 3) / 125;
@@ -419,7 +586,9 @@
         sprite({ e: "🚋", size: sz, x: W() + sz * 0.6 + i * sz * 0.95, y: y, vx: -v, vy: 0, fade: 0,
           step: function (p) { p.y = y + Math.sin(p.t / 2 + i) * 1.5; if (p.x < -sz) p.life = 0; } });
       });
-      play([[1568, 0.1, 0.15, "triangle"], [1568, 0.3, 0.15, "triangle"], [1568, 1.3, 0.15, "triangle"], [1568, 1.5, 0.15, "triangle"]]);
+      var b = [["noise", 0, 2.2, 350, 500, 0.45], ["engine", 0, 2.2, 150, 240, 0.25, 22]];
+      [0.1, 0.28, 0.46, 1.3, 1.48].forEach(function (x) { b.push(["bell", x, 1480, 0.4]); });
+      sfx(b, -1);
       shake("rumble", 1600);
     },
     metro: function () { // metro vyletí z tunela: najprv znak M, potom rýchly vlak a fúkne vietor
@@ -433,7 +602,7 @@
             if (p.x > W() + sz * 6) p.life = 0;
           } });
       });
-      setTimeout(function () { shake("rumble", 1000); play([[900, 0, 0.9, "sawtooth", 120]]); }, 450);
+      setTimeout(function () { shake("rumble", 1000); sfx([["noise", 0, 1.3, 2200, 350, 0.9], ["engine", 0, 1.2, 320, 160, 0.35, 35]], 1); }, 450);
       play([[659, 0, 0.18], [523, 0.2, 0.3]]); // „pozor, dveře se zavírají“ ding-dong
     },
     iveco: function () { // dodávka Iveco zastaví, zatrúbi a vyhodí balíky
@@ -444,7 +613,7 @@
           if (t < 40) { e = t / 40; p.x = x0 + (xm - x0) * (1 - Math.pow(1 - e, 2)); }
           else if (t < 85) {
             p.x = xm;
-            if (t === 42) { play([[392, 0, 0.18, "square"], [494, 0, 0.18, "square"], [392, 0.24, 0.3, "square"], [494, 0.24, 0.3, "square"]]); shake("shake", 300); }
+            if (t === 42) { sfx([["horn", 0, 0.18, [392, 494], 0.55], ["horn", 0.26, 0.4, [392, 494], 0.6]]); shake("shake", 300); }
             if (t === 50) for (var k = 0; k < 6; k++) sprite({ e: "📦", size: u * (0.1 + Math.random() * 0.06), x: p.x + sz * 0.2, y: p.y - sz * 0.1,
               vx: 2 + Math.random() * 7, vy: -9 - Math.random() * 6, g: 0.5, rot: 0, fade: 0.012, step: function (q) { q.rot += 0.12; if (q.y > H() * 0.75) { q.y = H() * 0.75; q.vy *= -0.45; q.vx *= 0.7; } } });
           }
@@ -452,13 +621,92 @@
           p.y = y + (t < 40 || t > 85 ? Math.sin(t / 2) * 2 : 0);
           if (t > 135) p.life = 0;
         } });
-      play([[120, 0, 0.5, "square", 80]]);
+      sfx([["engine", 0, 0.7, 140, 80, 0.5, 16], ["engine", 1.4, 0.9, 80, 170, 0.5, 16]], -1);
+    },
+    // --- ďalšie vozidlá (želanie rodiča po druhom čítaní) ---
+    vrtulnik: function () { // vrtuľník priletí, chvíľu visí v strede, rozfúka všetko okolo a odletí
+      var u = U(), sz = u * 0.5, y = H() * 0.42;
+      sprite({ e: "🚁", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 45, 95, 145);
+          p.y = y + Math.sin(p.t / 7) * sz * 0.06 - (p.t > 95 ? Math.pow((p.t - 95) / 50, 2) * H() * 0.4 : 0);
+          p.rot = p.t < 45 ? -0.14 * (1 - p.t / 45) : p.t < 95 ? Math.sin(p.t / 6) * 0.05 : -0.2;
+          for (var k = 0; k < 4; k++) { // vietor od vrtule
+            var side = Math.random() < 0.5 ? -1 : 1;
+            sparks.push({ x: p.x + side * sz * 0.2, y: p.y + sz * 0.5, vx: side * (6 + Math.random() * 10), vy: -Math.random() * 2, life: 0.8, fade: 0.04, c: Math.random() < 0.5 ? "#ffffff" : "#9cc3f0", w: 3 + Math.random() * 4 });
+          }
+        } });
+      shake("rumble", 2000);
+      var n = [["engine", 0, 2.4, 170, 190, 0.3, 13]];
+      for (var k = 0; k < 30; k++) n.push(["noise", k * 0.08, 0.07, 900, 350, k < 5 || k > 25 ? 0.4 : 0.85]);
+      sfx(n, -1);
+    },
+    konvoj: function () { // tri obrovské nákladiaky za sebou, každý zatrúbi inak
+      var u = U(), sz = u * 0.5, y = H() * 0.6, v = -(W() + sz * 4) / 135;
+      ["🚛", "🚚", "🚛"].forEach(function (e, i) {
+        sprite({ e: e, size: sz, x: W() + sz * (0.6 + i * 1.08), y: y, vx: v, vy: 0, fade: 0,
+          step: function (p) { p.y = y + Math.sin(p.t / 1.8 + i * 2) * 4; if (p.t % 8 === i) smoke(p.x + sz * 0.5, p.y + sz * 0.3, sz * 0.22, 3, -1); if (p.x < -sz) p.life = 0; } });
+      });
+      shake("rumble", 2200);
+      sfx([["engine", 0, 2.5, 80, 105, 0.55, 12], ["noise", 0, 2.5, 220, 380, 0.4], ["horn", 0.3, 0.5, [185, 233, 294], 0.6], ["horn", 1, 0.45, [277, 349], 0.55], ["horn", 1.65, 0.7, [147, 185, 220], 0.7]], -1);
+    },
+    popelari: function () { // popeláři: zastavia, vyklopia popolnicu a idú ďalej
+      var u = U(), sz = u * 0.62, y = H() * 0.56;
+      sprite({ size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0, bin: true, draw: drawGarbage,
+        step: function (p) {
+          visit(p, y, sz, 35, 100, 148);
+          var t = p.t;
+          p.lift = t < 42 ? 0 : t < 62 ? (t - 42) / 20 : t < 78 ? 1 + Math.sin(t) * 0.04 : t < 95 ? 1 - (t - 78) / 17 : 0;
+          if (t === 64) { shake("shake", 400); sfx([["thud", 0, 0.7], ["thud", 0.18, 0.5]]); }
+          if (t >= 62 && t < 76 && t % 3 === 0) sprite({ e: ["📦", "🍌", "🥫", "📰", "🍎"][(t / 3 | 0) % 5], size: sz * 0.13, x: p.x + sz * 0.5, y: p.y - sz * 0.3, vx: -1 - Math.random() * 4, vy: -5 - Math.random() * 5, g: 0.5, fade: 0.02, step: function (q) { q.rot = (q.rot || 0) + 0.15; } });
+        } });
+      shake("rumble", 600);
+      sfx([["engine", 0, 0.7, 120, 75, 0.5, 13], ["engine", 0.7, 0.9, 210, 300, 0.3, 24], ["noise", 0.65, 0.3, 2800, 1500, 0.4], ["engine", 1.6, 0.9, 75, 140, 0.55, 13]], -1);
+    },
+    sanitka: function () { // sanitka s majákom prefrčí
+      var u = U(), sz = u * 0.56, y = H() * 0.6;
+      sprite({ e: "🚑", size: sz, x: W() + sz * 0.7, y: y, vx: -(W() + sz * 1.6) / 125, vy: 0, fade: 0,
+        step: function (p) {
+          p.y = y + Math.sin(p.t / 2) * 3;
+          tint = Math.floor(p.t / 20) % 2 ? "#2f62d0" : null;
+          if (p.x < -sz) p.life = 0;
+        } });
+      shake("rumble", 1500);
+      sfx([["siren", 0, 2.2, 660, 880, 0.3, 0.3], ["engine", 0, 2.2, 150, 190, 0.3, 20], ["noise", 0.3, 1.6, 500, 800, 0.25]], -1);
+    },
+    policie: function () { // dve policajné autá v naháňačke, svetlo sa strieda modrá a červená
+      var u = U(), sz = u * 0.46, y = H() * 0.6, v = -(W() + sz * 2.8) / 105;
+      [0, 1].forEach(function (i) {
+        sprite({ e: i ? "🚓" : "🚔", size: sz, x: W() + sz * (0.6 + i * 1.15), y: y, vx: v, vy: 0, fade: 0,
+          step: function (p) {
+            p.y = y + Math.sin(p.t / 1.7 + i) * 4;
+            if (i) tint = Math.floor(p.t / 20) % 2 ? "#2f62d0" : "#ee5a43";
+            if (p.t % 6 === 0) smoke(p.x + sz * 0.5, p.y + sz * 0.3, sz * 0.2, 4, -0.5);
+            if (p.x < -sz) p.life = 0;
+          } });
+      });
+      shake("rumble", 1700);
+      sfx([["wail", 0, 2, 600, 1250, 0.32, 0.35], ["engine", 0, 2, 190, 260, 0.35, 26], ["noise", 1.1, 0.5, 2600, 1900, 0.35, 4]], -1);
+    },
+    hasici: function () { // hasiči zastavia a striekajú vodu cez celú obrazovku
+      var u = U(), sz = u * 0.56, y = H() * 0.62;
+      sprite({ e: "🚒", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 35, 105, 148);
+          tint = Math.floor(p.t / 20) % 2 ? "#2f62d0" : null;
+          if (p.t > 38 && p.t < 102) for (var k = 0; k < 7; k++) {
+            var a = -2.2 - Math.sin(p.t / 14) * 0.35 + (Math.random() - 0.5) * 0.16, sp = 13 + Math.random() * 5;
+            sparks.push({ x: p.x - sz * 0.1, y: p.y - sz * 0.38, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, fade: 0.018, c: Math.random() < 0.6 ? "#4da3ff" : "#d8efff", w: 4 + Math.random() * 6 });
+          }
+        } });
+      shake("rumble", 1300);
+      sfx([["siren", 0, 1.1, 440, 587, 0.35, 0.4], ["engine", 0, 0.7, 120, 80, 0.4, 14], ["noise", 0.65, 1.15, 3000, 2600, 0.5], ["siren", 1.75, 0.75, 440, 587, 0.35, 0.35]], -1);
     },
   };
   var effectBag = [], lastEffect = "";
   window.__fx = function (n) { if (EFFECTS[n]) EFFECTS[n](); }; // na skúšanie efektov z konzoly
   var TENSE_MS = 520; // napätie pred predstavením
-  var SHOW_MS = TENSE_MS + 2600; // napätie + predstavenie; ďalšie slovo príde až potom
+  var SHOW_MS = TENSE_MS + 2800; // napätie + predstavenie; ďalšie slovo príde až potom
   function celebrate() {
     if (!effectBag.length) {
       effectBag = shuffle(Object.keys(EFFECTS));
@@ -554,9 +802,31 @@
     return '<section class="week" aria-label="' + esc(t("week")) + '"><div class="days">' + cells + "</div>" +
       "<p>" + esc(n ? t("weekCount", { n: n, dni: dni }) : t("weekCount0")) + "</p></section>";
   }
+  // Šablóna trasy (kuriér, vlak, lietadlo): vozidlo, texty a zastávky z content.js. Rodič môže
+  // pri každej prepísať zastávky; každá si pamätá, kde vozidlo stojí.
+  // Kuriér má zastávky a pozíciu na pôvodnom mieste (route, trip), aby sa nestratil starý postup.
+  function routeKind() { return L().ui.routes[store.routeKind] ? store.routeKind : "kuryr"; }
+  function routeT() { return L().ui.routes[routeKind()]; }
+  function ownStops() {
+    var k = routeKind();
+    return (k === "kuryr" ? store.route && store.route[store.lang] : (store.routes || {})[store.lang + "/" + k]) || "";
+  }
+  function setOwnStops(v) {
+    var k = routeKind();
+    if (k === "kuryr") { store.route = store.route || {}; store.route[store.lang] = v; }
+    else store.routes[store.lang + "/" + k] = v;
+  }
+  function trip() { var k = routeKind(); return (k === "kuryr" ? store.trip : store.trips[k]) || 0; }
+  function moveTrip() { var k = routeKind(); if (k === "kuryr") store.trip = trip() + 1; else store.trips[k] = trip() + 1; }
+  function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; }); }
+  function stopLabel(lab, x, y, up) { // dlhý názov na dva riadky, aby sa nebil so susedným
+    var at = lab.length > 9 ? lab.lastIndexOf(" ") : -1;
+    if (at < 0) return '<text x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(lab) + "</text>";
+    return '<text x="' + x + '" y="' + (up ? y - 34 : y) + '" text-anchor="middle"><tspan x="' + x + '">' + esc(lab.slice(0, at)) +
+      '</tspan><tspan x="' + x + '" dy="34">' + esc(lab.slice(at + 1)) + "</tspan></text>";
+  }
   function routeStops() {
-    var own = store.route && store.route[store.lang];
-    return (own || t("routeDefault")).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    return (ownStops() || routeT().stops).split(",").map(function (x) { return x.trim(); }).filter(Boolean);
   }
   // Trasa kuriéra: po každej dokončenej jazde dodávka popojde o jednu zastávku.
   // Na konci trasy sa otočí a ide späť, ako autobus. Nezávisí od levelu.
@@ -575,30 +845,35 @@
   function routeHtml(fromPos) { // fromPos >= 0: dodávka sa animovane presunie z tejto pozície na aktuálnu
     var stops = routeStops(), n = stops.length;
     if (!n) return "";
-    var now = tripAt(store.trip, n), pts = stops.map(function (_, i) { return stopXY(i, n); });
+    var now = tripAt(trip(), n), rt = routeT(), pts = stops.map(function (_, i) { return stopXY(i, n); });
     var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
     var lo = now.back ? now.i : 0, hi = now.back ? n - 1 : now.i;
     var dd = pts.slice(lo, hi + 1).map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
     var dots = pts.map(function (p, i) {
       var cur = i === now.i, lab = stops[i], below = p[1] > 150;
       return '<g class="stopg' + (cur ? " cur" : "") + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (cur ? 20 : 14) + '"/>' +
-        '<text x="' + p[0] + '" y="' + (below ? p[1] + 58 : p[1] - 34) + '" text-anchor="middle">' + esc(lab) + "</text></g>";
+        stopLabel(lab, p[0], below ? p[1] + 58 : p[1] - 34, !below) + "</g>";
     }).join("");
     var cur = pts[now.i], from = fromPos >= 0 ? pts[tripAt(fromPos, n).i] : cur;
     var row0 = now.i < Math.ceil(n / 2) && !(now.i === Math.ceil(n / 2) - 1 && !now.back && n > 1 && false);
-    var flip = row0 !== now.back ? " flip" : ""; // dodávka (emoji smeruje doľava) sa otočí podľa smeru jazdy
-    return '<section class="route" aria-label="' + esc(t("sRoute")) + '">' +
-      '<p class="route-title">' + esc(t(now.back ? "routeBack" : "routeNow", { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
-      '<svg viewBox="-40 -10 1080 350" role="img">' +
+    var right = row0 !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
+    var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
+    return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
+      '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
+      '<svg viewBox="-50 -30 1100 400" role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
       '<g class="van" data-x="' + cur[0] + '" data-y="' + vanY(cur[1]) + '" style="transform:translate(' + from[0] + "px," + vanY(from[1]) + 'px)">' +
-      '<text x="0" y="0"' + (flip ? ' transform="scale(-1 1)"' : "") + ">🚐</text></g>" +
+      '<text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g>" +
       "</svg></section>";
   }
   function moveVan() { // po vykreslení víťaznej obrazovky dodávka prejde na novú zastávku
     var v = document.querySelector(".route .van");
     if (!v) return;
-    setTimeout(function () { v.style.transform = "translate(" + v.dataset.x + "px," + v.dataset.y + "px)"; play([[392, 0, 0.15, "square"], [494, 0, 0.15, "square"]]); }, 700);
+    var look = routeT().look;
+    setTimeout(function () {
+      v.style.transform = "translate(" + v.dataset.x + "px," + v.dataset.y + "px)";
+      sfx(look === "air" ? [["noise", 0, 1.6, 500, 1500, 0.5]] : look === "rail" ? [["horn", 0, 0.5, [622, 740, 932], 0.4]] : [["horn", 0, 0.18, [392, 494], 0.4]]);
+    }, 700);
   }
   function canDoHtml(lv) {
     var line = (L().ui.canDo || {})[lv.id];
@@ -621,6 +896,8 @@
 
   // ---------- ikony ----------
   var IC = {
+    yes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6.5"/></svg>',
+    no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
@@ -732,7 +1009,7 @@
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
       "<h1>" + (S.level + 1) + ". " + esc(lv.title) + "</h1>" +
-      '<span class="count">' + (R.on && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + d + " / " + n + "</span></div>" +
+      '<span class="count">' + (R.on && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
       '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">🚂</span></div>' +
@@ -744,10 +1021,11 @@
       '<div class="extras">' + extras + "</div>" +
       "</section>" +
       '<div class="controls">' +
+      '<button class="ok" data-act="ok" aria-label="' + esc(t("ok")) + '">' + IC.yes + "<span>OK</span></button>" +
+      '<button class="nope" data-act="retry" aria-label="' + esc(t("retry")) + '">' + IC.no + "</button></div>" +
+      '<div class="steps">' +
       '<button class="icon-btn" data-act="prev" aria-label="' + esc(t("prev")) + '">' + IC.back + "</button>" +
-      '<button class="ok" data-act="ok">✓ ' + esc(t("ok")) + "</button>" +
       '<button class="icon-btn" data-act="next" aria-label="' + esc(t("nextItem")) + '">' + IC.fwd + "</button></div>" +
-      '<div class="retry-row"><button class="btn ghost" data-act="retry">↻ ' + esc(t("retry")) + "</button></div>" +
       '<div class="grid">' +
       S.order.map(function (_, i) {
         var cls = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
@@ -772,8 +1050,8 @@
       (ride && !whole ? "" : '<button class="btn ghost" data-act="again">' + esc(t("again")) + "</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button>" +
       "</div>" +
-      '<p class="trip-line">' + esc(t("tripArrived", { x: (function () { var st = routeStops(); return st[tripAt(store.trip, st.length).i] || ""; })() })) + "</p>" +
-      routeHtml(store.trip - 1) +
+      '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(trip(), st.length).i] || ""; })() })) + "</p>" +
+      routeHtml(trip() - 1) +
       canDoHtml(lv) +
       (R.on && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) : "") +
       (R.on ? (S.newSticker >= 0 ? "" :
@@ -800,6 +1078,7 @@
   function goTo(pos) {
     var lv = L().levels[S.level];
     S.pos = pos; S.revealed = false; S.busy = false;
+    clearFx(); // na pomalom zariadení nesmie zvyšok oslavy zakryť ďalšie slovo
     S.split = lv.kind !== "sentence";
     S.view = "play"; render();
   }
@@ -859,7 +1138,7 @@
   }
   function openLevel(i, mixed) {
     var lv = L().levels[i], m = masteredList(lv.id);
-    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.nextBig = 4 + ((Math.random() * 3) | 0);
+    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0;
     if (usesDict(lv)) {
       S.order = buildRide(i);
     } else {
@@ -877,7 +1156,7 @@
   }
   function advance() {
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
-    if (nxt < 0) { recordRide(); markDay(); store.trip = (store.trip || 0) + 1; save(); S.newSticker = earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
+    if (nxt < 0) { recordRide(); markDay(); moveTrip(); save(); S.newSticker = earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
     goTo(nxt);
   }
   function ok() {
@@ -893,21 +1172,30 @@
     // Po prečítaní ukáž obrázok ako odmenu (dieťa už slovo prečítalo, nehádalo).
     var gift = document.querySelector('[data-act="reveal"]');
     if (gift && item[1]) gift.outerHTML = '<span class="picture" role="img">' + item[1] + "</span>";
-    // Väčšia oslava zhruba po každej piatej správnej položke, nie presne: raz po štvrtej,
-    // inokedy po šiestej, aby nebola na počkanie.
+    // Väčšia oslava po každých `wow` správnych položkách (nastavuje rodič, predvolene 5).
     S.okCount++;
     var last = nextOpen(lv, S.pos) < 0;
-    var big = !last && S.okCount >= S.nextBig;
-    if (big) { S.okCount = 0; S.nextBig = 4 + ((Math.random() * 3) | 0); }
+    var big = !last && S.okCount >= store.wow;
+    if (big) S.okCount = 0;
     if (big) celebrate(); else chime();
-    setTimeout(advance, calm ? 350 : big ? SHOW_MS : item[1] ? 1000 : 750);
+    var ride = S.order;
+    setTimeout(function () { if (S.view === "play" && S.order === ride) advance(); }, calm ? 350 : big ? SHOW_MS : item[1] ? 1000 : 750);
   }
   function retry() {
     if (S.busy) return;
     var lv = L().levels[S.level];
     S.retry[S.pos] = true; S.missed[S.pos] = true;
-    var nxt = nextOpen(lv, S.pos);
-    goTo(nxt < 0 ? S.pos : nxt);
+    // Krátke mäkké potvrdenie, že sa slovo ešte vráti, potom ďalšie.
+    S.busy = true;
+    var el = document.getElementById("word"), note = document.querySelector(".note"), at = S.order;
+    if (el) el.classList.add("wobble");
+    if (note) { note.textContent = t("retryNote"); note.classList.add("say"); }
+    play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
+    setTimeout(function () {
+      if (S.view !== "play" || S.order !== at) return;
+      var nxt = nextOpen(lv, S.pos);
+      goTo(nxt < 0 ? S.pos : nxt);
+    }, 850);
   }
   function step(d) {
     if (S.busy) return;
@@ -927,7 +1215,7 @@
       document.querySelectorAll("#w-school button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
       if (!was) b.setAttribute("aria-pressed", "true");
     }
-    else if (act === "map") { S.view = "map"; render(); }
+    else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "settings") openSettings();
     else if (act === "open") openLevel(+b.dataset.i, false);
     else if (act === "ok") ok();
@@ -987,7 +1275,7 @@
     $("s-reset").textContent = t(resetArmed ? "sResetSure" : "sReset");
     seg("s-lang", Object.keys(window.CONTENT).map(function (c) { return [c, window.CONTENT[c].label]; }), store.lang, function (v) {
       store.lang = v;
-      $("s-route").value = (store.route && store.route[store.lang]) || "";
+      $("s-route").value = ownStops();
       if (S.view === "play" || S.view === "win") S.view = "map";
     });
     seg("s-case", [["1", t("sCaseUp")], ["0", t("sCaseLow")]], store.caps ? "1" : "0", function (v) { store.caps = v === "1"; });
@@ -1000,9 +1288,15 @@
       seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
-    $("s-route-label").textContent = t("sRoute");
+    $("s-wow-label").textContent = t("sWow");
+    seg("s-wow", [2, 3, 5, 7, 10].map(function (n) { return [n, n]; }), store.wow, function (v) { store.wow = +v; });
+    $("s-kind-label").textContent = t("sRoute");
+    seg("s-kind", Object.keys(L().ui.routes).map(function (k) { return [k, L().ui.routes[k].e + " " + L().ui.routes[k].name]; }), routeKind(), function (v) {
+      store.routeKind = v; $("s-route").value = ownStops();
+    });
+    $("s-route-label").textContent = t("sStops");
     $("s-route-help").textContent = t("sRouteHelp");
-    $("s-route").placeholder = t("routeDefault");
+    $("s-route").placeholder = routeT().stops;
     $("s-reward-label").textContent = t("sReward");
     $("s-reward-help").textContent = t("sRewardHelp");
     $("s-prize-label").textContent = t("sPrize");
@@ -1022,7 +1316,7 @@
     resetArmed = false;
     $("s-name").value = store.name;
     $("s-prize").value = R.prize;
-    $("s-route").value = (store.route && store.route[store.lang]) || "";
+    $("s-route").value = ownStops();
     fillSettings();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   }
@@ -1030,7 +1324,7 @@
     R.prize = this.value.trim(); save(); render();
   });
   $("s-route").addEventListener("input", function () {
-    store.route = store.route || {}; store.route[store.lang] = this.value.trim(); save(); render();
+    setOwnStops(this.value.trim()); save(); render();
   });
   $("s-name").addEventListener("input", function () {
     if (!this.value.trim()) return; // prázdne pole ponechá doterajšie meno

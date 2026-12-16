@@ -155,10 +155,23 @@ button { cursor: pointer; touch-action: manipulation; }
 .word.charge { animation: charge .52s linear both; }
 .word.launch { animation: launch .7s cubic-bezier(.2, .8, .3, 1); }
 /* otras obrazovky pri veľkej oslave */
-#app.shake { animation: shake .35s ease; }
+#app.shake { animation: shake .45s ease; }
+#app.knock { animation: knock .48s ease; }
+#app.tilt { animation: tilt .48s ease; }
+#app.punch { animation: punch .48s ease; }
 #app.rumble { animation: rumble .12s linear infinite; }
-@keyframes shake { 20% { transform: translate(-10px, 4px) rotate(-1deg); } 40% { transform: translate(9px, -5px) rotate(1deg); } 60% { transform: translate(-6px, 3px); } 80% { transform: translate(4px, -2px); } }
-@keyframes rumble { 25% { transform: translate(-3px, 2px); } 50% { transform: translate(2px, -2px); } 75% { transform: translate(-2px, -1px); } }
+#app.pulse { animation: pulse .5s ease-in-out infinite; }
+#app.sway { animation: sway .7s ease-in-out infinite; }
+#app.bounce { animation: bounce .38s ease-out infinite; }
+html, body { overflow-x: clip; }
+@keyframes shake { 20% { transform: translate(-14px, 5px) rotate(-1.4deg); } 40% { transform: translate(12px, -7px) rotate(1.4deg); } 60% { transform: translate(-8px, 4px); } 80% { transform: translate(5px, -3px); } }
+@keyframes knock { 15% { transform: translateY(20px); } 35% { transform: translateY(-8px); } 55% { transform: translateY(14px); } 75% { transform: translateY(-4px); } }
+@keyframes tilt { 25% { transform: rotate(-3.5deg) scale(1.02); } 55% { transform: rotate(3deg) scale(1.02); } 80% { transform: rotate(-1.2deg); } }
+@keyframes punch { 20% { transform: scale(1.1); } 45% { transform: scale(.95); } 70% { transform: scale(1.03); } }
+@keyframes rumble { 25% { transform: translate(-4px, 3px); } 50% { transform: translate(3px, -3px); } 75% { transform: translate(-3px, -2px); } }
+@keyframes pulse { 50% { transform: scale(1.06); } }
+@keyframes sway { 25% { transform: rotate(-1.8deg) translateX(-8px); } 75% { transform: rotate(1.8deg) translateX(8px); } }
+@keyframes bounce { 40% { transform: translateY(-14px); } }
 /* napätie: slovo sa scvrkáva a trasie čoraz viac, potom vystrelí */
 @keyframes charge {
   0% { transform: none; } 15% { transform: translateX(-2px) rotate(-.6deg) scale(.99); } 30% { transform: translateX(3px) rotate(.8deg) scale(.97); }
@@ -175,15 +188,23 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .picture { font-size: 3.6rem; line-height: 1; animation: pop .5s ease; }
 
-.controls { display: grid; grid-template-columns: 60px 1fr 60px; gap: 12px; align-items: center; }
-.controls .icon-btn { width: 60px; height: 60px; }
+/* dieťa má na prvý pohľad vidieť dve veľké tlačidlá; šípky sú len vedľajšie */
+.controls { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+.controls button { min-height: 88px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.controls svg { width: 46px; height: 46px; flex: none; }
+.steps { display: flex; justify-content: center; gap: 28px; }
+.steps .icon-btn { width: 44px; height: 44px; color: var(--muted); }
+.steps .icon-btn svg { width: 20px; height: 20px; }
 .ok {
   border: 0; border-radius: 999px; background: var(--green); color: #fff;
-  font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase;
-  padding: 16px 12px; box-shadow: 0 6px 0 #0e6e4f; letter-spacing: .03em;
+  font-family: var(--font-display); font-weight: 800; font-size: 2.4rem; line-height: 1;
+  padding: 10px 12px; box-shadow: 0 6px 0 #0e6e4f; letter-spacing: .03em;
 }
 .ok:active { transform: translateY(4px); box-shadow: 0 2px 0 #0e6e4f; }
-.retry-row { display: flex; justify-content: center; }
+.nope { border: 0; border-radius: 999px; background: #d8402a; color: #fff; padding: 10px 12px; box-shadow: 0 6px 0 #9c2817; }
+.nope:active { transform: translateY(4px); box-shadow: 0 2px 0 #9c2817; }
+.word.wobble { animation: wobble .5s ease; }
+@keyframes wobble { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
 .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
 .grid button {
   border: 0; border-radius: 12px; padding: 8px 0; background: var(--paper); color: var(--muted);
@@ -227,6 +248,7 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
 .seg-wrap { flex-wrap: wrap; }
 .seg-wrap button { flex: 0 0 auto; min-width: 2.7em; }
+.seg-two { display: grid; grid-template-columns: 1fr 1fr; }
 .welcome { display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: 520px; margin: 0 auto; padding: 12px 0 32px; }
 .welcome-pic { font-size: 4.5rem; line-height: 1; text-align: center; }
 .welcome h1 { margin: 0; text-align: center; font-family: var(--font-display); font-size: 2.2rem; line-height: 1.1; }
@@ -247,7 +269,6 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   .station .num { width: 52px; height: 52px; font-size: 1.4rem; }
   .station .meta { grid-column: 2; text-align: left; }
   .stations::before { left: 31px; }
-  .ok { font-size: 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -262,6 +283,7 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .card { min-height: 0; flex: none; }
 .eyebrow { white-space: nowrap; }
 .note { height: 1.5em; line-height: 1.5em; font-weight: 600; color: var(--muted); opacity: .7; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.note.say { opacity: 1; color: var(--ink); }
 .word { flex-wrap: nowrap; min-height: 1.15em; align-items: center; white-space: nowrap; }
 .word.sent { flex-wrap: wrap; min-height: 3.3em; align-content: center; }
 .hint { min-height: 2.8em; display: flex; align-items: center; text-wrap: balance; }
@@ -281,21 +303,24 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   #app { max-width: none; padding: 8px 16px; gap: 8px; }
   #app.view-play {
     height: 100%; min-height: 0; display: grid; gap: 6px 12px;
-    grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 190px; grid-template-rows: auto auto minmax(0, 1fr) auto;
   }
   .view-play .topbar { grid-column: 1 / -1; }
   .view-play .topbar h1 { font-size: 1.2rem; }
   .view-play .topbar .icon-btn { width: 40px; height: 40px; }
-  .view-play .rail, .view-play .grid, .view-play .tip, .view-play .foot, .view-play .hint { display: none; }
-  .view-play .card { grid-column: 1; grid-row: 2 / 4; padding: 10px 12px; gap: 4px; justify-content: space-between; }
+  .view-play .rail, .view-play .tip, .view-play .foot, .view-play .hint { display: none; }
+  /* mriežka čísel sa na šírku zmení na rad bodiek: zelená = prečítané, modrá = tu sme */
+  .view-play .grid { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 5px; pointer-events: none; }
+  .view-play .grid button { flex: 1; height: 10px; padding: 0; font-size: 0; border-radius: 5px; }
+  .view-play .card { grid-column: 1; grid-row: 3 / 5; padding: 8px 12px; gap: 4px; justify-content: space-between; }
   .view-play .word { font-size: clamp(2rem, min(calc((100vw - 260px) * 1.12 / var(--n)), 34vh), 10rem); }
   .view-play .word.sent { font-size: clamp(1.6rem, min(calc((100vw - 260px) * 1.6 / var(--n)), 15vh), 6rem); min-height: 2.3em; }
   .view-play .extras, .view-play .slot { height: 44px; }
-  .view-play .controls { grid-column: 2; grid-row: 2; grid-template-columns: 1fr 1fr; align-content: center; }
-  .view-play .controls .ok { grid-column: 1 / -1; grid-row: 1; font-size: 1.25rem; padding: 22px 8px; }
-  .view-play .controls .icon-btn { width: 100%; height: 48px; border-radius: 999px; }
-  .view-play .retry-row { grid-column: 2; grid-row: 3; }
-  .view-play .retry-row .btn { font-size: .9rem; padding: 10px 12px; width: 100%; }
+  .view-play .slot .chip-btn { padding: 5px 10px; font-size: .82rem; }
+  .view-play .controls { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; grid-template-rows: 1.25fr 1fr; gap: 12px; min-height: 0; }
+  .view-play .controls button { min-height: 0; padding: 4px 8px; }
+  .view-play .controls svg { width: 38px; height: 38px; }
+  .view-play .steps { grid-column: 2; grid-row: 4; padding-top: 6px; }
 }
 
 /* ---------- reward mode: stickers and board ---------- */
@@ -332,6 +357,13 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .route .road { fill: none; stroke: #c9d3e3; stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; }
 .route .road-done { fill: none; stroke: var(--green); stroke-width: 34; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .route .road-dash { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 14 14; }
+.route.look-rail .road { stroke: #b7a08a; stroke-dasharray: 7 13; stroke-linecap: butt; }
+.route.look-rail .road-dash { stroke: #7d8aa3; stroke-width: 12; stroke-dasharray: none; }
+.route.look-rail .road-done { stroke-width: 22; }
+.route.look-air { background: linear-gradient(#cfe6ff, #f3f9ff); }
+.route.look-air .road { stroke: none; }
+.route.look-air .road-done { stroke-width: 10; }
+.route.look-air .road-dash { stroke: #5b87c9; stroke-width: 6; stroke-dasharray: 4 18; stroke-linecap: round; }
 .route .stopg circle { fill: #fff; stroke: var(--ink); stroke-width: 5; }
 .route .stopg.cur circle { fill: var(--sun); }
 .route .stopg text { font: 800 32px var(--font-body, sans-serif); fill: var(--ink); }
