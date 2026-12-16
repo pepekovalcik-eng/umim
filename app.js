@@ -51,6 +51,10 @@
     var sc = school(), v = store.school && store.school[store.lang];
     return sc && (v === "all" || sc.order.indexOf(v) >= 0) ? v : "all";
   }
+  // Na výber sa písmená ukazujú podľa abecedy (rýchlejšie sa hľadajú); prebrané sú aj tak podľa poradia v knihe.
+  function lettersAbc() {
+    return school().order.slice().sort(function (a, b) { return a.localeCompare(b, store.lang); });
+  }
   function learnedLetters() { // prebrané písmená v školskom poradí, dlhé samohlásky hneď za krátkou
     var sc = school(), upto = schoolUpTo(), out = [];
     var n = upto === "all" ? sc.order.length : sc.order.indexOf(upto) + 1;
@@ -630,7 +634,7 @@
       '<label class="field" for="w-name"><span>' + esc(t("wName")) + "</span>" +
       '<input id="w-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done"></label>' +
       (!sc ? "" : '<div class="field"><span id="w-school-label">' + esc(t("wSchool")) + "</span>" +
-        '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + sc.order.map(function (l) {
+        '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + lettersAbc().map(function (l) {
           return '<button type="button" data-act="wLetter" data-v="' + l + '" aria-pressed="false">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
         }).join("") + '</div><small class="help">' + esc(t("wSchoolHelp")) + "</small></div>") +
       '<button class="btn primary" data-act="wStart">' + esc(t("wStart")) + "</button></section>";
@@ -980,7 +984,7 @@
     if (sc) {
       $("s-school-label").textContent = t("sSchool");
       $("s-school-help").textContent = t("sSchoolHelp");
-      seg("s-school", sc.order.map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
+      seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
     $("s-route-label").textContent = t("sRoute");
