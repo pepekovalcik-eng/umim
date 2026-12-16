@@ -27,6 +27,10 @@ body {
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
+/* celá appka veľkým tlačeným; čítané slová si veľkosť písmen riešia samy v app.js */
+html.caps body { text-transform: uppercase; }
+button, input { text-transform: inherit; }
+.word, #s-case [data-v="0"] { text-transform: none; }
 :focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
 
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
@@ -243,6 +247,20 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px;
   font-size: 1.15rem; font-weight: 700; color: var(--ink); background: var(--paper);
 }
+.slider { display: flex; align-items: center; gap: 14px; }
+.slider input { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0; border: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: pan-y; cursor: pointer; }
+.slider input::-webkit-slider-runnable-track {
+  height: 14px; border-radius: 7px; border: 0;
+  background: linear-gradient(to right, var(--green) calc(17px + (100% - 34px) * var(--p)), var(--line) 0);
+}
+.slider input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 50%;
+  background: #fff; border: 5px solid var(--green); box-shadow: 0 2px 4px rgba(23, 35, 63, .25);
+}
+.slider input::-moz-range-track { height: 14px; border-radius: 7px; background: var(--line); }
+.slider input::-moz-range-progress { height: 14px; border-radius: 7px; background: var(--green); }
+.slider input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 5px solid var(--green); }
+.slider output { flex: none; width: 2em; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; color: var(--ink); }
 .seg { display: flex; gap: 6px; background: var(--sky); padding: 5px; border-radius: 16px; }
 .seg button { flex: 1; border: 0; background: none; border-radius: 12px; padding: 9px 6px; font-weight: 800; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
@@ -366,8 +384,8 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .route.look-air .road-dash { stroke: #5b87c9; stroke-width: 6; stroke-dasharray: 4 18; stroke-linecap: round; }
 .route .stopg circle { fill: #fff; stroke: var(--ink); stroke-width: 5; }
 .route .stopg.cur circle { fill: var(--sun); }
-.route .stopg text { font: 800 32px var(--font-body, sans-serif); fill: var(--ink); }
-.route .stopg.cur text { font-size: 38px; }
+.route .stopg text { font: 800 27px var(--font-body, sans-serif); fill: var(--ink); }
+.route .stopg.cur text { font-size: 31px; }
 .route .van { transition: transform 1.6s ease-in-out; }
 .route .van text { font-size: 72px; text-anchor: middle; }
 .route-title { margin: 0 0 4px; font-weight: 800; color: var(--ink); text-align: center; }

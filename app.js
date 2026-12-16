@@ -819,7 +819,7 @@
   function trip() { var k = routeKind(); return (k === "kuryr" ? store.trip : store.trips[k]) || 0; }
   function moveTrip() { var k = routeKind(); if (k === "kuryr") store.trip = trip() + 1; else store.trips[k] = trip() + 1; }
   function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; }); }
-  function stopLabel(lab, x, y, up) { // dlhý názov na dva riadky, aby sa nebil so susedným
+  function stopLabel(lab, x, y, up) { lab = cased(lab); // dlhý názov na dva riadky, aby sa nebil so susedným
     var at = lab.length > 9 ? lab.lastIndexOf(" ") : -1;
     if (at < 0) return '<text x="' + x + '" y="' + y + '" text-anchor="middle">' + esc(lab) + "</text>";
     return '<text x="' + x + '" y="' + (up ? y - 34 : y) + '" text-anchor="middle"><tspan x="' + x + '">' + esc(lab.slice(0, at)) +
@@ -906,6 +906,8 @@
   // ---------- obrazovky ----------
   function render() {
     document.documentElement.lang = store.lang;
+    // Písmo VELKÁ platí pre celú appku (prvák iné písmená ešte nepozná), nielen pre čítané slová.
+    document.documentElement.classList.toggle("caps", !!store.caps);
     app.className = "view-" + S.view;
     document.title = store.name ? t("appName", { name: store.name }) : t("appTitle");
     if (S.view === "welcome") renderWelcome();
@@ -1263,6 +1265,10 @@
       if (b) { onPick(b.dataset.v); save(); fillSettings(); render(); }
     };
   }
+  function showWow() { // číslo vedľa posuvníka a zelená časť dráhy
+    $("s-wow-num").textContent = store.wow;
+    $("s-wow").style.setProperty("--p", (store.wow - 1) / 9);
+  }
   function fillSettings() {
     $("s-title").textContent = t("settings");
     $("s-name-label").textContent = t("sName");
@@ -1289,7 +1295,7 @@
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
     $("s-wow-label").textContent = t("sWow");
-    seg("s-wow", [2, 3, 5, 7, 10].map(function (n) { return [n, n]; }), store.wow, function (v) { store.wow = +v; });
+    $("s-wow").value = store.wow; showWow();
     $("s-kind-label").textContent = t("sRoute");
     seg("s-kind", Object.keys(L().ui.routes).map(function (k) { return [k, L().ui.routes[k].e + " " + L().ui.routes[k].name]; }), routeKind(), function (v) {
       store.routeKind = v; $("s-route").value = ownStops();
@@ -1320,6 +1326,9 @@
     fillSettings();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   }
+  $("s-wow").addEventListener("input", function () {
+    store.wow = +this.value; showWow(); save();
+  });
   $("s-prize").addEventListener("input", function () {
     R.prize = this.value.trim(); save(); render();
   });
