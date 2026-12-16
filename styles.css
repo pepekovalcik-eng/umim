@@ -152,11 +152,20 @@ button { cursor: pointer; touch-action: manipulation; }
 .word .b, .word .v { color: var(--green); }
 .word .dash { color: var(--ink); opacity: .85; margin: 0 .16em; }
 .word.pop { animation: pop .6s ease; }
+.word.charge { animation: charge .52s linear both; }
+.word.launch { animation: launch .7s cubic-bezier(.2, .8, .3, 1); }
 /* otras obrazovky pri veľkej oslave */
 #app.shake { animation: shake .35s ease; }
 #app.rumble { animation: rumble .12s linear infinite; }
 @keyframes shake { 20% { transform: translate(-10px, 4px) rotate(-1deg); } 40% { transform: translate(9px, -5px) rotate(1deg); } 60% { transform: translate(-6px, 3px); } 80% { transform: translate(4px, -2px); } }
 @keyframes rumble { 25% { transform: translate(-3px, 2px); } 50% { transform: translate(2px, -2px); } 75% { transform: translate(-2px, -1px); } }
+/* napätie: slovo sa scvrkáva a trasie čoraz viac, potom vystrelí */
+@keyframes charge {
+  0% { transform: none; } 15% { transform: translateX(-2px) rotate(-.6deg) scale(.99); } 30% { transform: translateX(3px) rotate(.8deg) scale(.97); }
+  45% { transform: translateX(-4px) rotate(-1.2deg) scale(.95); } 60% { transform: translateX(5px) rotate(1.5deg) scale(.93); }
+  75% { transform: translateX(-6px) rotate(-2deg) scale(.91); } 88% { transform: translateX(6px) rotate(2deg) scale(.89); } 100% { transform: scale(.87); }
+}
+@keyframes launch { 0% { transform: scale(.87); } 30% { transform: translateY(-.3em) scale(1.18); } 60% { transform: translateY(.04em) scale(.97); } 100% { transform: none; } }
 @keyframes pop { 30% { transform: scale(1.14) rotate(-2deg); } 60% { transform: scale(.97); } }
 .hint { color: var(--muted); font-weight: 700; margin: 0; }
 .extras { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 64px; align-items: center; }

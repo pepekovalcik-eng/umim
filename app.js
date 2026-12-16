@@ -252,8 +252,8 @@
   }
   function sprite(o) { o.t = 0; o.life = o.life || 1; sprites.push(o); if (!raf) raf = requestAnimationFrame(tick); }
 
-  // Väčšia oslava zhruba po každej piatej správnej položke: hneď veľké predstavenie
-  // cez celú obrazovku, zakaždým iné. Skončí pred ďalším slovom.
+  // Väčšia oslava zhruba po každej piatej správnej položke. Najprv krátke napätie
+  // (prečítané slovo sa roztrasie, bubnuje sa a vystrelí), potom veľké predstavenie, zakaždým iné. Skončí pred ďalším slovom.
   var W = function () { return innerWidth; }, H = function () { return innerHeight; };
   var U = function () { return Math.min(innerWidth, innerHeight); };
   var flash = 0;
@@ -457,7 +457,8 @@
   };
   var effectBag = [], lastEffect = "";
   window.__fx = function (n) { if (EFFECTS[n]) EFFECTS[n](); }; // na skúšanie efektov z konzoly
-  var SHOW_MS = 2600; // dĺžka predstavenia; ďalšie slovo príde až potom
+  var TENSE_MS = 520; // napätie pred predstavením
+  var SHOW_MS = TENSE_MS + 2600; // napätie + predstavenie; ďalšie slovo príde až potom
   function celebrate() {
     if (!effectBag.length) {
       effectBag = shuffle(Object.keys(EFFECTS));
@@ -465,7 +466,19 @@
     }
     lastEffect = effectBag.shift();
     if (calm) { var r = document.getElementById("word"); if (r) { var b = r.getBoundingClientRect(); burst(b.left + b.width / 2, b.top, 40, 8); } chime(); return; }
-    EFFECTS[lastEffect]();
+    var which = lastEffect, el = document.getElementById("word"), roll = [];
+    for (var i = 0; i < 9; i++) roll.push([100 + i * 12, i * 0.055, 0.045, "square"]);
+    play(roll);
+    if (el) { el.classList.remove("pop"); el.classList.add("charge"); }
+    setTimeout(function () {
+      if (S.view !== "play") return; // rodič medzitým odišiel na mapu
+      if (el && el.isConnected) {
+        var r = el.getBoundingClientRect();
+        el.classList.remove("charge"); el.classList.add("launch");
+        burst(r.left + r.width / 2, r.top + r.height / 2, 70, 10);
+      }
+      EFFECTS[which]();
+    }, TENSE_MS);
   }
   var showTimer = 0;
   function fireworks() {
