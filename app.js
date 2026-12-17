@@ -929,7 +929,9 @@
         '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + lettersAbc().map(function (l) {
           return '<button type="button" data-act="wLetter" data-v="' + l + '" aria-pressed="false">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
         }).join("") + '</div><small class="help">' + esc(t("wSchoolHelp")) + "</small></div>") +
-      '<button class="btn primary" data-act="wStart">' + esc(t("wStart")) + "</button></section>";
+      '<button class="btn primary" data-act="wStart">' + esc(t("wStart")) + "</button>" +
+      // len na verejnom webe po presťahovaní (web/prenos.js)
+      (window.PRENOS_URL ? '<a class="help welcome-move" href="' + esc(window.PRENOS_URL) + '">' + esc(t("wMove")) + "</a>" : "") + "</section>";
     var input = document.getElementById("w-name");
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); startWelcome(); } });
   }
