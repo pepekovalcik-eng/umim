@@ -1075,6 +1075,14 @@
       '<span class="ghost">' + e + '</span><span class="ink">' + e + "</span></span>";
   }
   function plural(n) { return n === 1 ? t("jizda1") : n < 5 ? t("jizda2") : t("jizda5"); }
+  function nowHtml() { // nálepka, ktorá sa práve kreslí: veľký obrázok, dielik za každú jazdu a počet
+    var grow = S.view === "win" && S.grewFrom >= 0 && R.partial > 0, left = R.per - R.partial, bits = "";
+    for (var i = 0; i < R.per; i++) bits += '<i class="' + (i < R.partial ? "on" : "") + (grow && i === R.partial - 1 ? " fresh" : "") + '"></i>';
+    return '<div class="now">' + stickerHtml(stickerAt(R.stickers), rideFraction(), grow ? "grow" : "", grow ? S.grewFrom : -1) +
+      '<div class="now-text"><strong>' + esc(t("stickerNow", { a: R.partial, b: R.per, jizd: t(R.per === 1 ? "jizda2" : "jizda5") })) + "</strong>" +
+      '<span class="bits" aria-hidden="true">' + bits + "</span>" +
+      "<span>" + esc(t("stickerSoon", { a: left, jizd: plural(left) })) + "</span></div></div>";
+  }
   function boardHtml(newIdx) {
     var full = R.stickers >= R.goal, cells = "";
     for (var i = 0; i < R.goal; i++) {
@@ -1084,16 +1092,15 @@
         (i < R.stickers ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") :
           drawing ? stickerHtml(stickerAt(i), rideFraction(), grow ? "grow" : "", grow ? S.grewFrom : -1) : "") + "</span>";
     }
-    var left = R.per - R.partial;
     return '<section class="board' + (full ? " full" : "") + '" aria-label="' + esc(t("board")) + '">' +
       '<div class="board-head"><strong>' + esc(full ? t("boardFull") : t("board")) + "</strong>" +
       "<span>" + esc(t("boardCount", { a: Math.min(R.stickers, R.goal), b: R.goal })) + "</span></div>" +
+      (full ? "" : nowHtml()) +
       '<div class="bubbles">' + cells + "</div>" +
       (full
         ? '<p class="board-prize">' + esc(t("boardFullSub", { name: store.name, x: prize() })) + "</p>" +
           '<button class="btn primary" data-act="claim">' + esc(t("claim")) + "</button>"
-        : '<p class="board-prize">' + esc(t("boardPrize", { x: prize() })) +
-          (R.partial ? " · " + esc(t("stickerSoon", { a: left, jizd: plural(left) })) : "") + "</p>") +
+        : '<p class="board-prize">' + esc(t("boardPrize", { x: prize() })) + "</p>") +
       "</section>";
   }
   function earnRide() { // volá sa po dokončení jazdy; vráti index novej nálepky alebo -1
