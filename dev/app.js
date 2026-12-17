@@ -27,7 +27,11 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* nic */ }
+    tell("save");
   }
+  // Pre nepovinný účet na verejnom webe (web/ucet.js); bez neho udalosti nikto nepočúva.
+  function tell(what) { document.dispatchEvent(new CustomEvent("appka:" + what)); }
+  window.APPKA = { key: KEY, lang: function () { return store.lang; } };
   function L() { return window.CONTENT[store.lang]; }
   function t(key, vars) {
     var s = L().ui[key] || key;
@@ -1234,6 +1238,7 @@
     else if (S.view === "map") renderMap();
     else if (S.view === "play") renderPlay();
     else { renderWin(); moveVan(); }
+    tell("render");
   }
 
   // Uvítanie pri prvom spustení: meno a nepovinné posledné prebraté písmeno. Uloží sa až po „Začít“.
