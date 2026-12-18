@@ -1491,7 +1491,7 @@
       '<button class="icon-btn" data-act="home" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
       "<h1>" + esc(t("mapTitle")) + "</h1>" +
       '<button class="icon-btn" data-act="settings" aria-label="' + esc(t("settings")) + '">' + IC.gear + "</button></div>" +
-      '<p class="map-sub">' + esc(nextIdx < 0 ? t("allDone") : t("mapSub")) + "</p>" + letters + go +
+      (nextIdx < 0 ? '<p class="map-sub">' + esc(t("allDone")) + "</p>" : "") + (letters || '<p class="map-sub">' + esc(t("mapSub")) + "</p>") + go +
       '<ol class="stations">' +
       levels.map(function (lv, i) {
         var f = levelInfo(lv), empty = f.state === "empty", star = f.state === "star";
@@ -1506,7 +1506,7 @@
           (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
             return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
           }).join("") + "</div>" : "");
-        return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
+        return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + ((passedLv || empty) && i !== nextIdx && i !== fi && i !== li ? " compact" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
           '<span class="num">' + (i + 1) + "</span>" +
           '<span class="txt">' + '<span class="title">' + esc(lv.title) + '</span><span class="sample">' + esc(store.caps ? lv.sample : lv.sample.toLocaleLowerCase(store.lang)) + "</span>" + tag + "</span>" +
           '<span class="meta">' + dots + rides + "</span></button>" + menu + "</li>";

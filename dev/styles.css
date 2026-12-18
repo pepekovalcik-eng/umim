@@ -519,3 +519,15 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .themes-toggle { width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 4px; font-weight: 800; color: var(--muted); font-size: .95rem; min-height: 44px; }
 .themes-list { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
 .themes-list .chip-btn { padding: 6px 12px; font-size: .9rem; }
+
+/* utvrdzovaný level: jemne žltý podklad (prebíja zelený) */
+.station.passed.firm, .station.firm { background: #fff3c9; }
+/* hotové a zamknuté levely: jeden nízky riadok */
+.station.compact { padding: 8px 52px 8px 10px; }
+.station.compact .num { width: 38px; height: 38px; font-size: 1.1rem; border-width: 3px; }
+.station.compact .sample, .station.compact .meta { display: none; }
+.station.compact .title { font-size: 1.1rem; }
+.station.compact .txt { flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
+.station.compact { grid-template-columns: 38px 1fr; }
+.st-li:has(.station.compact) .lv-mark { top: 50%; transform: translateY(-50%); }
+.st-li:has(.station.compact) .lv-mark { top: 50%; }
