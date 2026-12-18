@@ -133,6 +133,13 @@ button, input { text-transform: inherit; }
   padding: 2px 12px; font-size: .85rem; font-weight: 800; align-self: flex-start;
 }
 .station.done .tag { background: var(--green); }
+.tag.st-good { background: var(--blue); }
+.tag.st-check, .tag.st-again { background: var(--sun); color: var(--ink); }
+.station .wins { letter-spacing: .12em; color: var(--green); font-size: 1.1rem; }
+.btn.go { display: block; width: 100%; margin: 4px 0 14px; font-size: 1.25rem; }
+.lv-set { display: flex; flex-direction: column; gap: 8px; }
+.lv-row { display: flex; flex-direction: column; gap: 4px; }
+.lv-row > span { font-weight: 800; }
 
 /* ---------- play ---------- */
 .rail { position: relative; height: 46px; margin: 0 6px; }
