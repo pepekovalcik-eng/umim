@@ -64,6 +64,12 @@
     store.themes = store.themes.filter(function (x) { return x !== old && x !== world().theme; });
     store.themes.unshift(world().theme);
   }
+  function routeTiles() {
+    var rts = L().ui.routes;
+    return Object.keys(rts).map(function (k) {
+      return '<button type="button" class="route-tile" data-act="wRoute" data-v="' + k + '" aria-pressed="' + (routeKind() === k) + '"><b aria-hidden="true">' + rts[k].e + "</b><span>" + esc(rts[k].name) + "</span></button>";
+    }).join("");
+  }
   function worldTiles(act) {
     return Object.keys(WORLDS).map(function (k) {
       return '<button type="button" class="world" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + (world() === WORLDS[k]) + '"><b aria-hidden="true">' + WORLDS[k].e + "</b>" + esc(L().ui.worlds[k].name) + "</button>";
@@ -1429,6 +1435,7 @@
       '<label class="field" for="w-name"><span>' + esc(t("wName")) + "</span>" +
       '<input id="w-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done"></label>' +
       '<div class="field"><span id="w-world-label">' + esc(t("wWorld")) + '</span><div class="worlds" id="w-world" role="group" aria-labelledby="w-world-label">' + worldTiles("wWorld") + "</div></div>" +
+      '<div class="field"><span id="w-route-label">' + esc(t("wRoute")) + '</span><div class="routes-pick" id="w-route" role="group" aria-labelledby="w-route-label">' + routeTiles() + "</div></div>" +
       (!sc ? "" : '<div class="field"><span id="w-school-label">' + esc(t("wSchool")) + "</span>" +
         '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + lettersAbc().map(function (l) {
           return '<button type="button" data-act="wLetter" data-v="' + l + '" aria-pressed="false">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
@@ -1826,6 +1833,11 @@
       document.documentElement.dataset.world = store.world;
       document.querySelector(".welcome-pic").textContent = world().e;
       document.querySelectorAll("#w-world button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      document.getElementById("w-route").innerHTML = routeTiles(); // svet nastaví predvolenú trasu, dá sa prepísať
+    }
+    else if (act === "wRoute") {
+      store.routeKind = b.dataset.v;
+      document.querySelectorAll("#w-route button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
     }
     else if (act === "world") { setWorld(b.dataset.v); save(); render(); chime(); }
     else if (act === "wLetter") { // druhé ťuknutie výber zruší

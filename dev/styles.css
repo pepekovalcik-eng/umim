@@ -582,3 +582,15 @@ dialog { max-height: calc(100dvh - 32px); }
 #guide-body { padding: 4px 4px 2px; margin: -4px -4px 0; }
 #guide-title:focus, .g-tile:focus:not(:focus-visible) { outline: none; }
 dialog :focus-visible { outline-offset: -3px; }
+
+/* výber trasy pri prvom spustení */
+.routes-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.route-tile { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px; border: 3px solid transparent; border-radius: 16px; background: var(--paper); box-shadow: 0 2px 0 var(--line); color: var(--ink); font-weight: 800; font-size: .85rem; line-height: 1.15; text-align: left; }
+.route-tile b { font-size: 1.6rem; line-height: 1; flex: none; }
+.route-tile[aria-pressed="true"] { border-color: var(--blue); color: var(--blue-deep, var(--ink)); }
+/* uvítacie a účtové okno: písmo ako na zvyšku stránky, nie obrovské */
+.ucet-form { padding: 20px 18px; gap: 12px; }
+.ucet-form h2 { font-size: 1.35rem; }
+.ucet-form p { font-size: .88rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.ucet-form .btn { font-size: .95rem; padding: 12px 16px; }
+.ucet-form input { font-size: 1rem; }

@@ -28,6 +28,7 @@ window.CONTENT = {
       wSchool: "Poslední probrané písmeno z knihy Školák Pepa (nepovinné)",
       wSchoolHelp: "Appka ví, která písmena jsou v knize před ním, a dá číst jen z nich. Pokud se učíte z jiné knihy, nechte prázdné. Změnit to můžete v nastavení.",
       wWorld: "Kam pojedeme?",
+      wRoute: "Po jaké trase pojedeme?",
       sWorld: "Svět",
       sWorldHelp: "Mění oslavy, trasu, nálepky, barvy a slova, která mají přednost. Postup ve čtení zůstane.",
       worlds: {
@@ -342,6 +343,7 @@ window.CONTENT = {
       wName: "Ako sa volá dieťa?",
       wNameMissing: "Napíšte meno",
       wWorld: "Kam pôjdeme?",
+      wRoute: "Po akej trase pôjdeme?",
       sWorld: "Svet",
       sWorldHelp: "Mení oslavy, trasu, nálepky a farby. Postup v čítaní zostane.",
       worlds: {

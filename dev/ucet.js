@@ -96,6 +96,7 @@
     dlg.textContent = ""; body = el("form", "ucet-form"); body.noValidate = true; dlg.appendChild(body);
     body.appendChild(el("h2", "", title || t("title"))); build(body);
     if (!dlg.open) dlg.showModal();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // žiadny rámček fokusu na prvom tlačidle
   }
   function button(text, cls, fn) { var b = el("button", "btn " + cls, text); b.type = "button"; b.addEventListener("click", function () { fn(b); }); body.appendChild(b); return b; }
   function note(text) { var p = el("p", "help", text); p.setAttribute("role", "status"); body.appendChild(p); return p; }
