@@ -197,9 +197,8 @@
   // Kam ďalej: najprv kontrola alebo zopakovanie (raz za deň), potom prvý level, ktorý sa ešte učí.
   // Utvrdzovaný level sa necvičí zvlášť: je primiešaný do jázd nového levelu.
   function nextLevelIdx() {
-    var levels = L().levels, due = -1, learn = -1;
-    levels.forEach(function (lv, i) { if (learn < 0 && levelInfo(lv).state === "learning") learn = i; });
-    var firm = learn >= 0 ? firmIdx(learn) : -1;
+    var levels = L().levels, due = -1, p = pair(), learn = p ? p.n : -1, firm = p ? p.f : -1;
+    if (!p) levels.forEach(function (lv, i) { if (learn < 0 && levelInfo(lv).state === "learning") learn = i; });
     levels.forEach(function (lv, i) {
       var f = levelInfo(lv);
       if (due < 0 && i !== firm && (f.state === "check" || f.state === "again") && f.lastDay !== today()) due = i;
@@ -216,6 +215,24 @@
       return st === "good" || st === "check" || st === "again" ? j : -1;
     }
     return -1;
+  }
+  // Dvojica na zmiešanú jazdu: utvrdzovaný level a nový za ním.
+  // Rodič ju určí tak, že level označí „Utvrzujeme“ (novým je najbližší ďalší neprázdny level bez hviezdy);
+  // inak ju appka nájde sama: prvý level, čo sa učí, a pred ním level, čo už ide.
+  function pair() {
+    var levels = L().levels, f = -1, n = -1;
+    levels.forEach(function (lv, i) { if (f < 0 && levelLog(lv.id).set === "firm" && levelItems(lv).length) f = i; });
+    if (f >= 0) {
+      levels.forEach(function (lv, i) { var o = levelLog(lv.id); if (i !== f && o.set === "firm") o.set = ""; });
+      for (var j = f + 1; j < levels.length && n < 0; j++) {
+        var st = levelInfo(levels[j]).state;
+        if (st !== "empty" && st !== "star") n = j;
+      }
+      return n >= 0 ? { f: f, n: n } : null;
+    }
+    levels.forEach(function (lv, i) { if (n < 0 && levelInfo(lv).state === "learning") n = i; });
+    f = n >= 0 ? firmIdx(n) : -1;
+    return f >= 0 ? { f: f, n: n } : null;
   }
   // Prevod starého postupu (slovo raz prečítané): slová sú „už raz videl“, hotové levely „už to jde“.
   function migrateMemory() {
@@ -1420,7 +1437,10 @@
   // Ručné nastavenie levelu rodičom: na trati (⋯ pri leveli) aj v nastaveniach.
   var LV_SET = [["auto", "sAuto"], ["practice", "sPractice"], ["firm", "sFirm"], ["known", "sKnown"]];
   var TRY_NEXT = 10; // po toľkých jazdách levelu trať navrhne pridať ďalší level
-  function setLevel(id, v) { var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save(); }
+  function setLevel(id, v) {
+    // Utvrdzuje sa vždy len jeden level: nové „Utvrzujeme“ zruší to staré.
+    if (v === "firm") L().levels.forEach(function (lv) { var o = levelLog(lv.id); if (o.set === "firm") o.set = ""; });
+    var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save(); }
   function renderMap() {
     var levels = L().levels, nextIdx = nextLevelIdx();
     var sc = school(), upto = sc ? schoolUpTo() : "", letters = !sc ? "" : '<p class="map-sub school">' +
@@ -1431,8 +1451,8 @@
         return '<button class="chip-btn theme" data-act="theme" data-v="' + k + '" aria-pressed="' + (store.themes.indexOf(k) >= 0) + '">' + esc(names[k]) + "</button>";
       }).join("") + "</div>";
     var go = nextIdx < 0 ? "" : '<button class="btn primary go" data-act="go">▶ ' + esc(t("goOn", { n: nextIdx + 1, x: levels[nextIdx].title })) + "</button>";
-    var li = -1; levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
-    var fi = li >= 0 ? firmIdx(li) : -1, hint = "";
+    var pr = pair(), li = pr ? pr.n : -1, fi = pr ? pr.f : -1, hint = "";
+    if (!pr) levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
     if (fi >= 0) hint = t("mixLine", { a: levels[fi].title, b: levels[li].title, x: 5 - store.mix, y: store.mix });
     else if (li >= 0 && rideStats(levels[li].id).count >= TRY_NEXT)
       hint = t("lvHint", { n: rideStats(levels[li].id).count, x: levels[li].title });
@@ -1447,7 +1467,7 @@
       '<ol class="stations">' +
       levels.map(function (lv, i) {
         var f = levelInfo(lv), empty = f.state === "empty", star = f.state === "star";
-        var label = empty ? t("locked") : i === nextIdx ? t(f.state === "learning" ? "next" : TAGS[f.state]) : i === fi ? t("stFirm") : TAGS[f.state] ? t(TAGS[f.state]) : "";
+        var label = empty ? t("locked") : i === nextIdx ? t(f.state === "learning" || i === li ? "next" : TAGS[f.state]) : i === fi ? t("stFirm") : TAGS[f.state] ? t(TAGS[f.state]) : "";
         var tag = label ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
         var dots = empty ? "" : '<span class="wins" aria-label="' + esc(t("winsAria", { a: f.wins, b: KNOWN_DAYS })) + '">' +
           [0, 1, 2].map(function (k) { return k < f.wins ? "●" : "○"; }).join("") + "</span>";
@@ -1695,7 +1715,10 @@
     return out;
   }
   function openLevel(i) {
-    var lv = L().levels[i], f = firmIdx(i);
+    var p = pair(), f = -1;
+    // Utvrdzovaný aj nový level spustia tú istú zmiešanú jazdu.
+    if (p && (i === p.f || i === p.n)) { i = p.n; f = p.f; }
+    var lv = L().levels[i];
     S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
     if (f >= 0) S.order = mixRide(i, f);
     else if (usesDict(lv)) S.order = buildRide(i);
