@@ -467,3 +467,43 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   .cert h2 { font-size: 2.6rem; }
   .cert .btn { display: none; }
 }
+
+/* ---------- ručné nastavenie levelu na trati, zmiešaná jazda ---------- */
+.st-li { position: relative; }
+.st-li .station .meta { padding-right: 40px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.station .rides { font-size: .85rem; color: var(--muted); }
+.lv-mark {
+  position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--paper); color: var(--muted);
+  font-weight: 800; font-size: 1.1rem; line-height: 1; display: grid; place-items: center; padding: 0;
+}
+.lv-mark.on { background: var(--green); border-color: var(--green); color: #fff; }
+.lv-pick { margin: 8px 0 0 70px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--paper); padding: 6px; border-radius: 16px; box-shadow: 0 3px 0 var(--line); }
+.lv-pick button { background: var(--sky); padding: 10px 6px; }
+.lv-pick button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.station.firm { outline: 3px dashed var(--blue); }
+.map-hint { margin: -6px 0 12px; color: var(--muted); font-weight: 700; font-size: .95rem; }
+@media (max-width: 420px) {
+  .st-li .station .meta { align-items: flex-start; flex-direction: row; gap: 10px; }
+  .lv-pick { margin-left: 0; }
+}
+
+/* ---------- zbierka (verzia B) ---------- */
+.coll { background: var(--paper); border-radius: var(--radius); box-shadow: 0 4px 0 var(--line); padding: 14px 16px; width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.coll-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.coll-head strong { font-family: var(--font-display); font-size: 1.25rem; }
+.coll-head span { color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; }
+.slots-c { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.slot-c { aspect-ratio: 1; border-radius: 16px; border: 3px dashed var(--line); display: grid; place-items: center; font-size: clamp(1.6rem, 7vw, 2.4rem); line-height: 1; }
+.slot-c.has { border: 0; background: var(--sky); }
+.slot-c.fresh { animation: coll-in .7s cubic-bezier(.3, 1.6, .5, 1) .3s both; outline: 3px solid var(--sun); }
+@keyframes coll-in { from { transform: scale(0); } to { transform: scale(1); } }
+.coll.full { outline: 4px solid var(--sun); }
+.coll-sets { margin: 0; color: var(--muted); font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.coll-sets span { font-size: 1.1rem; letter-spacing: 1px; background: var(--sky); border-radius: 10px; padding: 2px 6px; }
+
+/* ---------- väčšia mapa trasy na úzkom displeji: posúva sa do strany ---------- */
+@media (max-width: 700px) {
+  .route-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -12px; padding: 0 12px; }
+  .route-scroll svg { width: 760px; max-width: none; }
+}

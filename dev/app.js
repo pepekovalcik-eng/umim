@@ -6,7 +6,7 @@
   var app = document.getElementById("app");
 
   // ---------- uložený stav ----------
-  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0,
+  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "A", mix: 2, coll: { got: [], sets: [], used: {} },
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -187,6 +187,7 @@
     var wins = [];
     rides.forEach(function (x) { if (x[1] >= PASS && wins.indexOf(x[0]) < 0) wins.push(x[0]); });
     var last = rides[rides.length - 1], lastDay = last ? last[0] : "";
+    if (g.set === "firm") return { state: "good", wins: KNOWN_DAYS - 1, lastDay: lastDay, set: true };
     if (g.star && g.star >= from)
       return { state: last && last[1] < PASS ? "again" : "star", wins: KNOWN_DAYS, lastDay: lastDay };
     if (wins.length >= 2) return { state: daysBetween(wins[0], today()) >= STAR_GAP ? "check" : "good", wins: Math.min(wins.length, KNOWN_DAYS - 1), lastDay: lastDay };
@@ -194,14 +195,27 @@
   }
   function passed(st) { return st === "good" || st === "check" || st === "star" || st === "again"; }
   // Kam ďalej: najprv kontrola alebo zopakovanie (raz za deň), potom prvý level, ktorý sa ešte učí.
+  // Utvrdzovaný level sa necvičí zvlášť: je primiešaný do jázd nového levelu.
   function nextLevelIdx() {
     var levels = L().levels, due = -1, learn = -1;
+    levels.forEach(function (lv, i) { if (learn < 0 && levelInfo(lv).state === "learning") learn = i; });
+    var firm = learn >= 0 ? firmIdx(learn) : -1;
     levels.forEach(function (lv, i) {
       var f = levelInfo(lv);
-      if (due < 0 && (f.state === "check" || f.state === "again") && f.lastDay !== today()) due = i;
-      if (learn < 0 && f.state === "learning") learn = i;
+      if (due < 0 && i !== firm && (f.state === "check" || f.state === "again") && f.lastDay !== today()) due = i;
     });
     return due >= 0 ? due : learn;
+  }
+  // Level, ktorý sa utvrdzuje: najbližší neprázdny level pred novým, ak už ide, ale hviezdu ešte nemá.
+  function firmIdx(i) {
+    var levels = L().levels;
+    if (levelInfo(levels[i]).state !== "learning") return -1;
+    for (var j = i - 1; j >= 0; j--) {
+      var st = levelInfo(levels[j]).state;
+      if (st === "empty") continue;
+      return st === "good" || st === "check" || st === "again" ? j : -1;
+    }
+    return -1;
   }
   // Prevod starého postupu (slovo raz prečítané): slová sú „už raz videl“, hotové levely „už to jde“.
   function migrateMemory() {
@@ -219,7 +233,7 @@
   }
 
   // ---------- stav obrazovky ----------
-  var S = { view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
+  var S = { lvMenu: -1, view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
 
   // ---------- vykreslení textu ke čtení ----------
   function cased(s) { return store.caps ? s.toLocaleUpperCase(store.lang) : s; }
@@ -1154,7 +1168,7 @@
   function boardHtml(newIdx) {
     var full = R.stickers >= R.goal, cells = "";
     for (var i = 0; i < R.goal; i++) {
-      var drawing = i === R.stickers && R.partial > 0; // nálepka, ktorá sa práve dokresľuje
+      var drawing = !isB() && i === R.stickers && R.partial > 0; // nálepka, ktorá sa práve dokresľuje
       var grow = drawing && S.view === "win" && S.grewFrom >= 0;
       cells += '<span class="bubble' + (i < R.stickers ? " has" : drawing ? " drawing" : "") + '">' +
         (i < R.stickers ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") :
@@ -1163,7 +1177,7 @@
     return '<section class="board' + (full ? " full" : "") + '" aria-label="' + esc(t("board")) + '">' +
       '<div class="board-head"><strong>' + esc(full ? t("boardFull") : t("board")) + "</strong>" +
       "<span>" + esc(t("boardCount", { a: Math.min(R.stickers, R.goal), b: R.goal })) + "</span></div>" +
-      (full ? "" : nowHtml()) +
+      (full || isB() ? "" : nowHtml()) +
       '<div class="bubbles">' + cells + "</div>" +
       (full
         ? '<p class="board-prize">' + esc(t("boardFullSub", { name: store.name, x: prize() })) + "</p>" +
@@ -1179,6 +1193,46 @@
     if (R.partial < R.per) { save(); return -1; }
     R.partial = 0; R.stickers++; save();
     return R.stickers - 1;
+  }
+
+  // ---------- zbierka (verzia B) ----------
+  // Po každej dokončenej jazde pribudne náhodný kúsok zo sveta dieťaťa; SET kúskov = jedna nálepka.
+  // Kúsky sa neopakujú, kým dieťa nevyzbiera celú knižnicu sveta.
+  function isB() { return store.variant === "B"; }
+  var SET = 6;
+  var LIB = {
+    doprava: "🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🏍️ 🛵 🚲 🛴 🛹 🚂 🚆 🚇 🚊 🚝 🚄 🚞 🚋 ✈️ 🛩️ 🚁 🚀 🛸 ⛵ 🚤 🛳️ ⛴️ 🚢 🛶 🚠 🚡 🪂 🛺".split(" "),
+    zvirata: "🐴 🐶 🐱 🐰 🦊 🐻 🐼 🐨 🦁 🐯 🐮 🐷 🐸 🐵 🐔 🐥 🦆 🦉 🐺 🐝 🐞 🦋 🐌 🐢 🦎 🐙 🦀 🐬 🐳 🐠 🦈 🦓 🦒 🐘 🦛 🦏 🐪 🦘 🐿️ 🦔 🐧 🦩 🦜 🐑 🐐".split(" "),
+    pohadka: "👑 🏰 🐉 🦄 🧚 🧙 🧜 🧞 🧝 👸 🤴 🐸 🍎 🪄 🔮 💎 🗝️ 🌹 🦢 🐺 🧸 🎠 🕯️ 🧹 🎩 🌟 🌈 🍄 🏹 🛡️ 👠 🎃 🐭 🪞 🦉 🍯 🫖 🎻 ⭐ 🐈".split(" ")
+  };
+  function coll() {
+    var c = store.coll || (store.coll = {});
+    if (!c.got) c.got = []; if (!c.sets) c.sets = []; if (!c.used) c.used = {};
+    return c;
+  }
+  function collect() { // volá sa po dokončení jazdy vo verzii B; vráti index novej nálepky alebo -1
+    var c = coll(), w = WORLDS[store.world] ? store.world : "doprava", lib = LIB[w], used = c.used[w] || (c.used[w] = []);
+    var pool = lib.filter(function (e) { return used.indexOf(e) < 0 && c.got.indexOf(e) < 0; });
+    if (!pool.length) { used.length = 0; pool = lib.filter(function (e) { return c.got.indexOf(e) < 0; }); }
+    var e = pool[(Math.random() * pool.length) | 0];
+    used.push(e); c.got.push(e); S.collNew = e; S.collFull = null; S.grewFrom = -1;
+    if (c.got.length < SET) { save(); return -1; }
+    S.collFull = c.got.slice(); c.sets.push(c.got.slice()); c.got = [];
+    if (R.on && R.stickers < R.goal) { R.stickers++; save(); return R.stickers - 1; }
+    save(); return -1;
+  }
+  function collHtml(win) {
+    var c = coll(), items = win && S.collFull ? S.collFull : c.got, slots = "";
+    for (var i = 0; i < SET; i++) {
+      var e = items[i], fresh = win && e && e === S.collNew;
+      slots += '<span class="slot-c' + (e ? " has" : "") + (fresh ? " fresh" : "") + '">' + (e || "") + "</span>";
+    }
+    var head = win && S.collFull ? t("collDone") : win ? t("collNew") : t("collTitle");
+    var sets = c.sets.length ? '<p class="coll-sets">' + esc(t("collSets", { n: c.sets.length })) + " " +
+      c.sets.slice(-4).map(function (s) { return "<span>" + s.join("") + "</span>"; }).join("") + "</p>" : "";
+    return '<section class="coll' + (win && S.collFull ? " full" : "") + '"><div class="coll-head"><strong>' + esc(head) + "</strong><span>" +
+      esc(t("collCount", { a: win && S.collFull ? SET : c.got.length, b: SET })) + "</span></div>" +
+      '<div class="slots-c">' + slots + "</div>" + (win ? "" : sets) + "</section>";
   }
 
   // ---------- týždeň, trasa, „Umím…“, gratulácia ----------
@@ -1257,11 +1311,16 @@
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
       '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
-      '<svg viewBox="-50 -30 1100 400" role="img">' +
+      '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="-50 -30 1100 400" role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
       '<g class="van" data-x="' + cur[0] + '" data-y="' + vanY(cur[1]) + '" style="transform:translate(' + from[0] + "px," + vanY(from[1]) + 'px)">' +
       '<text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g>" +
-      "</svg></section>";
+      "</svg></div></section>";
+  }
+  function scrollRoute() { // na úzkom displeji je mapa širšia ako obrazovka: posuň ju k vozidlu
+    var r = document.querySelector(".route-scroll"), svg = r && r.querySelector("svg");
+    if (!r || r.scrollWidth <= r.clientWidth + 2) return;
+    r.scrollLeft = ((+r.dataset.x + 50) / 1100) * svg.clientWidth - r.clientWidth / 2;
   }
   function moveVan() { // po vykreslení víťaznej obrazovky dodávka prejde na novú zastávku
     var v = document.querySelector(".route .van");
@@ -1286,7 +1345,7 @@
     var e = full ? "🏆" : stickerAt(S.newSticker);
     return '<section class="cert' + (full ? " full" : "") + '"><div class="cert-pic">' + e + "</div>" +
       "<h2>" + esc(full ? t("certFull", { name: store.name }) : t("certSticker", { name: store.name })) + "</h2>" +
-      "<p>" + esc(full ? t("certFullSub", { x: prize() }) : t("certStickerSub", { n: R.per, jizd: plural(R.per) })) + "</p>" +
+      "<p>" + esc(full ? t("certFullSub", { x: prize() }) : t("certStickerSub", { n: isB() ? SET : R.per, jizd: plural(isB() ? SET : R.per) })) + "</p>" +
       '<p class="cert-date">' + esc(date) + "</p>" +
       '<button class="btn ghost" data-act="print">' + esc(t("print")) + "</button></section>";
   }
@@ -1313,6 +1372,7 @@
     else if (S.view === "map") renderMap();
     else if (S.view === "play") renderPlay();
     else { renderWin(); moveVan(); }
+    scrollRoute();
     tell("render");
   }
 
@@ -1353,10 +1413,14 @@
       '<div class="modules">' +
       '<button class="module read" data-act="map"><span class="pic">📖</span><strong>' + esc(t("reading")) + "</strong><span>" + esc(t("readingSub")) + "</span></button>" +
       '<button class="module" disabled><span class="pic">🔢</span><strong>' + esc(t("math")) + '</strong><span class="soon">' + esc(t("mathSub")) + "</span></button>" +
-      '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (R.on ? boardHtml(-1) : "");
+      '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (isB() ? collHtml(false) : "") + (R.on ? boardHtml(-1) : "");
   }
 
   var TAGS = { learning: "", good: "stGood", check: "stCheck", star: "stStar", again: "stAgain" };
+  // Ručné nastavenie levelu rodičom: na trati (⋯ pri leveli) aj v nastaveniach.
+  var LV_SET = [["auto", "sAuto"], ["practice", "sPractice"], ["firm", "sFirm"], ["known", "sKnown"]];
+  var TRY_NEXT = 10; // po toľkých jazdách levelu trať navrhne pridať ďalší level
+  function setLevel(id, v) { var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save(); }
   function renderMap() {
     var levels = L().levels, nextIdx = nextLevelIdx();
     var sc = school(), upto = sc ? schoolUpTo() : "", letters = !sc ? "" : '<p class="map-sub school">' +
@@ -1367,6 +1431,12 @@
         return '<button class="chip-btn theme" data-act="theme" data-v="' + k + '" aria-pressed="' + (store.themes.indexOf(k) >= 0) + '">' + esc(names[k]) + "</button>";
       }).join("") + "</div>";
     var go = nextIdx < 0 ? "" : '<button class="btn primary go" data-act="go">▶ ' + esc(t("goOn", { n: nextIdx + 1, x: levels[nextIdx].title })) + "</button>";
+    var li = -1; levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
+    var fi = li >= 0 ? firmIdx(li) : -1, hint = "";
+    if (fi >= 0) hint = t("mixLine", { a: levels[fi].title, b: levels[li].title, x: 5 - store.mix, y: store.mix });
+    else if (li >= 0 && rideStats(levels[li].id).count >= TRY_NEXT)
+      hint = t("lvHint", { n: rideStats(levels[li].id).count, x: levels[li].title });
+    if (hint) go += '<p class="map-hint">' + esc(hint) + "</p>";
     app.innerHTML =
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="home" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
@@ -1377,14 +1447,20 @@
       '<ol class="stations">' +
       levels.map(function (lv, i) {
         var f = levelInfo(lv), empty = f.state === "empty", star = f.state === "star";
-        var label = empty ? t("locked") : i === nextIdx ? t(f.state === "learning" ? "next" : TAGS[f.state]) : TAGS[f.state] ? t(TAGS[f.state]) : "";
+        var label = empty ? t("locked") : i === nextIdx ? t(f.state === "learning" ? "next" : TAGS[f.state]) : i === fi ? t("stFirm") : TAGS[f.state] ? t(TAGS[f.state]) : "";
         var tag = label ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
         var dots = empty ? "" : '<span class="wins" aria-label="' + esc(t("winsAria", { a: f.wins, b: KNOWN_DAYS })) + '">' +
           [0, 1, 2].map(function (k) { return k < f.wins ? "●" : "○"; }).join("") + "</span>";
-        return '<li><button class="station' + (star ? " done" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
+        var n = rideStats(lv.id).count, set = levelLog(lv.id).set || "auto";
+        var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
+        var menu = empty ? "" : '<button type="button" class="lv-mark' + (star ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (star ? "✓" : "⋯") + "</button>" +
+          (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
+            return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
+          }).join("") + "</div>" : "");
+        return '<li class="st-li"><button class="station' + (star ? " done" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
           '<span class="num">' + (i + 1) + "</span>" +
           '<span class="txt">' + '<span class="title">' + esc(lv.title) + '</span><span class="sample">' + esc(store.caps ? lv.sample : lv.sample.toLocaleLowerCase(store.lang)) + "</span>" + tag + "</span>" +
-          '<span class="meta">' + dots + "</span></button></li>";
+          '<span class="meta">' + dots + rides + "</span></button>" + menu + "</li>";
       }).join("") +
       "</ol>";
   }
@@ -1393,7 +1469,7 @@
     var lv = L().levels[S.level], n = S.order.length;
     var item = S.order[S.pos], meta = item[2] || {};
     var d = S.order.filter(function (_, i) { return S.done[i]; }).length, pct = (d / n) * 100;
-    var eyebrow = t("of", { kind: L().ui.kinds[lv.kind], a: S.pos + 1, b: n });
+    var eyebrow = t("of", { kind: L().ui.kinds[meta.kind || lv.kind], a: S.pos + 1, b: n });
     // Každý prvok karty má svoje pevné miesto, aby sa obrazovka medzi Položkami nehýbala:
     // čo Položka nemá, zostane ako neviditeľná výplň.
     function slot(on, html) { return '<span class="slot' + (on ? "" : " off") + '">' + html + "</span>"; }
@@ -1417,7 +1493,7 @@
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
       "<h1>" + (S.level + 1) + ". " + esc(lv.title) + "</h1>" +
-      '<span class="count">' + (R.on && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
+      '<span class="count">' + (R.on && !isB() && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
       '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + world().loco + "</span></div>" +
@@ -1447,7 +1523,7 @@
   function renderWin() {
     var last = S.level >= L().levels.length - 1, lv = L().levels[S.level];
     var st = levelInfo(lv).state, stay = !passed(st);
-    var msg = S.levelUp === "star" ? t("winStar", { n: S.level + 1 }) : S.levelUp === "good" ? t("winGood", { n: S.level + 1 })
+    var msg = S.levelUp === "star" ? t("winStar", { n: S.upN }) : S.levelUp === "good" ? t("winGood", { n: S.upN })
       : st === "learning" && S.rideShare >= PASS ? t("winAlmost") : t("winRide");
     app.innerHTML =
       '<section class="win">' +
@@ -1460,6 +1536,7 @@
       (stay || last ? "" : '<button class="btn ghost" data-act="again">' + esc(t("againRide")) + "</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button>" +
       "</div>" +
+      (isB() ? collHtml(true) : "") +
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(trip(), st.length).i] || ""; })() })) + "</p>" +
       routeHtml(trip() - 1) +
       canDoHtml(lv) +
@@ -1543,14 +1620,27 @@
     return r[levelId] || (r[levelId] = { count: 0, best: 0, last: 0 });
   }
   function recordRide() {
-    var lv = L().levels[S.level], main = 0, first = 0;
+    var levels = L().levels, lv = levels[S.level], main = 0, first = 0, mix = 0, mixFirst = 0, mixLv = "";
     S.order.forEach(function (it, k) {
+      if (it[2] && it[2].mix) { mix++; mixLv = it[2].lvl; if (S.done[k] && !S.missed[k]) mixFirst++; return; }
       if (it[2] && (it[2].taste || it[2].review)) return;
       main++;
       if (S.done[k] && !S.missed[k]) first++;
     });
-    if (!main) return;
-    var share = first / main, st = rideStats(lv.id), g = levelLog(lv.id), d = today();
+    S.levelUp = "";
+    if (mix >= 5) levels.forEach(function (o, i) { // aj utvrdzovaný level má z jazdy svoj výsledok
+      if (o.id !== mixLv) return;
+      var up = logRide(o, mixFirst / mix);
+      if (up === "star") { S.levelUp = up; S.upN = i + 1; }
+    });
+    if (!main) { save(); return; }
+    var up = logRide(lv, first / main);
+    if (up && S.levelUp !== "star") { S.levelUp = up; S.upN = S.level + 1; }
+    S.rideShare = first / main;
+    save();
+  }
+  function logRide(lv, share) { // zapíše výsledok jazdy levelu; vráti "star"/"good", keď sa level posunul
+    var st = rideStats(lv.id), g = levelLog(lv.id), d = today();
     st.count++; st.last = share; st.best = Math.max(st.best || 0, share);
     var was = levelInfo(lv).state;
     g.days.push([d, Math.round(share * 100) / 100]); g.days = g.days.slice(-40);
@@ -1559,9 +1649,7 @@
     g.days.forEach(function (x) { if (x[0] >= from && x[1] >= PASS && wins.indexOf(x[0]) < 0) wins.push(x[0]); });
     if (!g.star && wins.length >= KNOWN_DAYS && daysBetween(wins[0], wins[wins.length - 1]) >= STAR_GAP) g.star = d;
     var now = levelInfo(lv).state;
-    S.rideShare = share;
-    S.levelUp = now !== was && (now === "star" || (now === "good" && !passed(was))) ? now : "";
-    save();
+    return now !== was && (now === "star" || (now === "good" && !passed(was))) ? now : "";
   }
   function buildRide(i) {
     var levels = L().levels, lv = levels[i], next = levels[i + 1];
@@ -1580,10 +1668,37 @@
     });
     return out.concat(tasters);
   }
+  // Položky levelu bez Slovníka (písmená, slabiky): najprv tie s chybou, potom ostatné.
+  function pickPlain(lv, count) {
+    var missed = [], rest = [];
+    levelItems(lv).forEach(function (it) { var r = itemRec(lv.id, it[0]); (r && r[1] ? missed : rest).push(it); });
+    return shuffle(missed).concat(shuffle(rest)).slice(0, count);
+  }
+  function tagged(it, lv, key) {
+    var meta = {}; for (var k in it[2] || {}) meta[k] = it[2][k];
+    meta[key] = true; meta.lvl = lv.id; meta.kind = lv.kind; return [it[0], it[1], meta];
+  }
+  // Zmiešaná jazda: utvrdzovaný level a nový v pomere, ktorý určí rodič (predvolene 3 : 2),
+  // v pravidelnom rytme, napr. 3 staré a 2 nové stále dokola.
+  function mixRide(i, f) {
+    var levels = L().levels, lv = levels[i], old = levels[f], m = store.mix, nNew = Math.round(RIDE * m / 5);
+    var nw = shuffle((usesDict(lv) ? pickWords(lv, RIDE) : pickPlain(lv, RIDE)).slice());
+    var ol = shuffle((usesDict(old) ? pickWords(old, RIDE) : pickPlain(old, RIDE)).map(function (it) { return tagged(it, old, "mix"); }));
+    var a = nw.slice(0, nNew), b = ol.slice(0, RIDE - nNew);
+    if (a.length < nNew) b = ol.slice(0, RIDE - a.length);
+    if (b.length < RIDE - nNew) a = nw.slice(0, RIDE - b.length);
+    var out = [];
+    while (a.length || b.length) {
+      for (var k = 0; k < 5 - m && b.length; k++) out.push(b.shift());
+      for (k = 0; k < m && a.length; k++) out.push(a.shift());
+    }
+    return out;
+  }
   function openLevel(i) {
-    var lv = L().levels[i];
-    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.levelUp = ""; S.rideShare = 0;
-    if (usesDict(lv)) S.order = buildRide(i);
+    var lv = L().levels[i], f = firmIdx(i);
+    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
+    if (f >= 0) S.order = mixRide(i, f);
+    else if (usesDict(lv)) S.order = buildRide(i);
     else {
       S.order = shuffle(levelItems(lv).slice());
       if (!S.order.length) { S.view = "map"; render(); return; }
@@ -1594,7 +1709,7 @@
   function resetLevel() { openLevel(S.level); } // „Začít znovu“: nová jazda, nič sa nemaže
   function advance() {
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
-    if (nxt < 0) { recordRide(); markDay(); moveTrip(); save(); S.newSticker = earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
+    if (nxt < 0) { recordRide(); markDay(); moveTrip(); save(); S.newSticker = isB() ? collect() : earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
     goTo(nxt);
   }
   function ok() {
@@ -1665,6 +1780,8 @@
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "settings") openSettings();
     else if (act === "open") openLevel(+b.dataset.i);
+    else if (act === "lvMenu") { S.lvMenu = S.lvMenu === +b.dataset.i ? -1 : +b.dataset.i; render(); }
+    else if (act === "lvPick") { setLevel(b.closest("[data-lv]").dataset.lv, b.dataset.v); S.lvMenu = -1; render(); }
     else if (act === "go") { var gi = nextLevelIdx(); if (gi >= 0) openLevel(gi); }
     else if (act === "ok") ok();
     else if (act === "retry") retry();
@@ -1749,10 +1866,17 @@
       if (!levelItems(lv).length) return "";
       var cur = levelLog(lv.id).set || "auto";
       return '<div class="lv-row"><span>' + (i + 1) + ". " + esc(lv.title) + '</span><div class="seg" data-lv="' + esc(lv.id) + '">' +
-        [["auto", t("sAuto")], ["known", t("sKnown")], ["practice", t("sPractice")]].map(function (o) {
-          return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + esc(o[1]) + "</button>";
+        LV_SET.map(function (o) {
+          return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + esc(t(o[1])) + "</button>";
         }).join("") + "</div></div>";
     }).join("");
+    $("s-mix-label").textContent = t("sMix");
+    $("s-mix-help").textContent = t("sMixHelp");
+    seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
+    $("s-variant-label").textContent = t("sVariant");
+    $("s-variant-help").textContent = t("sVariantHelp");
+    seg("s-variant", [["A", t("sVarA")], ["B", t("sVarB")]], isB() ? "B" : "A", function (v) { store.variant = v; $("s-per-field").hidden = v === "B"; });
+    $("s-per-field").hidden = isB();
     $("s-wow-label").textContent = t("sWow");
     $("s-wow").value = store.wow; showWow();
     $("s-world-label").textContent = t("sWorld");
@@ -1792,9 +1916,7 @@
   $("s-levels").addEventListener("click", function (e) { // rodič prepíše, čo appka odhadla
     var b = e.target.closest("button"), row = b && b.closest("[data-lv]");
     if (!row) return;
-    var g = levelLog(row.dataset.lv);
-    g.set = b.dataset.v === "auto" ? "" : b.dataset.v; g.setAt = today();
-    save(); fillSettings(); render();
+    setLevel(row.dataset.lv, b.dataset.v); fillSettings(); render();
   });
   $("s-wow").addEventListener("input", function () {
     store.wow = +this.value; showWow(); save();
