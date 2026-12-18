@@ -594,3 +594,12 @@ dialog :focus-visible { outline-offset: -3px; }
 .ucet-form p { font-size: .88rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
 .ucet-form .btn { font-size: .95rem; padding: 12px 16px; }
 .ucet-form input { font-size: 1rem; }
+
+/* nízky telefón na výšku (napr. iPhone SE s lištami Safari): ✓ a ✕ sa musia zmestiť bez posúvania.
+   svh je pevná výška (bez lišty), takže písmo sa počas jazdy nemení. */
+@media (orientation: portrait) and (max-height: 720px) {
+  .view-play .card { padding: 12px 14px 12px; gap: 6px; }
+  .view-play .word { font-size: clamp(2.2rem, min(calc(min(100vw, 760px) * 1.12 / var(--n)), 19vh), 10.5rem); }
+  .view-play .word { font-size: clamp(2.2rem, min(calc(min(100vw, 760px) * 1.12 / var(--n)), 19svh), 10.5rem); }
+  .view-play .controls button { min-height: 76px; }
+}
