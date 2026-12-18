@@ -513,3 +513,9 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .lv-mark.on { font-size: 1.3rem; border-radius: 10px; }
 /* tlačidlo OK je len veľká kvačka */
 .ok svg { width: 2.6rem; height: 2.6rem; display: block; margin: 0 auto; }
+
+/* témata: jeden zbalený riadok, rozbalí sa ťuknutím */
+.themes { display: block; }
+.themes-toggle { width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 4px; font-weight: 800; color: var(--muted); font-size: .95rem; min-height: 44px; }
+.themes-list { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+.themes-list .chip-btn { padding: 6px 12px; font-size: .9rem; }

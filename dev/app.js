@@ -1472,10 +1472,13 @@
     var sc = school(), upto = sc ? schoolUpTo() : "", letters = !sc ? "" : '<p class="map-sub school">' +
       esc(t("schoolNow", { x: upto === "all" ? t("schoolAll") : cased(sc.order[0]) + "–" + cased(upto) })) + "</p>";
     var names = L().ui.themes, hasDict = !!(window.SLOVNIK || {})[store.lang];
-    var chips = !names || !hasDict ? "" : '<div class="themes"><span class="themes-title">' + esc(t("themesTitle")) + "</span>" +
-      Object.keys(names).map(function (k) {
+    // Témata sú nastavenie pre rodiča: zbalené do jedného riadka úplne dolu, rozbalia sa ťuknutím.
+    var chips = !names || !hasDict ? "" : '<div class="themes">' +
+      '<button type="button" class="themes-toggle" data-act="themesToggle" aria-expanded="' + !!S.themesOpen + '"><span class="themes-title">' + esc(t("themesTitle")) + ":</span> " +
+      esc(store.themes.map(function (k) { return names[k]; }).join(", ") || "—") + " " + (S.themesOpen ? "▴" : "▾") + "</button>" +
+      (S.themesOpen ? '<div class="themes-list">' + Object.keys(names).map(function (k) {
         return '<button class="chip-btn theme" data-act="theme" data-v="' + k + '" aria-pressed="' + (store.themes.indexOf(k) >= 0) + '">' + esc(names[k]) + "</button>";
-      }).join("") + "</div>";
+      }).join("") + "</div>" : "") + "</div>";
     var go = nextIdx < 0 ? "" : '<button class="btn primary go" data-act="go">▶ ' + esc(t("goOn", { n: nextIdx + 1, x: levels[nextIdx].title })) + "</button>";
     var pr = pair(), li = pr ? pr.n : -1, fi = pr ? pr.f : -1, hint = "";
     if (!pr) levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
@@ -1489,7 +1492,6 @@
       "<h1>" + esc(t("mapTitle")) + "</h1>" +
       '<button class="icon-btn" data-act="settings" aria-label="' + esc(t("settings")) + '">' + IC.gear + "</button></div>" +
       '<p class="map-sub">' + esc(nextIdx < 0 ? t("allDone") : t("mapSub")) + "</p>" + letters + go +
-      routeHtml(-1) + chips +
       '<ol class="stations">' +
       levels.map(function (lv, i) {
         var f = levelInfo(lv), empty = f.state === "empty", star = f.state === "star";
@@ -1509,7 +1511,7 @@
           '<span class="txt">' + '<span class="title">' + esc(lv.title) + '</span><span class="sample">' + esc(store.caps ? lv.sample : lv.sample.toLocaleLowerCase(store.lang)) + "</span>" + tag + "</span>" +
           '<span class="meta">' + dots + rides + "</span></button>" + menu + "</li>";
       }).join("") +
-      "</ol>";
+      "</ol>" + routeHtml(-1) + chips;
   }
 
   function renderPlay() {
@@ -1848,6 +1850,7 @@
     else if (act === "again") openLevel(S.level);
     else if (act === "print") window.print();
     else if (act === "claim") { R.stickers = 0; R.partial = 0; R.claimed++; S.newSticker = -1; save(); render(); }
+    else if (act === "themesToggle") { S.themesOpen = !S.themesOpen; render(); }
     else if (act === "theme") {
       var at = store.themes.indexOf(b.dataset.v);
       if (at >= 0) store.themes.splice(at, 1); else store.themes.push(b.dataset.v);
