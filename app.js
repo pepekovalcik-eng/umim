@@ -1523,13 +1523,15 @@
         var n = rideStats(lv.id).count, set = levelLog(lv.id).set || "auto";
         
         var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
-        var menu = empty ? "" : '<button type="button" class="lv-mark' + (star || done1 ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (star || done1 ? "✓" : "⋯") + "</button>" +
+        // ⋯ je pri každom leveli rovnaké (aj pri hotovom), kvačka je len značka v riadku
+        var check = done1 ? '<span class="done-ok" aria-hidden="true">✓</span>' : "";
+        var menu = empty ? "" : '<button type="button" class="lv-mark" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">⋯</button>' +
           (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
             return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
           }).join("") + "</div>" : "");
         return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + ((passedLv || empty) && i !== nextIdx && i !== fi && i !== li ? " compact" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
           '<span class="num">' + (i + 1) + "</span>" +
-          '<span class="txt">' + '<span class="title">' + esc(lv.title) + '</span><span class="sample">' + esc(store.caps ? lv.sample : lv.sample.toLocaleLowerCase(store.lang)) + "</span>" + tag + "</span>" +
+          '<span class="txt">' + '<span class="title">' + esc(lv.title) + '</span><span class="sample">' + esc(store.caps ? lv.sample : lv.sample.toLocaleLowerCase(store.lang)) + "</span>" + tag + check + "</span>" +
           '<span class="meta">' + dots + rides + "</span></button>" + menu + "</li>";
       }).join("") +
       "</ol>" + routeHtml(-1) + chips;
@@ -1768,6 +1770,10 @@
     var p = pair(), f = -1;
     // Utvrdzovaný aj nový level spustia tú istú zmiešanú jazdu.
     if (p && (i === p.f || i === p.n)) { i = p.n; f = p.f; }
+    // Level, ktorý už ide, sa opakuje so slovami z najbližšieho vyššieho levelu, v pomere z nastavení.
+    else if (passed(levelInfo(L().levels[i]).state)) {
+      for (var j = i + 1; j < L().levels.length; j++) if (levelItems(L().levels[j]).length) { f = i; i = j; break; }
+    }
     var lv = L().levels[i];
     S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
     if (f >= 0) S.order = mixRide(i, f);
