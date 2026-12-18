@@ -603,3 +603,5 @@ dialog :focus-visible { outline-offset: -3px; }
   .view-play .word { font-size: clamp(2.2rem, min(calc(min(100vw, 760px) * 1.12 / var(--n)), 19svh), 10.5rem); }
   .view-play .controls button { min-height: 76px; }
 }
+.ucet-rules { align-self: center; font-size: .82rem; font-weight: 700; color: var(--muted); text-decoration: underline; }
+html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu číta rodič */

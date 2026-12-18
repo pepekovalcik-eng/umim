@@ -20,7 +20,7 @@
       guest: "Host", signed: "Přihlášeno", hi: "Vítejte!",
       hiText: "Škola jede! je pro prvňáčky, kteří se učí číst. Můžete hned začít jako host, postup se pak pamatuje jen v tomto prohlížeči.",
       hiSave: "Chcete postup uložit, třeba pro jiný telefon? Stačí e-mail, heslo není potřeba.",
-      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem" },
+      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem", rules: "Zásady ochrany osobních údajů" },
     sk: { save: "Uložiť postup na viac zariadení", open: "Už mám účet, načítať postup", title: "Účet rodiča", field: "Účet",
       intro: "Postup zostane uložený, aj keď vymeníte telefón alebo tablet. Heslo netreba.", mail: "Váš e-mail", send: "Poslať odkaz", sending: "Posielam…",
       sent: "Odkaz je na ceste na {m}. Otvorte ho na zariadení, kde sa má čítať. Ak nepríde, pozrite sa do spamu.",
@@ -33,7 +33,7 @@
       guest: "Hosť", signed: "Prihlásené", hi: "Vitajte!",
       hiText: "Škola ide! je pre prvákov, ktorí sa učia čítať. Môžete hneď začať ako hosť, postup si potom pamätá len tento prehliadač.",
       hiSave: "Chcete postup uložiť, napríklad pre iný telefón? Stačí e-mail, heslo netreba.",
-      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom" },
+      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom", rules: "Zásady ochrany osobných údajov" },
   };
   function t(k, v) { var s = (TEXT[A.lang()] || TEXT.cs)[k]; for (var x in v) s = s.replace("{" + x + "}", v[x]); return s; }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -91,6 +91,9 @@
   // ---------- okno ----------
   var dlg = document.createElement("dialog"), body;
   dlg.id = "ucet"; document.body.appendChild(dlg);
+  function rulesLink() { // odkaz na zásady ochrany údajov (web/zasady.html), otvorí sa v novej karte
+    var a = el("a", "ucet-rules", t("rules")); a.href = "zasady.html"; a.target = "_blank"; a.rel = "noopener"; body.appendChild(a);
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function open(build, title) {
     dlg.textContent = ""; body = el("form", "ucet-form"); body.noValidate = true; dlg.appendChild(body);
@@ -111,7 +114,7 @@
       var l = el("label", "field"), i = el("input", "ucet-mail"); l.appendChild(el("span", "", t("mail")));
       i.type = "email"; i.autocomplete = "email"; i.value = me.mail || ""; l.appendChild(i); b.appendChild(l);
       var go = el("button", "btn primary", label), msg; go.type = "submit"; b.appendChild(go);
-      msg = note(""); note(t("privacy")); closer();
+      msg = note(""); note(t("privacy")); rulesLink(); closer();
       b.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var m = i.value.trim();
@@ -166,6 +169,7 @@
       b.appendChild(el("p", "", t("hiSave")));
       button(t("asGuest"), "primary", function () { dlg.close(); });
       button(t("saveMail"), "ghost", signInForm);
+      rulesLink();
     }, t("hi"));
   }
 
