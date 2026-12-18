@@ -307,6 +307,10 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .ucet-badge { color: var(--muted); background: var(--sky); }
 .ucet-badge svg { width: 28px; height: 28px; }
 .ucet-badge.on { background: #d94d7e; border-color: #d94d7e; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; }
+.view-home .topbar .icon-btn { width: 40px; height: 40px; border-width: 1.5px; }
+.view-home .topbar .icon-btn svg { width: 20px; height: 20px; }
+.view-home .topbar .ucet-badge svg { width: 22px; height: 22px; }
+.view-home .topbar .ucet-badge.on { font-size: 1.2rem; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .dialog-actions .btn { font-size: 1rem; padding: 12px 18px; }
 
