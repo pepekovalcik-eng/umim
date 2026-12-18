@@ -535,11 +535,19 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .station.next, .station.passed.next { background: var(--paper); }
 
 /* ---------- sprievodca pre rodičov ---------- */
-#guide-box { padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 86vh; }
-#guide-box h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0; }
-#guide-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; padding-right: 4px; }
-#guide-body h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; margin: 16px 0 4px; color: var(--ink); }
-#guide-body h3:first-child { margin-top: 0; }
-#guide-body p { margin: 0; line-height: 1.5; color: var(--ink); font-weight: 600; font-size: .98rem; }
+#guide-box { padding: 20px 18px 16px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; }
+#guide-box h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin: 0; text-align: center; }
+#guide-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+#guide-body h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; margin: 6px 0 10px; color: var(--muted); }
+.g-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.g-tile { text-align: left; border: 2px solid var(--line); background: var(--sky); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
+.g-tile:active { transform: translateY(2px); }
+.g-e { font-size: 1.9rem; line-height: 1; }
+.g-tile b, .g-how b { font-weight: 800; font-size: .98rem; display: block; }
+.g-tile small, .g-how small { display: block; font-weight: 600; font-size: .82rem; line-height: 1.3; color: var(--muted); }
+.g-how { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.g-how li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; background: var(--sky); border-radius: 16px; padding: 10px 12px; }
+.g-how .g-e { font-size: 1.7rem; text-align: center; }
+.g-note { margin: 0; text-align: center; color: var(--muted); font-weight: 700; font-size: .85rem; }
 html.caps #guide, html.caps #guide * { text-transform: none; }
 .view-home .topbar [data-act="guide"] { margin-right: auto; }

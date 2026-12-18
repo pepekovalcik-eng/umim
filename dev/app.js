@@ -1967,12 +1967,23 @@
     var g = $("guide");
     $("guide-title").textContent = t("guideTitle");
     $("guide-close").textContent = t("guideClose");
-    $("guide-body").innerHTML = L().ui.guide.map(function (x) {
-      return "<h3>" + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p>";
-    }).join("");
+    var G = L().ui.guide;
+    $("guide-body").innerHTML = "<h3>" + esc(G.setTitle) + '</h3><div class="g-grid">' + G.set.map(function (x) {
+      return '<button type="button" class="g-tile" data-field="' + x[3] + '"><span class="g-e">' + x[0] + '</span><b>' + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></button>";
+    }).join("") + "</div><h3>" + esc(G.howTitle) + '</h3><ol class="g-how">' + G.how.map(function (x) {
+      return '<li><span class="g-e">' + x[0] + "</span><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></span></li>";
+    }).join("") + '</ol><p class="g-note">💾 ' + esc(G.note) + "</p>";
     if (g.showModal) g.showModal(); else g.setAttribute("open", "");
     $("guide-body").scrollTop = 0;
   }
+  $("guide-body").addEventListener("click", function (e) { // dlaždica otvorí Nastavenia pri danej položke
+    var b = e.target.closest(".g-tile");
+    if (!b) return;
+    var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open");
+    openSettings();
+    var f = document.getElementById(b.dataset.field);
+    if (f) setTimeout(function () { f.scrollIntoView({ block: "start" }); }, 50);
+  });
   $("guide-close").addEventListener("click", function () { var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open"); });
   function openSettings() {
     resetArmed = false;
