@@ -531,3 +531,5 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .station.compact { grid-template-columns: 38px 1fr; }
 .st-li:has(.station.compact) .lv-mark { top: 50%; transform: translateY(-50%); }
 .st-li:has(.station.compact) .lv-mark { top: 50%; }
+/* level „Jedeme sem“: biely podklad, len modrý rámček */
+.station.next, .station.passed.next { background: var(--paper); }
