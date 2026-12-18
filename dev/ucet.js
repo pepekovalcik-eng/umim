@@ -40,13 +40,16 @@
   function write(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* nic */ } }
 
   // me = { mail, uid, synced: čas poslednej zhody s účtom, copy: postup v čase tej zhody }
-  var me = {}, user = null, fb = null, timer = 0, busy = false, asking = false;
+  var me = {}, user = null, fb = null, timer = 0, busy = false, asking = false, checked = false;
   try { me = JSON.parse(read(MINE) || "{}") || {}; } catch (e) { /* nic */ }
   function keep() { write(MINE, JSON.stringify(me)); }
 
   function load() {
     if (!fb) fb = Promise.all([import(SDK + "app.js"), import(SDK + "auth.js"), import(SDK + "firestore-lite.js")]).then(function (m) {
-      var app = m[0].initializeApp(CONFIG), auth = m[1].getAuth(app);
+      // initializeAuth bez popupRedirectResolver: getAuth na mobile najprv načíta skrytý iframe z firebaseapp.com
+      // (pre prihlásenie cez Google okno/presmerovanie), čo zdržalo zobrazenie prihlásenia o niekoľko sekúnd.
+      // Prihlasovací odkaz z e-mailu ho nepotrebuje; pri Google prihlásení ho treba odovzdať priamo signInWithPopup.
+      var app = m[0].initializeApp(CONFIG), auth = m[1].initializeAuth(app, { persistence: [m[1].indexedDBLocalPersistence, m[1].browserLocalPersistence] });
       return { a: m[1], d: m[2], auth: auth, db: m[2].getFirestore(app) };
     }).catch(function (e) { fb = null; throw e; });
     return fb;
@@ -135,6 +138,8 @@
     });
   }
   function account() {
+    // ťuknutie skôr, než Firebase potvrdí prihlásenie: počká sa naň (inak by sa ukázalo prihlásenie hosťa)
+    if (!user && !checked && me.uid) return load().then(function (f) { return f.auth.authStateReady().then(function () { user = f.auth.currentUser; checked = true; place(); account(); }); }).catch(signInForm);
     if (!user) return signInForm();
     open(function (b) {
       b.appendChild(el("p", "ucet-plain", t("on", { m: user.email || "" })));
@@ -182,9 +187,11 @@
   function badge() { // okrúhly avatar hore vpravo na úvode: prvé písmeno e-mailu, alebo sivá postavička pre hosťa
     var bar = document.querySelector("#app.view-home .topbar");
     if (!bar || bar.querySelector(".ucet-badge")) return;
-    var b = el("button", "icon-btn ucet-badge" + (user ? " on" : "")); b.type = "button";
-    b.setAttribute("aria-label", user ? t("on", { m: user.email || "" }) : t("guest"));
-    if (user) b.textContent = (user.email || "?").charAt(0).toUpperCase();
+    // Kým Firebase neodpovie, ukáže sa rovno posledný prihlásený e-mail z tohto prehliadača (nečaká sa na sieť).
+    var mail = user ? user.email : !checked && me.uid && me.mail ? me.mail : "";
+    var b = el("button", "icon-btn ucet-badge" + (mail || user ? " on" : "")); b.type = "button";
+    b.setAttribute("aria-label", mail || user ? t("on", { m: mail || "" }) : t("guest"));
+    if (mail || user) b.textContent = (mail || "?").charAt(0).toUpperCase();
     else b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>';
     b.addEventListener("click", account);
     bar.appendChild(b);
@@ -204,7 +211,7 @@
   function later() { if (user) { clearTimeout(timer); timer = setTimeout(sync, 3000); } }
   document.addEventListener("visibilitychange", function () { if (user && (!document.hidden || read(KEY) !== me.copy)) sync(); });
 
-  function watch() { load().then(function (f) { f.a.onAuthStateChanged(f.auth, function (u) { user = u; place(); if (u) sync(); }); }).catch(function () { /* offline */ }); }
+  function watch() { load().then(function (f) { f.a.onAuthStateChanged(f.auth, function (u) { user = u; checked = true; place(); if (u) sync(); }); }).catch(function () { /* offline */ }); }
   place();
   var href = location.href;
   if (/[?&]mode=signIn/.test(href) && /[?&]oobCode=/.test(href)) { // príchod z odkazu v e-maile
