@@ -16,7 +16,11 @@
       on: "Přihlášeno: {m}. Postup se ukládá sám.", out: "Odhlásit", del: "Smazat účet", delSure: "Opravdu smazat? Klepněte znovu", deleted: "Účet je smazaný. Postup zůstal jen v tomto zařízení.",
       relogin: "Pro smazání se prosím odhlaste, znovu přihlaste a zkuste to ještě jednou.",
       which: "Který postup chcete nechat?", whichSub: "Ten druhý se přepíše.", cloud: "Z účtu", local: "Z tohoto zařízení", days: "dní čtení: {n}",
-      bad: "Odkaz už neplatí. Pošlete si prosím nový.", badMail: "Zkontrolujte prosím e-mail.", many: "Dnes už odešlo moc e-mailů. Zkuste to prosím zítra.", fail: "Nepovedlo se to. Zkontrolujte připojení a zkuste to znovu.", close: "Zavřít" },
+      bad: "Odkaz už neplatí. Pošlete si prosím nový.", badMail: "Zkontrolujte prosím e-mail.", many: "Dnes už odešlo moc e-mailů. Zkuste to prosím zítra.", fail: "Nepovedlo se to. Zkontrolujte připojení a zkuste to znovu.", close: "Zavřít",
+      guest: "Host", signed: "Přihlášeno", hi: "Vítejte!",
+      hiText: "Škola jede! je pro prvňáčky, kteří se učí číst. Můžete hned začít jako host, postup se pak pamatuje jen v tomto prohlížeči.",
+      hiSave: "Chcete postup uložit, třeba pro jiný telefon? Stačí e-mail, heslo není potřeba.",
+      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem" },
     sk: { save: "Uložiť postup na viac zariadení", open: "Už mám účet, načítať postup", title: "Účet rodiča", field: "Účet",
       intro: "Postup zostane uložený, aj keď vymeníte telefón alebo tablet. Heslo netreba.", mail: "Váš e-mail", send: "Poslať odkaz", sending: "Posielam…",
       sent: "Odkaz je na ceste na {m}. Otvorte ho na zariadení, kde sa má čítať. Ak nepríde, pozrite sa do spamu.",
@@ -25,7 +29,11 @@
       on: "Prihlásené: {m}. Postup sa ukladá sám.", out: "Odhlásiť", del: "Zmazať účet", delSure: "Naozaj zmazať? Ťuknite znova", deleted: "Účet je zmazaný. Postup zostal len v tomto zariadení.",
       relogin: "Na zmazanie sa prosím odhláste, znova prihláste a skúste to ešte raz.",
       which: "Ktorý postup chcete nechať?", whichSub: "Ten druhý sa prepíše.", cloud: "Z účtu", local: "Z tohto zariadenia", days: "dní čítania: {n}",
-      bad: "Odkaz už neplatí. Pošlite si prosím nový.", badMail: "Skontrolujte prosím e-mail.", many: "Dnes už odišlo priveľa e-mailov. Skúste to prosím zajtra.", fail: "Nepodarilo sa to. Skontrolujte pripojenie a skúste to znova.", close: "Zavrieť" },
+      bad: "Odkaz už neplatí. Pošlite si prosím nový.", badMail: "Skontrolujte prosím e-mail.", many: "Dnes už odišlo priveľa e-mailov. Skúste to prosím zajtra.", fail: "Nepodarilo sa to. Skontrolujte pripojenie a skúste to znova.", close: "Zavrieť",
+      guest: "Hosť", signed: "Prihlásené", hi: "Vitajte!",
+      hiText: "Škola ide! je pre prvákov, ktorí sa učia čítať. Môžete hneď začať ako hosť, postup si potom pamätá len tento prehliadač.",
+      hiSave: "Chcete postup uložiť, napríklad pre iný telefón? Stačí e-mail, heslo netreba.",
+      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom" },
   };
   function t(k, v) { var s = (TEXT[A.lang()] || TEXT.cs)[k]; for (var x in v) s = s.replace("{" + x + "}", v[x]); return s; }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -84,9 +92,9 @@
   var dlg = document.createElement("dialog"), body;
   dlg.id = "ucet"; document.body.appendChild(dlg);
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  function open(build) {
+  function open(build, title) {
     dlg.textContent = ""; body = el("form", "ucet-form"); body.noValidate = true; dlg.appendChild(body);
-    body.appendChild(el("h2", "", t("title"))); build(body);
+    body.appendChild(el("h2", "", title || t("title"))); build(body);
     if (!dlg.open) dlg.showModal();
   }
   function button(text, cls, fn) { var b = el("button", "btn " + cls, text); b.type = "button"; b.addEventListener("click", function () { fn(b); }); body.appendChild(b); return b; }
@@ -150,13 +158,34 @@
     });
   }
   dlg.addEventListener("close", function () { asking = false; });
+  function firstVisit() { // prvá návšteva bez uloženého postupu: host, alebo účet len s e-mailom
+    me.seen = true; keep();
+    open(function (b) {
+      b.appendChild(el("p", "", t("hiText")));
+      b.appendChild(el("p", "", t("hiSave")));
+      button(t("asGuest"), "primary", function () { dlg.close(); });
+      button(t("saveMail"), "ghost", signInForm);
+    }, t("hi"));
+  }
 
   // ---------- tlačidlá v appke ----------
   function link(where, text) {
     if (!where || where.querySelector(".ucet-link")) return;
     var b = el("button", "btn link ucet-link", text); b.type = "button"; b.addEventListener("click", account); where.appendChild(b);
   }
+  function badge() { // krúžok hore vpravo na úvode: prihlásený rodič alebo hosť
+    var bar = document.querySelector("#app.view-home .topbar");
+    if (!bar || bar.querySelector(".ucet-badge")) return;
+    var b = el("button", "ucet-badge" + (user ? " on" : "")); b.type = "button";
+    b.setAttribute("aria-label", user ? t("on", { m: user.email || "" }) : t("guest"));
+    b.appendChild(el("span", "dot", user ? (user.email || "?").charAt(0).toUpperCase() : "👤"));
+    b.appendChild(el("span", "lbl", user ? t("signed") : t("guest")));
+    b.addEventListener("click", account);
+    bar.insertBefore(b, bar.lastElementChild);
+  }
   function place() {
+    var old = document.querySelector(".ucet-badge"); if (old) old.remove();
+    badge();
     link(document.querySelector(".welcome"), t("open"));
     if (!user) link(document.querySelector(".win"), t("save"));
     var s = document.getElementById("s-account"); s.hidden = false; s.textContent = "";
@@ -182,4 +211,5 @@
       enter(me.mail).catch(function (e) { open(function (b) { b.appendChild(el("p", "", fail(e))); button(t("send"), "primary", signInForm); closer(); }); });
     } else mailForm(t("again"), t("confirm"), enter);
   } else if (me.uid) watch();
+  else if (!me.seen && document.querySelector("#app.view-welcome")) firstVisit();
 })();
