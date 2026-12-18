@@ -173,15 +173,15 @@
     if (!where || where.querySelector(".ucet-link")) return;
     var b = el("button", "btn link ucet-link", text); b.type = "button"; b.addEventListener("click", account); where.appendChild(b);
   }
-  function badge() { // krúžok hore vpravo na úvode: prihlásený rodič alebo hosť
+  function badge() { // okrúhly avatar hore vpravo na úvode: prvé písmeno e-mailu, alebo sivá postavička pre hosťa
     var bar = document.querySelector("#app.view-home .topbar");
     if (!bar || bar.querySelector(".ucet-badge")) return;
-    var b = el("button", "ucet-badge" + (user ? " on" : "")); b.type = "button";
+    var b = el("button", "icon-btn ucet-badge" + (user ? " on" : "")); b.type = "button";
     b.setAttribute("aria-label", user ? t("on", { m: user.email || "" }) : t("guest"));
-    b.appendChild(el("span", "dot", user ? (user.email || "?").charAt(0).toUpperCase() : "👤"));
-    b.appendChild(el("span", "lbl", user ? t("signed") : t("guest")));
+    if (user) b.textContent = (user.email || "?").charAt(0).toUpperCase();
+    else b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="currentColor"/></svg>';
     b.addEventListener("click", account);
-    bar.insertBefore(b, bar.lastElementChild);
+    bar.appendChild(b);
   }
   function place() {
     var old = document.querySelector(".ucet-badge"); if (old) old.remove();
