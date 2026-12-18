@@ -6,7 +6,10 @@
   --ink: #17233f;
   --muted: #5b6885;
   --line: #cfdcee;
-  --blue: #2f62d0;
+  --blue: #2f62d0; /* hlavná farba sveta */
+  --blue-deep: #1f469c;
+  --blue-pale: #dbe6ff;
+  --syl: #2f62d0; /* farba slabík, rovnaká vo všetkých svetoch */
   --green: #16936a;
   --sun: #ffbe2e;
   --coral: #ee5a43;
@@ -14,6 +17,9 @@
   --font-body: "Nunito", "Segoe UI", system-ui, sans-serif;
   --radius: 28px;
 }
+
+html[data-world="zvirata"] { --sky: #f1f6e2; --line: #d8e0bd; --blue: #a34f17; --blue-deep: #74360c; --blue-pale: #ffe9d8; }
+html[data-world="pohadka"] { --sky: #f4ecfb; --line: #dccdf0; --blue: #7a3fb8; --blue-deep: #572a88; --blue-pale: #f0e2ff; }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -86,9 +92,9 @@ button, input { text-transform: inherit; }
 .module .pic { font-size: 4rem; line-height: 1; margin-bottom: auto; }
 .module strong { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; }
 .module span { color: var(--muted); font-weight: 700; }
-.module.read { background: var(--blue); color: #fff; box-shadow: 0 6px 0 #1f469c; }
-.module.read span { color: #dbe6ff; }
-.module.read:active { transform: translateY(3px); box-shadow: 0 3px 0 #1f469c; }
+.module.read { background: var(--blue); color: #fff; box-shadow: 0 6px 0 var(--blue-deep); }
+.module.read span { color: var(--blue-pale); }
+.module.read:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--blue-deep); }
 .module[disabled] { cursor: default; opacity: .75; }
 .module .soon {
   align-self: flex-start; background: var(--sky); color: var(--muted);
@@ -127,6 +133,13 @@ button, input { text-transform: inherit; }
   padding: 2px 12px; font-size: .85rem; font-weight: 800; align-self: flex-start;
 }
 .station.done .tag { background: var(--green); }
+.tag.st-good { background: var(--blue); }
+.tag.st-check, .tag.st-again { background: var(--sun); color: var(--ink); }
+.station .wins { letter-spacing: .12em; color: var(--green); font-size: 1.1rem; }
+.btn.go { display: block; width: 100%; margin: 4px 0 14px; font-size: 1.25rem; }
+.lv-set { display: flex; flex-direction: column; gap: 8px; }
+.lv-row { display: flex; flex-direction: column; gap: 4px; }
+.lv-row > span { font-weight: 800; }
 
 /* ---------- play ---------- */
 .rail { position: relative; height: 46px; margin: 0 6px; }
@@ -152,7 +165,7 @@ button, input { text-transform: inherit; }
   display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .32em;
 }
 .word .w { white-space: nowrap; }
-.word .a, .word .c { color: var(--blue); }
+.word .a, .word .c { color: var(--syl); }
 .word .b, .word .v { color: var(--green); }
 .word .dash { color: var(--ink); opacity: .85; margin: 0 .16em; }
 .word.pop { animation: pop .6s ease; }
@@ -193,7 +206,7 @@ html, body { overflow-x: clip; }
 .picture { font-size: 3.6rem; line-height: 1; animation: pop .5s ease; }
 
 /* dieťa má na prvý pohľad vidieť dve veľké tlačidlá; šípky sú len vedľajšie */
-.controls { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .controls button { min-height: 88px; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .controls svg { width: 46px; height: 46px; flex: none; }
 .steps { display: flex; justify-content: center; gap: 28px; }
@@ -271,6 +284,10 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .welcome-pic { font-size: 4.5rem; line-height: 1; text-align: center; }
 .welcome h1 { margin: 0; text-align: center; font-family: var(--font-display); font-size: 2.2rem; line-height: 1.1; }
 .welcome .field { font-size: 1.05rem; }
+.worlds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.world { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 10px 4px; border: 4px solid transparent; border-radius: 20px; background: var(--paper); box-shadow: 0 4px 0 var(--line); font-weight: 800; font-size: .95rem; }
+.world b { font-size: 2.6rem; line-height: 1.1; }
+.world[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
 .welcome-move { display: block; padding: 12px; text-align: center; color: inherit; }
 .welcome .seg-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); padding: 0; background: none; }
 .welcome .seg-wrap button { min-height: 46px; min-width: 0; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
@@ -280,6 +297,20 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .method { color: var(--muted); }
 .method summary { font-weight: 800; cursor: pointer; }
 .method p { margin: 8px 0 0; }
+.ucet-form { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.ucet-form h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; margin: 0; }
+.ucet-form p { margin: 0; line-height: 1.45; }
+.ucet-form p:empty { display: none; }
+.ucet-mail, .ucet-plain { text-transform: none; overflow-wrap: anywhere; }
+.ucet-link { display: block; margin: 8px auto 0; text-decoration: underline; }
+.topbar:has(.ucet-badge) > :first-child { margin-right: auto; }
+.ucet-badge { color: var(--muted); background: var(--sky); }
+.ucet-badge svg { width: 28px; height: 28px; }
+.ucet-badge.on { background: #d94d7e; border-color: #d94d7e; color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; }
+.view-home .topbar .icon-btn { width: 40px; height: 40px; border-width: 1.5px; }
+.view-home .topbar .icon-btn svg { width: 20px; height: 20px; }
+.view-home .topbar .ucet-badge svg { width: 22px; height: 22px; }
+.view-home .topbar .ucet-badge.on { font-size: 1.2rem; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .dialog-actions .btn { font-size: 1rem; padding: 12px 18px; }
 
@@ -336,7 +367,7 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   .view-play .word.sent { font-size: clamp(1.6rem, min(calc((100vw - 260px) * 1.6 / var(--n)), 15vh), 6rem); min-height: 2.3em; }
   .view-play .extras, .view-play .slot { height: 44px; }
   .view-play .slot .chip-btn { padding: 5px 10px; font-size: .82rem; }
-  .view-play .controls { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; grid-template-rows: 1.25fr 1fr; gap: 12px; min-height: 0; }
+  .view-play .controls { grid-column: 2; grid-row: 3; grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; }
   .view-play .controls button { min-height: 0; padding: 4px 8px; }
   .view-play .controls svg { width: 38px; height: 38px; }
   .view-play .steps { grid-column: 2; grid-row: 4; padding-top: 6px; }
@@ -394,6 +425,13 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .route.look-air .road { stroke: none; }
 .route.look-air .road-done { stroke-width: 10; }
 .route.look-air .road-dash { stroke: #5b87c9; stroke-width: 6; stroke-dasharray: 4 18; stroke-linecap: round; }
+.route.look-trail { background: linear-gradient(#e3f0cf, #f7fbe9); }
+.route.look-trail .road { stroke: #d9b98c; }
+.route.look-trail .road-dash { stroke: #b08a58; stroke-width: 6; stroke-dasharray: 2 22; stroke-linecap: round; }
+.route.look-magic { background: linear-gradient(#e3d3f7, #fbf4ff); }
+.route.look-magic .road { stroke: none; }
+.route.look-magic .road-done { stroke: #c56be0; stroke-width: 12; }
+.route.look-magic .road-dash { stroke: #8d58c4; stroke-width: 7; stroke-dasharray: 2 20; stroke-linecap: round; }
 .route .stopg circle { fill: #fff; stroke: var(--ink); stroke-width: 5; }
 .route .stopg.cur circle { fill: var(--sun); }
 .route .stopg text { font: 800 27px var(--font-body, sans-serif); fill: var(--ink); }
@@ -429,3 +467,130 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   .cert h2 { font-size: 2.6rem; }
   .cert .btn { display: none; }
 }
+
+/* ---------- ručné nastavenie levelu na trati, zmiešaná jazda ---------- */
+.st-li { position: relative; }
+.st-li .station .meta { padding-right: 40px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.station .rides { font-size: .85rem; color: var(--muted); }
+.lv-mark {
+  position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid var(--line); background: var(--paper); color: var(--muted);
+  font-weight: 800; font-size: 1.1rem; line-height: 1; display: grid; place-items: center; padding: 0;
+}
+.lv-mark.on { background: var(--green); border-color: var(--green); color: #fff; }
+.lv-pick { margin: 8px 0 0 70px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--paper); padding: 6px; border-radius: 16px; box-shadow: 0 3px 0 var(--line); }
+.lv-pick button { background: var(--sky); padding: 10px 6px; }
+.lv-pick button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.station.firm { outline: 3px dashed var(--blue); }
+.map-hint { margin: -6px 0 12px; color: var(--muted); font-weight: 700; font-size: .95rem; }
+@media (max-width: 420px) {
+  .st-li .station .meta { align-items: flex-start; flex-direction: row; gap: 10px; }
+  .lv-pick { margin-left: 0; }
+}
+
+/* ---------- zbierka (verzia B) ---------- */
+.coll { background: var(--paper); border-radius: var(--radius); box-shadow: 0 4px 0 var(--line); padding: 14px 16px; width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.coll-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.coll-head strong { font-family: var(--font-display); font-size: 1.25rem; }
+.coll-head span { color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; }
+.slots-c { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.slot-c { aspect-ratio: 1; border-radius: 16px; border: 3px dashed var(--line); display: grid; place-items: center; font-size: clamp(1.6rem, 7vw, 2.4rem); line-height: 1; }
+.slot-c.has { border: 0; background: var(--sky); }
+.slot-c.fresh { animation: coll-in .7s cubic-bezier(.3, 1.6, .5, 1) .3s both; outline: 3px solid var(--sun); }
+@keyframes coll-in { from { transform: scale(0); } to { transform: scale(1); } }
+.coll.full { outline: 4px solid var(--sun); }
+.coll-sets { margin: 0; color: var(--muted); font-weight: 700; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.coll-sets span { font-size: 1.1rem; letter-spacing: 1px; background: var(--sky); border-radius: 10px; padding: 2px 6px; }
+
+
+/* mobil na výšku: cesta hadom, väčšie písmo zastávok */
+.route svg.narrow .stopg text { font-size: 34px; }
+.route svg.narrow .stopg.cur text { font-size: 38px; }
+.route svg.narrow .van text { font-size: 66px; }
+
+/* level, ktorý už ide alebo je zvládnutý: jemne zelený podklad a zelená kvačka */
+.station.passed { background: #e3f4ea; }
+.lv-mark.on { font-size: 1.3rem; border-radius: 10px; }
+/* tlačidlo OK je len veľká kvačka */
+.ok svg { width: 2.6rem; height: 2.6rem; display: block; margin: 0 auto; }
+
+/* témata: jeden zbalený riadok, rozbalí sa ťuknutím */
+.themes { display: block; }
+.themes-toggle { width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 4px; font-weight: 800; color: var(--muted); font-size: .95rem; min-height: 44px; }
+.themes-list { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+.themes-list .chip-btn { padding: 6px 12px; font-size: .9rem; }
+
+/* utvrdzovaný level: jemne žltý podklad (prebíja zelený) */
+.station.passed.firm, .station.firm { background: #fff3c9; }
+/* hotové a zamknuté levely: jeden nízky riadok */
+.station.compact { padding: 8px 52px 8px 10px; }
+.station.compact .num { width: 38px; height: 38px; font-size: 1.1rem; border-width: 3px; }
+.station.compact .sample, .station.compact .meta { display: none; }
+.station.compact .title { font-size: 1.1rem; }
+.station.compact .txt { flex-direction: row; align-items: center; gap: 10px; flex-wrap: wrap; }
+.station.compact { grid-template-columns: 38px 1fr; }
+.st-li:has(.station.compact) .lv-mark { top: 50%; transform: translateY(-50%); }
+.st-li:has(.station.compact) .lv-mark { top: 50%; }
+/* level „Jedeme sem“: biely podklad, len modrý rámček */
+.station.next, .station.passed.next { background: var(--paper); }
+
+/* ---------- sprievodca pre rodičov ---------- */
+#guide-box { padding: 20px 18px 16px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; }
+#guide-box h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin: 0; text-align: center; }
+#guide-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+#guide-body h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; margin: 6px 0 10px; color: var(--muted); }
+.g-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.g-tile { text-align: left; border: 2px solid var(--line); background: var(--sky); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
+.g-tile:active { transform: translateY(2px); }
+.g-e { font-size: 1.9rem; line-height: 1; }
+.g-tile b, .g-how b { font-weight: 800; font-size: .98rem; display: block; }
+.g-tile small, .g-how small { display: block; font-weight: 600; font-size: .82rem; line-height: 1.3; color: var(--muted); }
+.g-how { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.g-how li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; background: var(--sky); border-radius: 16px; padding: 10px 12px; }
+.g-how .g-e { font-size: 1.7rem; text-align: center; }
+.g-note { margin: 0; text-align: center; color: var(--muted); font-weight: 700; font-size: .85rem; }
+html.caps #guide, html.caps #guide * { text-transform: none; }
+.view-home .topbar [data-act="guide"] { margin-right: auto; }
+
+/* ---------- Nastavenia a sprievodca: nič nesmie vypadnúť z obrazovky ---------- */
+dialog { max-width: calc(100vw - 24px); max-height: 92vh; overflow-x: hidden; }
+#settings-form { padding: 20px 18px; }
+#settings-form > * { min-width: 0; }
+.seg { max-width: 100%; }
+.seg button { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+.lv-set .seg { display: grid; grid-template-columns: 1fr 1fr; }
+.lv-set .seg button { padding: 10px 6px; }
+.field input { max-width: 100%; box-sizing: border-box; }
+/* sprievodca: menšie a hustejšie písmo, aby sa čítalo ako prehľad, nie ako text */
+#guide-box { padding: 18px 14px 14px; gap: 10px; }
+#guide-box h2 { font-size: 1.25rem; }
+#guide-body h3 { font-size: .9rem; margin: 4px 0 8px; letter-spacing: .02em; }
+.g-grid { gap: 8px; margin-bottom: 14px; }
+.g-tile { padding: 10px; gap: 2px; border-radius: 14px; }
+.g-e { font-size: 1.5rem; }
+.g-tile b, .g-how b { font-size: .85rem; }
+.g-tile small, .g-how small { font-size: .74rem; line-height: 1.3; }
+.g-how { gap: 8px; }
+.g-how li { grid-template-columns: 36px 1fr; gap: 10px; padding: 8px 10px; border-radius: 14px; }
+.g-how .g-e { font-size: 1.4rem; }
+.g-note { font-size: .75rem; }
+#guide-close { padding: 12px; font-size: 1rem; }
+
+/* dialógy: nič nevyčnieva ani sa neorezáva (aj pod lištou Safari) */
+dialog { max-height: calc(100dvh - 32px); }
+#guide-box { max-height: calc(100dvh - 32px); }
+#guide-body { padding: 4px 4px 2px; margin: -4px -4px 0; }
+#guide-title:focus, .g-tile:focus:not(:focus-visible) { outline: none; }
+dialog :focus-visible { outline-offset: -3px; }
+
+/* výber trasy pri prvom spustení */
+.routes-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.route-tile { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px; border: 3px solid transparent; border-radius: 16px; background: var(--paper); box-shadow: 0 2px 0 var(--line); color: var(--ink); font-weight: 800; font-size: .85rem; line-height: 1.15; text-align: left; }
+.route-tile b { font-size: 1.6rem; line-height: 1; flex: none; }
+.route-tile[aria-pressed="true"] { border-color: var(--blue); color: var(--blue-deep, var(--ink)); }
+/* uvítacie a účtové okno: písmo ako na zvyšku stránky, nie obrovské */
+.ucet-form { padding: 20px 18px; gap: 12px; }
+.ucet-form h2 { font-size: 1.35rem; }
+.ucet-form p { font-size: .88rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.ucet-form .btn { font-size: .95rem; padding: 12px 16px; }
+.ucet-form input { font-size: 1rem; }

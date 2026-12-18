@@ -6,7 +6,7 @@
   var app = document.getElementById("app");
 
   // ---------- uložený stav ----------
-  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {},
+  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "A", mix: 2, coll: { got: [], sets: [], used: {} },
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -27,12 +27,53 @@
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* nic */ }
+    tell("save");
   }
+  // Pre nepovinný účet na verejnom webe (web/ucet.js); bez neho udalosti nikto nepočúva.
+  function tell(what) { document.dispatchEvent(new CustomEvent("appka:" + what)); }
+  window.APPKA = { key: KEY, lang: function () { return store.lang; } };
   function L() { return window.CONTENT[store.lang]; }
   function t(key, vars) {
     var s = L().ui[key] || key;
     if (vars) for (var v in vars) s = s.split("{" + v + "}").join(vars[v]);
     return s;
+  }
+  // ---------- svety ----------
+  // Svet mení, s čím sa dieťa hrá: prednostnú Tému slov, trasu, veľké oslavy, nálepky a farby (styles.css → data-world).
+  // Levely, písmená, postup a farby slabík zostávajú vo všetkých svetoch rovnaké.
+  var WORLDS = {
+    doprava: { e: "🚐", loco: "🚂", day: "📦", theme: "doprava", route: "kuryr",
+      fx: ["raketa", "vlak", "kamion", "dort", "ohnostroj", "balony", "lietadlo", "stihacka", "titanic", "autobus", "trolejbus", "tramvaj", "metro", "iveco", "vrtulnik", "konvoj", "popelari", "sanitka", "policie", "hasici"],
+      sparks: ["#ffbe2e", "#ffe08a", "#ee5a43", "#2f62d0", "#16936a", "#ffffff"],
+      stickers: ["🚐", "🚛", "🚌", "🚜", "🚒", "🚑", "🚂", "🚀", "✈️", "🚁", "🏎️", "🚚", "🛵", "🚢", "🚓"] },
+    zvirata: { e: "🐴", loco: "🐎", day: "🥕", theme: "zvirata", route: "konik",
+      fx: ["stado", "prekazky", "kocka", "pes", "slon", "lev", "velryba", "opice", "motyli", "dort", "ohnostroj", "balony"],
+      sparks: ["#ffbe2e", "#ffe08a", "#e8793a", "#7bb661", "#b5713a", "#ffffff"],
+      stickers: ["🐴", "🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🦁", "🐯", "🐮", "🐷", "🐸", "🐵", "🐥", "🐬"] },
+    pohadka: { e: "🏰", loco: "🦄", day: "👑", theme: "pohadka", route: "hrady",
+      fx: ["drak", "hrad", "kocar", "jednorozec", "kouzelnik", "poklad", "vily", "motyli", "dort", "ohnostroj", "balony"],
+      sparks: ["#ffd34d", "#fff0a8", "#c56be0", "#7a3fb8", "#ff8fc7", "#ffffff"],
+      stickers: ["👑", "🏰", "🐉", "🦄", "🧚", "🧙", "🧜", "🔮", "🌟", "🌈", "🪄", "🐸", "💎", "🗝️", "🌹"] },
+  };
+  function world() { return WORLDS[store.world] || WORLDS.doprava; }
+  function worldT() { return L().ui.worlds[WORLDS[store.world] ? store.world : "doprava"]; }
+  function setWorld(k) { // vymení Tému sveta a trasu; ostatné zvolené Témy nechá
+    if (!WORLDS[k] || k === store.world) return;
+    var old = world().theme;
+    store.world = k; store.routeKind = world().route; effectBag = [];
+    store.themes = store.themes.filter(function (x) { return x !== old && x !== world().theme; });
+    store.themes.unshift(world().theme);
+  }
+  function routeTiles() {
+    var rts = L().ui.routes;
+    return Object.keys(rts).map(function (k) {
+      return '<button type="button" class="route-tile" data-act="wRoute" data-v="' + k + '" aria-pressed="' + (routeKind() === k) + '"><b aria-hidden="true">' + rts[k].e + "</b><span>" + esc(rts[k].name) + "</span></button>";
+    }).join("");
+  }
+  function worldTiles(act) {
+    return Object.keys(WORLDS).map(function (k) {
+      return '<button type="button" class="world" data-act="' + act + '" data-v="' + k + '" aria-pressed="' + (world() === WORLDS[k]) + '"><b aria-hidden="true">' + WORLDS[k].e + "</b>" + esc(L().ui.worlds[k].name) + "</button>";
+    }).join("");
   }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
@@ -110,13 +151,112 @@
   function usesDict(level) {
     return !!(level.dict && (window.SLOVNIK || {})[store.lang]) || (level.gen === "syllables" && !!school());
   }
-  function countDone(level) {
+  function countDone(level) { // staré počítanie (slovo raz prečítané); už len na prevod starého postupu
     var m = masteredList(level.id);
     return levelItems(level).filter(function (it) { return m.indexOf(it[0]) >= 0; }).length;
   }
 
+  // ---------- Zvládnutie: čo dieťa naozaj vie ----------
+  // Raz prečítané nestačí. Položka si pamätá dni, keď išla na prvý pokus (najviac 3),
+  // a deň poslednej chyby. Známa je po 3 rôznych dňoch bez chyby; chyba ju vráti o krok, nie na nulu.
+  // Level sa hodnotí jazdami: úspech = aspoň 85 % na prvý pokus.
+  //   učí sa → „už to jde“ (úspech v 2 rôznych dňoch, odporučí sa ďalší level)
+  //   → po týždni od prvého úspechu „zkontrolovat“ → tretí úspech aspoň 7 dní po prvom = ★ umí
+  //   ★ a posledná jazda nevyšla = „zopakovat“ (hviezda ostane, level sa vráti do jázd).
+  // Rodič môže level v nastaveniach označiť „Umí“ alebo „Procvičit“.
+  var PASS = 0.85, KNOWN_DAYS = 3, STAR_GAP = 7;
+  function today() { return dayKey(); }
+  function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+  function memOf(levelId) {
+    var m = store.mem[store.lang] || (store.mem[store.lang] = {});
+    return m[levelId] || (m[levelId] = {});
+  }
+  function itemRec(levelId, word) { return memOf(levelId)[word] || null; }
+  function markItem(levelId, word, firstTry) {
+    var m = memOf(levelId), r = m[word] || (m[word] = [[], ""]), d = today();
+    if (firstTry) {
+      if (r[0][r[0].length - 1] !== d) r[0].push(d);
+      r[0] = r[0].slice(-KNOWN_DAYS); r[1] = "";
+    } else { r[0].pop(); r[1] = d; }
+  }
+  function itemKnown(r) { return !!r && r[0].length >= KNOWN_DAYS && !r[1]; }
+  function levelLog(levelId) {
+    var l = store.log[store.lang] || (store.log[store.lang] = {});
+    return l[levelId] || (l[levelId] = { days: [], star: "", set: "", setAt: "" });
+  }
+  function levelInfo(lv) {
+    var g = levelLog(lv.id);
+    if (!levelItems(lv).length) return { state: "empty", wins: 0 };
+    if (g.set === "known") return { state: "star", wins: KNOWN_DAYS, set: true };
+    var from = g.set === "practice" ? g.setAt : "";
+    var rides = g.days.filter(function (x) { return x[0] >= from; });
+    var wins = [];
+    rides.forEach(function (x) { if (x[1] >= PASS && wins.indexOf(x[0]) < 0) wins.push(x[0]); });
+    var last = rides[rides.length - 1], lastDay = last ? last[0] : "";
+    if (g.set === "firm") return { state: "good", wins: KNOWN_DAYS - 1, lastDay: lastDay, set: true };
+    if (g.star && g.star >= from)
+      return { state: last && last[1] < PASS ? "again" : "star", wins: KNOWN_DAYS, lastDay: lastDay };
+    if (wins.length >= 2) return { state: daysBetween(wins[0], today()) >= STAR_GAP ? "check" : "good", wins: Math.min(wins.length, KNOWN_DAYS - 1), lastDay: lastDay };
+    return { state: "learning", wins: wins.length, lastDay: lastDay, started: rides.length > 0 };
+  }
+  function passed(st) { return st === "good" || st === "check" || st === "star" || st === "again"; }
+  // Kam ďalej: najprv kontrola alebo zopakovanie (raz za deň), potom prvý level, ktorý sa ešte učí.
+  // Utvrdzovaný level sa necvičí zvlášť: je primiešaný do jázd nového levelu.
+  function nextLevelIdx() {
+    var levels = L().levels, due = -1, p = pair(), learn = p ? p.n : -1, firm = p ? p.f : -1;
+    if (!p) levels.forEach(function (lv, i) { if (learn < 0 && levelInfo(lv).state === "learning") learn = i; });
+    levels.forEach(function (lv, i) {
+      var f = levelInfo(lv);
+      if (due < 0 && i !== firm && (f.state === "check" || f.state === "again") && f.lastDay !== today()) due = i;
+    });
+    return due >= 0 ? due : learn;
+  }
+  // Level, ktorý sa utvrdzuje: najbližší neprázdny level pred novým, ak už ide, ale hviezdu ešte nemá.
+  function firmIdx(i) {
+    var levels = L().levels;
+    if (levelInfo(levels[i]).state !== "learning") return -1;
+    for (var j = i - 1; j >= 0; j--) {
+      var st = levelInfo(levels[j]).state;
+      if (st === "empty") continue;
+      return st === "good" || st === "check" || st === "again" ? j : -1;
+    }
+    return -1;
+  }
+  // Dvojica na zmiešanú jazdu: utvrdzovaný level a nový za ním.
+  // Rodič ju určí tak, že level označí „Utvrzujeme“ (novým je najbližší ďalší neprázdny level bez hviezdy);
+  // inak ju appka nájde sama: prvý level, čo sa učí, a pred ním level, čo už ide.
+  function pair() {
+    var levels = L().levels, f = -1, n = -1;
+    levels.forEach(function (lv, i) { if (f < 0 && levelLog(lv.id).set === "firm" && levelItems(lv).length) f = i; });
+    if (f >= 0) {
+      levels.forEach(function (lv, i) { var o = levelLog(lv.id); if (i !== f && o.set === "firm") o.set = ""; });
+      for (var j = f + 1; j < levels.length && n < 0; j++) {
+        var st = levelInfo(levels[j]).state;
+        if (st !== "empty" && st !== "star") n = j;
+      }
+      return n >= 0 ? { f: f, n: n } : null;
+    }
+    levels.forEach(function (lv, i) { if (n < 0 && levelInfo(lv).state === "learning") n = i; });
+    f = n >= 0 ? firmIdx(n) : -1;
+    return f >= 0 ? { f: f, n: n } : null;
+  }
+  // Prevod starého postupu (slovo raz prečítané): slová sú „už raz videl“, hotové levely „už to jde“.
+  function migrateMemory() {
+    if (store.memV === 1) return;
+    var d = today(), y = dayKey(new Date(Date.now() - 864e5)), rides = store.rides[store.lang] || {}, far = -1;
+    // Levely pred najďalším rozčítaným dieťa už prešlo (rodič ho posunul ďalej).
+    L().levels.forEach(function (lv, i) { if (countDone(lv) || (rides[lv.id] || {}).count) far = i; });
+    L().levels.forEach(function (lv, i) {
+      var n = levelItems(lv).length, g = levelLog(lv.id), st = rides[lv.id];
+      if (!n || g.days.length) return;
+      if (countDone(lv) === n || i < far) g.days.push([y, 1], [d, 1]);
+      else if (st && st.last >= PASS) g.days.push([d, st.last]);
+    });
+    store.memV = 1; save();
+  }
+
   // ---------- stav obrazovky ----------
-  var S = { view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
+  var S = { lvMenu: -1, view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
 
   // ---------- vykreslení textu ke čtení ----------
   function cased(s) { return store.caps ? s.toLocaleUpperCase(store.lang) : s; }
@@ -249,11 +389,30 @@
         osc("sine", f * m, f * m, start, 0.6, g); g.connect(out);
       });
     },
+    cry: function (out, start, dur, pitches, vol, tone, shake) { // hlas zvieraťa: výška ide po bodoch, shake = chvenie v Hz
+      var f = actx.createBiquadFilter(), g = env(start, dur, vol, 0.04), a = actx.currentTime + start;
+      f.type = "bandpass"; f.Q.value = 1.1; f.frequency.value = tone; f.connect(g); g.connect(out);
+      [1, 1.01].forEach(function (m) {
+        var o = osc("sawtooth", pitches[0] * m, pitches[0] * m, start, dur, f);
+        for (var i = 1; i < pitches.length; i++) o.frequency.linearRampToValueAtTime(pitches[i] * m, a + dur * i / (pitches.length - 1));
+        if (shake) { var d = actx.createGain(); d.gain.value = pitches[0] * 0.09; osc("sine", shake, shake, start, dur, d); d.connect(o.frequency); }
+      });
+    },
     thud: function (out, start, vol) { // úder, tresk
       VOICES.noise(out, start, 0.5, 900, 120, vol, 0.5);
       var g = env(start, 0.4, vol, 0.005); osc("triangle", 190, 45, start, 0.4, g); g.connect(out);
     },
   };
+  function hooves(from, dur, vol) { // cval: tri údery a pauza
+    var n = [];
+    for (var b = from; b < from + dur; b += 0.36) [0, 0.09, 0.18].forEach(function (d, i) {
+      n.push(["noise", b + d, 0.07, 1500 - i * 250, 500, vol * (i === 2 ? 1 : 0.7), 2]);
+      n.push(["noise", b + d, 0.1, 260, 120, vol * 0.8]);
+    });
+    return n;
+  }
+  function neigh(at, vol) { return [["cry", at, 1, [700, 1250, 1050, 780, 480], vol, 1700, 13], ["noise", at + 0.9, 0.35, 900, 300, vol * 0.5]]; }
+  function sparkle(at) { return [1047, 1319, 1568, 2093, 2637].map(function (f, i) { return ["bell", at + i * 0.09, f, 0.3]; }); }
   function sfx(list, pan) { // pan 1: zvuk prejde zľava doprava, -1: sprava doľava
     if (!store.sound) return;
     try {
@@ -292,7 +451,6 @@
 
   // ---------- prskavky ----------
   var fx = document.getElementById("fx"), ctx = fx.getContext("2d"), sparks = [], sprites = [], raf = 0;
-  var COLORS = ["#ffbe2e", "#ffe08a", "#ee5a43", "#2f62d0", "#16936a", "#ffffff"];
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function fitFx() {
     var d = Math.min(window.devicePixelRatio || 1, 2);
@@ -307,7 +465,7 @@
       sparks.push({
         x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - power * 0.25,
         life: 1, fade: 0.012 + Math.random() * 0.02,
-        c: COLORS[(Math.random() * COLORS.length) | 0], w: 2 + Math.random() * 3,
+        c: world().sparks[(Math.random() * world().sparks.length) | 0], w: 2 + Math.random() * 3,
       });
     }
     if (!raf) raf = requestAnimationFrame(tick);
@@ -423,6 +581,27 @@
       c.restore();
     }
   }
+  function drawCoin(c, p) { // emoji mince je na Apple tmavá, preto vlastná zlatá; pri páde sa pretáča
+    var r = p.size * 0.5, w = r * Math.max(0.2, Math.abs(Math.cos(p.t / 6 + p.x)));
+    c.fillStyle = "#d9941a"; c.beginPath(); c.ellipse(0, 0, w, r, 0, 0, 7); c.fill();
+    c.fillStyle = "#ffd34d"; c.beginPath(); c.ellipse(0, 0, w * 0.8, r * 0.8, 0, 0, 7); c.fill();
+  }
+  // Kočiar (emoji preň nie je): zlatý, s oknom, závesmi a veľkými kolesami.
+  function drawCarriage(c, p) {
+    var s = p.size;
+    c.strokeStyle = "#8a5a12"; c.lineWidth = s * 0.03; c.beginPath(); c.moveTo(-0.6 * s, 0.2 * s); c.lineTo(0.3 * s, 0.2 * s); c.stroke();
+    c.fillStyle = "#f4b92f"; c.beginPath(); c.ellipse(0, 0, 0.36 * s, 0.3 * s, 0, 0, 7); c.fill();
+    c.fillStyle = "#d9941a"; c.beginPath(); c.ellipse(0, 0.1 * s, 0.35 * s, 0.2 * s, 0, 0, Math.PI); c.fill();
+    c.fillStyle = "#fff6d8"; c.beginPath(); c.ellipse(0, -0.04 * s, 0.17 * s, 0.17 * s, 0, 0, 7); c.fill();
+    glyph("👸", s * 0.26, 0, -0.02 * s);
+    glyph("👑", s * 0.2, 0, -0.36 * s);
+    [-0.25, 0.25].forEach(function (x) {
+      c.save(); c.translate(x * s, 0.3 * s); c.rotate(-p.t / 8); c.strokeStyle = "#8a5a12"; c.lineWidth = s * 0.025;
+      c.beginPath(); c.arc(0, 0, 0.14 * s, 0, 7); c.stroke();
+      for (var k = 0; k < 4; k++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(-0.14 * s, 0); c.lineTo(0.14 * s, 0); c.stroke(); }
+      c.restore();
+    });
+  }
   var EFFECTS = {
     raketa: function () { // obrovská raketa preletí šikmo cez celú obrazovku a vybuchne
       var u = U(), x0 = -u * 0.3, y0 = H() + u * 0.3, x1 = W() + u * 0.3, y1 = -u * 0.3, N = 80;
@@ -431,7 +610,7 @@
         step: function (p) {
           var bx = p.x - p.vx * 3, by = p.y - p.vy * 3;
           for (var i = 0; i < 6; i++) sparks.push({ x: bx, y: by, vx: -p.vx * 0.3 + (Math.random() - 0.5) * 5, vy: -p.vy * 0.3 + (Math.random() - 0.5) * 5,
-            life: 1, fade: 0.03, c: COLORS[(Math.random() * 3) | 0], w: 8 + Math.random() * 8 });
+            life: 1, fade: 0.03, c: world().sparks[(Math.random() * 3) | 0], w: 8 + Math.random() * 8 });
           if (p.t === 50) boom(W() * 0.7, H() * 0.3, 220, 15);
           if (p.t === 62) boom(W() * 0.35, H() * 0.22, 160, 13);
           if (p.t > N + 10) p.life = 0;
@@ -479,7 +658,7 @@
               for (var i = 0; i < 160; i++) {
                 var a = -Math.PI / 2 + (s ? -1 : 1) * (0.25 + Math.random() * 0.55), sp = 10 + Math.random() * 12;
                 sparks.push({ x: c[0], y: c[1], vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, fade: 0.009 + Math.random() * 0.01,
-                  c: COLORS[(Math.random() * COLORS.length) | 0], w: 4 + Math.random() * 5 });
+                  c: world().sparks[(Math.random() * world().sparks.length) | 0], w: 4 + Math.random() * 5 });
               }
               sprite({ e: "🎉", size: u * 0.22, x: c[0] + (s ? -u * 0.12 : u * 0.12), y: c[1] - u * 0.12, vx: 0, vy: 0, flip: !!s, fade: 0.015 });
             });
@@ -702,6 +881,255 @@
       shake("rumble", 1300);
       sfx([["siren", 0, 1.1, 440, 587, 0.35, 0.4], ["engine", 0, 0.7, 120, 80, 0.4, 14], ["noise", 0.65, 1.15, 3000, 2600, 0.5], ["siren", 1.75, 0.75, 440, 587, 0.35, 0.35]], -1);
     },
+    // --- svet zvierat ---
+    stado: function () { // stádo koní precvála cez celú obrazovku a zaerdží
+      var u = U(), v = -(W() + u * 1.5) / 125;
+      [[0, 0.5, 0.36], [0.42, 0.66, 0.44], [0.75, 0.44, 0.34], [1.05, 0.62, 0.42], [1.4, 0.5, 0.36]].forEach(function (h, i) {
+        var sz = u * h[2], y = H() * h[1];
+        sprite({ e: i % 3 === 1 ? "🏇" : "🐎", size: sz, x: W() + sz * 0.6 + h[0] * u * 0.75, y: y, vx: v * (1 + h[0] * 0.28), vy: 0, fade: 0,
+          step: function (p) {
+            p.y = y - Math.abs(Math.sin(p.t / 6.5 + i)) * sz * 0.12; p.rot = Math.sin(p.t / 6.5 + i) * 0.07;
+            if (p.t % 6 === i % 6) smoke(p.x + sz * 0.4, y + sz * 0.4, sz * 0.22, 3, -1);
+            if (p.x < -sz) p.life = 0;
+          } });
+      });
+      shake("rumble", 2200);
+      sfx(hooves(0, 2.3, 0.9).concat(hooves(0.12, 2.1, 0.5), neigh(0.35, 0.8)), -1);
+    },
+    prekazky: function () { // kôň preskočí prekážku a vyhrá pohár
+      var u = U(), sz = u * 0.5, y = H() * 0.6, N = 130, v = -(W() + sz * 2) / N, xm = W() * 0.5;
+      sprite({ size: u * 0.4, x: xm, y: y + sz * 0.22, vx: 0, vy: 0, fade: 0,
+        draw: function (c, p) {
+          var s = p.size;
+          [-0.34, 0.34].forEach(function (x) { c.fillStyle = "#8a4b1c"; c.fillRect((x - 0.035) * s, -0.3 * s, 0.07 * s, 0.62 * s); });
+          [-0.2, -0.02, 0.16].forEach(function (yy) { for (var k = 0; k < 6; k++) { c.fillStyle = k % 2 ? "#ffffff" : "#e0402f"; c.fillRect((-0.31 + k * 0.1033) * s, yy * s, 0.105 * s, 0.07 * s); } });
+        }, step: function (p) { if (p.t > N) p.life -= 0.06; } });
+      sprite({ e: "🏇", size: sz, x: W() + sz, y: y, vx: v, vy: 0, fade: 0,
+        step: function (p) {
+          var d = (p.x - xm) / (sz * 1.05), up = Math.max(0, 1 - d * d); // oblúk skoku nad prekážkou
+          p.y = y - up * sz * 0.62 - (up ? 0 : Math.abs(Math.sin(p.t / 6)) * sz * 0.08); p.rot = up ? -d * 0.35 : 0;
+          if (up && !p.fly) { p.fly = 1; sfx(neigh(0, 0.8)); }
+          if (!up && p.fly === 1) { p.fly = 2; shake("shake", 450); boom(xm, y - sz * 0.6, 200, 13); sprite({ e: "🏆", size: u * 0.34, x: xm, y: Math.max(y - sz * 0.7, u * 0.2), vx: 0, vy: 0, life: 1.6, fade: 0.035 }); }
+          if (p.x < -sz) p.life = 0;
+        } });
+      sfx(hooves(0, 0.75, 0.9).concat(hooves(1.5, 0.8, 0.9)), -1);
+    },
+    kocka: function () { // obrovská mačka prejde, zamňauká a nechá za sebou stopy
+      var u = U(), sz = u * 0.66, y = H() * 0.56;
+      sprite({ e: "🐈", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 42, 88, 146);
+          p.y = y + Math.sin(p.t / 5) * 5; p.rot = p.t > 42 && p.t < 88 ? Math.sin(p.t / 5) * 0.05 : 0;
+          if (p.t % 9 === 0 && (p.t < 42 || p.t > 88)) sprite({ e: "🐾", size: sz * 0.17, x: p.x + sz * 0.3, y: y + sz * 0.45 + (p.t % 18 ? 10 : -10), vx: 0, vy: 0, rot: -1.4, life: 1.5, fade: 0.018 });
+          if (p.t === 48) for (var k = 0; k < 5; k++) sprite({ e: ["🧶", "🐟", "🐭"][k % 3], size: u * 0.13, x: W() * (0.15 + k * 0.17), y: -u * 0.1, vx: 0, vy: 2 + k % 3, g: 0.35, fade: 0.013, step: function (q) { q.rot = (q.rot || 0) + 0.1; if (q.y > H() * 0.82) { q.y = H() * 0.82; q.vy *= -0.55; } } });
+        } });
+      setTimeout(function () { shake("shake", 500); }, 780);
+      sfx([["cry", 0.75, 0.85, [480, 820, 900, 700, 430], 1, 1300], ["cry", 1.7, 0.6, [560, 900, 620], 0.8, 1500], ["engine", 0, 0.7, 55, 60, 0.3, 24]], -1);
+    },
+    pes: function () { // pes naháňa loptu, ktorá skáče po obrazovke, a šteká
+      var u = U(), sz = u * 0.5, y = H() * 0.62, v = -(W() + sz * 2.6) / 118;
+      sprite({ e: "⚽", size: u * 0.2, x: W() + u * 0.1, y: y, vx: v, vy: 0, fade: 0,
+        step: function (p) { p.y = y + sz * 0.25 - Math.abs(Math.sin(p.t / 9)) * H() * 0.42; p.rot = -p.t / 7; if (p.x < -u * 0.2) p.life = 0; } });
+      sprite({ e: "🐕", size: sz, x: W() + sz * 1.15, y: y, vx: v, vy: 0, fade: 0,
+        step: function (p) {
+          p.y = y - Math.abs(Math.sin(p.t / 5)) * sz * 0.14; p.rot = Math.sin(p.t / 5) * 0.08;
+          if (p.t % 6 === 0) smoke(p.x + sz * 0.45, y + sz * 0.4, sz * 0.2, 3, -1);
+          if (p.t === 40 || p.t === 76) shake("shake", 300);
+          if (p.x < -sz) p.life = 0;
+        } });
+      var n = [];
+      [0.15, 0.4, 0.95, 1.2, 1.45].forEach(function (a) { n.push(["cry", a, 0.15, [380, 620, 260], 1, 1000], ["noise", a, 0.12, 1400, 500, 0.5]); });
+      sfx(n.concat(hooves(0, 1.9, 0.3)), -1);
+    },
+    slon: function () { // slon pridupe, zatrúbi a ostrieka celú obrazovku
+      var u = U(), sz = u * 0.68, y = H() * 0.56;
+      sprite({ e: "🐘", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 44, 102, 148);
+          var walk = p.t < 44 || p.t > 102;
+          p.y = y - (walk ? Math.abs(Math.sin(p.t / 7)) * sz * 0.07 : 0); p.rot = walk ? Math.sin(p.t / 7) * 0.05 : 0.09;
+          if (!walk && p.t > 48) for (var k = 0; k < 8; k++) {
+            var a = -2.15 - Math.sin(p.t / 12) * 0.45 + (Math.random() - 0.5) * 0.25, sp = 12 + Math.random() * 7;
+            sparks.push({ x: p.x - sz * 0.42, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, fade: 0.016, c: Math.random() < 0.6 ? "#4da3ff" : "#d8efff", w: 4 + Math.random() * 7 });
+          }
+        } });
+      shake("rumble", 900);
+      setTimeout(function () { shake("shake", 600); }, 800);
+      sfx([["thud", 0.05, 0.7], ["thud", 0.35, 0.7], ["thud", 0.65, 0.7], ["cry", 0.8, 1.1, [320, 620, 760, 700, 820], 1, 1500, 22], ["horn", 0.8, 0.9, [466, 622], 0.4], ["noise", 0.9, 0.9, 3000, 2400, 0.4], ["thud", 1.8, 0.6], ["thud", 2.1, 0.6]], -1);
+    },
+    lev: function () { // lev sa vynorí, zareve a celá obrazovka sa zatrasie
+      var u = U(), y = H() * 0.48;
+      sprite({ e: "🦁", size: u * 0.3, x: W() / 2, y: H() + u * 0.4, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          var k = Math.min(p.t / 24, 1), r = p.t > 34 && p.t < 100;
+          p.y = y + (H() - y + u * 0.4) * Math.pow(1 - k, 2);
+          p.size = u * (0.5 + (r ? 0.24 + Math.sin(p.t * 1.4) * 0.02 : 0.02)); p.rot = r ? Math.sin(p.t * 0.9) * 0.05 : 0;
+          if (p.t === 34) { shake("rumble", 1100); blink(0.3); }
+          if (r && p.t % 2 === 0) for (var i = 0; i < 6; i++) { var a = Math.random() * 6.28; sparks.push({ x: p.x + Math.cos(a) * p.size * 0.5, y: p.y + Math.sin(a) * p.size * 0.5, vx: Math.cos(a) * 12, vy: Math.sin(a) * 12, life: 0.9, fade: 0.03, c: world().sparks[i % 3], w: 6 + Math.random() * 6 }); }
+          if (p.t > 125) p.life -= 0.07;
+        } });
+      sfx([["cry", 0.5, 1.3, [130, 210, 190, 110], 1, 600, 27], ["engine", 0.5, 1.3, 95, 60, 0.8, 27], ["noise", 0.5, 1.3, 700, 250, 0.8]]);
+    },
+    velryba: function () { // veľryba vyskočí z vody a s obrovským šplechom dopadne
+      var u = U(), sz = u * 0.62, sea = H() * 0.8, N = 100;
+      for (var w = 0; w < 8; w++) (function (w) {
+        sprite({ e: "🌊", size: u * 0.26, x: W() * (w / 7), y: sea, vx: 0, vy: 0, fade: 0, step: function (p) { p.y = sea + u * 0.06 + Math.sin(p.t / 8 + w) * 9; if (p.t > 135) p.life -= 0.09; } });
+      })(w);
+      function splash(x) {
+        for (var i = 0; i < 170; i++) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 1.7, sp = 7 + Math.random() * 15; sparks.push({ x: x + (Math.random() - 0.5) * sz * 0.6, y: sea, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, fade: 0.013 + Math.random() * 0.01, c: Math.random() < 0.5 ? "#4da3ff" : "#e4f4ff", w: 5 + Math.random() * 8 }); }
+      }
+      sprite({ e: "🐋", size: sz, x: W() * 0.82, y: H() + sz, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          var k = p.t / N; p.x = W() * (0.82 - 0.64 * k); p.y = sea + sz * 0.6 - Math.sin(Math.min(k, 1) * Math.PI) * (sea * 0.62 + sz * 0.6); p.rot = 0.75 - 1.5 * k;
+          if (p.t === 10) { splash(p.x); shake("shake", 350); }
+          if (p.t === N - 12) { splash(p.x); shake("rumble", 700); blink(0.25); }
+          if (p.t > N) p.life = 0;
+        } });
+      [0, 1].forEach(function (i) { sprite({ e: "🐬", size: u * 0.26, x: 0, y: H() * 2, vx: 0, vy: 0, fade: 0, step: function (p) { var k = (p.t - 45 - i * 14) / 60; if (k < 0) return; p.x = W() * (0.95 - 0.8 * k); p.y = sea - Math.sin(k * Math.PI) * H() * 0.4; p.rot = 0.6 - 1.2 * k; if (k > 1) p.life = 0; } }); });
+      sfx([["noise", 0.12, 0.7, 2600, 500, 0.9], ["cry", 0.35, 1.1, [220, 420, 300, 520], 0.6, 800, 5], ["thud", 1.45, 1], ["noise", 1.45, 1, 2200, 350, 1], ["cry", 1, 0.5, [1600, 2300, 1900], 0.3, 2400, 18]], -1);
+    },
+    opice: function () { // opice skáču a hádžu banány na všetky strany
+      var u = U(), sz = u * 0.34;
+      [0.18, 0.5, 0.82].forEach(function (fx, i) {
+        sprite({ e: "🐒", size: sz, x: W() * fx, y: H() + sz, vx: 0, vy: 0, fade: 0, flip: i === 0,
+          step: function (p) {
+            var k = Math.min(p.t / 18, 1), base = H() * 0.66;
+            p.y = base + (H() * 0.34 + sz) * (1 - k) - Math.abs(Math.sin(p.t / 9 + i)) * H() * 0.24; p.rot = Math.sin(p.t / 7 + i) * 0.25;
+            if (p.t > 18 && p.t < 105 && p.t % 12 === i * 4) sprite({ e: "🍌", size: u * 0.13, x: p.x, y: p.y - sz * 0.3, vx: (Math.random() - 0.5) * 16, vy: -9 - Math.random() * 6, g: 0.45, fade: 0.012, step: function (q) { q.rot = (q.rot || 0) + 0.2; } });
+            if (p.t > 125) p.life -= 0.08;
+          } });
+      });
+      shake("rumble", 1500);
+      var n = []; for (var k = 0; k < 11; k++) n.push(["cry", 0.1 + k * 0.19, 0.15, k % 2 ? [900, 1500] : [520, 760], 0.85, k % 2 ? 1900 : 1100]);
+      sfx(n);
+    },
+    motyli: function () { // obrovský kŕdeľ motýľov sa rozletí zo slova po celej obrazovke
+      var u = U();
+      for (var i = 0; i < 26; i++) (function (i) {
+        var a = (i / 26) * 6.28, sp = u / 260 * (0.6 + Math.random() * 0.8), big = u * (i % 5 ? 0.13 : 0.26);
+        sprite({ e: "🦋", size: big, x: W() / 2, y: H() * 0.5, vx: 0, vy: 0, fade: 0,
+          step: function (p) {
+            p.vx = Math.cos(a + Math.sin(p.t / 20 + i) * 0.6) * sp * (1 + p.t / 45); p.vy = Math.sin(a + Math.sin(p.t / 20 + i) * 0.6) * sp * (1 + p.t / 45) - 0.6;
+            p.size = big * (0.72 + Math.abs(Math.sin(p.t / 3.2 + i)) * 0.4); p.rot = Math.sin(p.t / 8 + i) * 0.35;
+            if (p.t > 125) p.life -= 0.07;
+          } });
+      })(i);
+      boom(W() / 2, H() * 0.5, 200, 13); shake("rumble", 1000);
+      sfx(sparkle(0.1).concat(sparkle(0.7), sparkle(1.3), [["noise", 0, 1.8, 1800, 3200, 0.35]]));
+    },
+    // --- svet rozprávky ---
+    drak: function () { // drak priletí, vychrlí oheň a odletí
+      var u = U(), sz = u * 0.7, y = H() * 0.46;
+      sprite({ e: "🐉", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 42, 100, 148);
+          p.y = y + Math.sin(p.t / 8) * sz * 0.07 - (p.t > 100 ? Math.pow((p.t - 100) / 48, 2) * H() * 0.35 : 0); p.rot = Math.sin(p.t / 8) * 0.06;
+          var fire = p.t > 46 && p.t < 96;
+          tint = fire ? "#ff8a2b" : null;
+          if (fire) for (var k = 0; k < 11; k++) {
+            var a = Math.PI + 0.12 + Math.sin(p.t / 10) * 0.3 + (Math.random() - 0.5) * 0.5, sp = 12 + Math.random() * 12;
+            sparks.push({ x: p.x - sz * 0.36, y: p.y - sz * 0.2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, fade: 0.026, c: ["#ffe25a", "#ff9a2b", "#ee5a43", "#fff3b0"][(Math.random() * 4) | 0], w: 8 + Math.random() * 14 });
+          }
+        } });
+      shake("rumble", 800); setTimeout(function () { shake("rumble", 900); }, 820);
+      var n = [["cry", 0.1, 0.65, [180, 320, 240], 0.9, 800, 30], ["noise", 0.75, 1, 900, 2200, 1], ["engine", 0.75, 1, 90, 130, 0.6, 30], ["cry", 1.8, 0.6, [300, 420, 200], 0.6, 900, 30]];
+      for (var k = 0; k < 6; k++) n.push(["noise", k * 0.4, 0.22, 420, 160, 0.7]); // mávanie krídel
+      sfx(n, -1);
+    },
+    hrad: function () { // zo zeme vyrastie hrad a nad ním vybuchuje ohňostroj
+      var u = U(), sz = u * 0.72, y = H() * 0.56;
+      sprite({ e: "🏰", size: sz, x: W() / 2, y: H() + sz, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          var k = Math.min(p.t / 40, 1); p.y = y + (H() - y + sz * 0.6) * Math.pow(1 - k, 2); p.x = W() / 2 + (k < 1 ? Math.sin(p.t * 1.6) * 5 : 0);
+          if ([44, 64, 84, 106].indexOf(p.t) >= 0) boom(W() * [0.22, 0.78, 0.4, 0.62][[44, 64, 84, 106].indexOf(p.t)], H() * (0.14 + Math.random() * 0.14), 190, 14);
+          if (p.t > 122) p.life -= 0.07;
+        } });
+      [0.12, 0.88].forEach(function (fx) { sprite({ e: "🎺", size: u * 0.22, x: W() * fx, y: H() * 0.62, vx: 0, vy: 0, flip: fx > 0.5, fade: 0, step: function (p) { p.rot = Math.sin(p.t / 5) * 0.12; if (p.t > 125) p.life -= 0.08; } }); });
+      shake("rumble", 750);
+      sfx([["noise", 0, 0.7, 250, 180, 1], ["horn", 0.62, 0.14, [523, 659], 0.5], ["horn", 0.8, 0.14, [523, 659], 0.5], ["horn", 0.98, 0.14, [523, 659], 0.5], ["horn", 1.16, 0.8, [659, 784, 1047], 0.6]]);
+    },
+    kocar: function () { // zlatý kočiar s dvoma koňmi, za ním sa sypú hviezdičky
+      var u = U(), sz = u * 0.36, y = H() * 0.6, v = -(W() + sz * 4.2) / 138;
+      [0, 1].forEach(function (i) {
+        sprite({ e: "🐎", size: sz, x: W() + sz * (0.6 + i * 0.7), y: y, vx: v, vy: 0, fade: 0,
+          step: function (p) { p.y = y + i * 6 - Math.abs(Math.sin(p.t / 7 + i)) * sz * 0.1; p.rot = Math.sin(p.t / 7 + i) * 0.05; if (p.x < -sz * 3) p.life = 0; } });
+      });
+      sprite({ size: sz * 1.5, x: W() + sz * 2.5, y: y - sz * 0.12, vx: v, vy: 0, fade: 0, draw: drawCarriage,
+        step: function (p) {
+          p.y = y - sz * 0.12 + Math.sin(p.t / 3) * 2;
+          for (var k = 0; k < 3; k++) sparks.push({ x: p.x + sz * 0.6, y: p.y + (Math.random() - 0.5) * sz, vx: 2 + Math.random() * 4, vy: (Math.random() - 0.7) * 4, life: 1, fade: 0.025, c: world().sparks[k % 2], w: 4 + Math.random() * 5 });
+          if (p.t % 16 === 0) sprite({ e: "✨", size: sz * 0.4, x: p.x + sz * 0.5, y: p.y - sz * 0.4, vx: 1, vy: -1, fade: 0.025 });
+          if (p.x < -sz) p.life = 0;
+        } });
+      shake("rumble", 1700);
+      sfx(hooves(0, 2.2, 0.8).concat([0.1, 0.46, 0.82, 1.18, 1.54, 1.9].map(function (a, i) { return ["bell", a, i % 2 ? 1760 : 2093, 0.35]; }), neigh(0.9, 0.5)), -1);
+    },
+    jednorozec: function () { // jednorožec preletí po dúhe
+      var u = U(), sz = u * 0.5, N = 120, cols = ["#ee5a43", "#ff9a2b", "#ffd34d", "#4bbf73", "#4da3ff", "#a05be0"];
+      sprite({ size: 1, x: 0, y: 0, vx: 0, vy: 0, fade: 0, // dúha sa kreslí za jednorožcom
+        draw: function (c, p) {
+          var R = Math.max(W() * 0.5, H() * 0.6), k = Math.min(p.t / 95, 1), ry = H() * 0.72;
+          cols.forEach(function (col, i) { c.strokeStyle = col; c.lineWidth = u * 0.04; c.lineCap = "butt"; c.beginPath(); c.ellipse(W() / 2, H() * 0.95, R - i * u * 0.039, ry - i * u * 0.039, 0, 0, -Math.PI * k, true); c.stroke(); });
+        }, step: function (p) { if (p.t > N) p.life -= 0.07; } });
+      sprite({ e: "🦄", size: sz, x: W() + sz, y: H(), vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          var k = p.t / 95, a = -Math.PI * k, R = Math.max(W() * 0.5, H() * 0.6);
+          p.x = W() / 2 + Math.cos(a) * R; p.y = Math.max(H() * 0.95 + Math.sin(a) * H() * 0.72, sz * 0.42); p.rot = Math.sin(p.t / 6) * 0.12;
+          for (var i = 0; i < 4; i++) sparks.push({ x: p.x + sz * 0.2, y: p.y + (Math.random() - 0.5) * sz * 0.6, vx: 2 + Math.random() * 4, vy: (Math.random() - 0.5) * 5, life: 1, fade: 0.025, c: cols[(Math.random() * 6) | 0], w: 5 + Math.random() * 5 });
+          if (p.t === 48) { boom(p.x, p.y, 180, 13); shake("shake", 400); }
+          if (k > 1.12) p.life = 0;
+        } });
+      shake("rumble", 700);
+      sfx(sparkle(0).concat(neigh(0.3, 0.7), sparkle(0.8), sparkle(1.5)), -1);
+    },
+    kouzelnik: function () { // čarodej mávne paličkou a z dymu vyskočia žaby, králiky a hviezdy
+      var u = U(), sz = u * 0.52, y = H() * 0.56;
+      sprite({ e: "🧙", size: sz, x: W() / 2, y: H() + sz, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          var k = Math.min(p.t / 22, 1); p.y = y + (H() - y + sz) * Math.pow(1 - k, 2); p.rot = Math.sin(p.t / 7) * 0.08;
+          if (p.t > 22 && p.t < 50) { var a = p.t / 4; for (var i = 0; i < 4; i++) sparks.push({ x: p.x + Math.cos(a) * sz * 0.7, y: p.y + Math.sin(a) * sz * 0.5, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 1, fade: 0.03, c: world().sparks[i], w: 7 }); }
+          if (p.t === 52) {
+            boom(p.x, p.y, 260, 16); shake("shake", 500);
+            for (var j = 0; j < 12; j++) sprite({ e: ["🐸", "🐰", "⭐", "🕊️", "🎩", "🌟"][j % 6], size: u * (0.14 + Math.random() * 0.06), x: p.x, y: p.y, vx: (j - 5.5) * u / 260, vy: -8 - Math.random() * 8, g: 0.42, fade: 0.009,
+              step: function (q) { q.rot = (q.rot || 0) + q.vx * 0.012; if (q.y > H() * 0.85) { q.y = H() * 0.85; q.vy *= -0.65; } } });
+          }
+          if (p.t > 118) p.life -= 0.07;
+        } });
+      sfx([["noise", 0.3, 0.55, 600, 3500, 0.5, 3]].concat(sparkle(0.35), sparkle(1), [["cry", 1.35, 0.14, [320, 260], 0.8, 700, 40], ["cry", 1.6, 0.14, [320, 260], 0.8, 700, 40]]));
+    },
+    poklad: function () { // obrovská koruna dopadne a z neba pršia mince a drahokamy
+      var u = U(), y = H() * 0.5;
+      sprite({ e: "👑", size: u * 0.6, x: W() / 2, y: -u * 0.5, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          var k = Math.min(p.t / 26, 1), b = p.t > 26 ? Math.abs(Math.sin((p.t - 26) / 8)) * Math.max(0, 1 - (p.t - 26) / 45) * H() * 0.12 : 0;
+          p.y = -u * 0.5 + (y + u * 0.5) * k * k - b; p.rot = p.t > 26 ? Math.sin(p.t / 6) * 0.07 : 0;
+          if (p.t === 26) { boom(p.x, p.y, 220, 15); shake("shake", 550); }
+          if (p.t > 120) p.life -= 0.06;
+        } });
+      for (var i = 0; i < 34; i++) (function (i) {
+        var gem = ["", "💎", "", "💍", ""][i % 5];
+        sprite({ e: gem, draw: gem ? null : drawCoin, size: u * (0.08 + Math.random() * 0.07), x: W() * Math.random(), y: -u * 0.1 - i * H() * 0.035 - H() * 0.45, vx: 0, vy: 5, g: 0.28, fade: 0,
+          step: function (q) { q.rot = (q.rot || 0) + 0.08; if (q.y > H() * 0.92) { q.y = H() * 0.92; q.vy *= -0.4; q.hit = (q.hit || 0) + 1; } if (q.t > 115) q.life -= 0.07; } });
+      })(i);
+      var n = [["noise", 0, 0.42, 3000, 600, 0.4]];
+      for (var k = 0; k < 16; k++) n.push(["bell", 0.6 + k * 0.1 + Math.random() * 0.05, 1900 + Math.random() * 1700, 0.28]);
+      sfx(n);
+    },
+    vily: function () { // tri víly krúžia a sypú čarovný prach, obrazovka sa rozžiari
+      var u = U();
+      [0, 1, 2].forEach(function (i) {
+        sprite({ e: i === 1 ? "🧜‍♀️" : "🧚", size: u * 0.36, x: 0, y: 0, vx: 0, vy: 0, fade: 0,
+          step: function (p) {
+            var a = p.t / 17 + i * 2.09, g = Math.min(p.t / 30, 1);
+            p.x = W() / 2 + Math.cos(a) * W() * 0.33 * g; p.y = H() * 0.46 + Math.sin(a) * H() * 0.27 * g; p.rot = Math.cos(a) * 0.2;
+            for (var k = 0; k < 3; k++) sparks.push({ x: p.x + (Math.random() - 0.5) * u * 0.2, y: p.y + u * 0.12, vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2, life: 1, fade: 0.018, c: world().sparks[(Math.random() * 5) | 0], w: 4 + Math.random() * 6 });
+            if (i === 0 && (p.t === 50 || p.t === 95)) { boom(W() / 2, H() * 0.45, 200, 14); shake("shake", 400); }
+            if (p.t > 125) p.life -= 0.07;
+          } });
+      });
+      shake("rumble", 700);
+      sfx(sparkle(0).concat(sparkle(0.5), sparkle(1), sparkle(1.5), [["cry", 0.2, 0.5, [1200, 1700, 1500], 0.2, 2400, 9]]));
+    },
   };
   var effectBag = [], lastEffect = "";
   window.__fx = function (n) { if (EFFECTS[n]) EFFECTS[n](); }; // na skúšanie efektov z konzoly
@@ -709,7 +1137,7 @@
   var SHOW_MS = TENSE_MS + 2800; // napätie + predstavenie; ďalšie slovo príde až potom
   function celebrate() {
     if (!effectBag.length) {
-      effectBag = shuffle(Object.keys(EFFECTS));
+      effectBag = shuffle(world().fx.slice());
       if (effectBag[0] === lastEffect) effectBag.push(effectBag.shift());
     }
     lastEffect = effectBag.shift();
@@ -742,10 +1170,9 @@
   // ---------- režim odmien ----------
   // Nálepka sa kreslí počas jazdy; po `per` dokončených jazdách je celá a ide na tabuľku.
   // Plná tabuľka (`goal` nálepiek) = odmena, ktorú určil rodič.
-  var STICKERS = ["🚐", "🚛", "🚌", "🚜", "🚒", "🚑", "🚂", "🚀", "✈️", "🚁", "🏎️", "🚚", "🛵", "🚢", "🚓"];
   var R = store.rewards;
-  function prize() { return R.prize || t("prizeDefault"); }
-  function stickerAt(i) { return STICKERS[(R.claimed * 7 + i) % STICKERS.length]; }
+  function prize() { return R.prize || worldT().prize; }
+  function stickerAt(i) { var st = world().stickers; return st[(R.claimed * 7 + i) % st.length]; }
   function rideFraction() { return Math.min(1, R.partial / R.per); } // ako ďaleko je rozkreslená nálepka (0 až 1)
   function stickerHtml(e, fill, cls, from) {
     return '<span class="sticker' + (cls ? " " + cls : "") + '" style="--fill:' + Math.round(fill * 100) + '%' +
@@ -764,7 +1191,7 @@
   function boardHtml(newIdx) {
     var full = R.stickers >= R.goal, cells = "";
     for (var i = 0; i < R.goal; i++) {
-      var drawing = i === R.stickers && R.partial > 0; // nálepka, ktorá sa práve dokresľuje
+      var drawing = !isB() && i === R.stickers && R.partial > 0; // nálepka, ktorá sa práve dokresľuje
       var grow = drawing && S.view === "win" && S.grewFrom >= 0;
       cells += '<span class="bubble' + (i < R.stickers ? " has" : drawing ? " drawing" : "") + '">' +
         (i < R.stickers ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") :
@@ -773,7 +1200,7 @@
     return '<section class="board' + (full ? " full" : "") + '" aria-label="' + esc(t("board")) + '">' +
       '<div class="board-head"><strong>' + esc(full ? t("boardFull") : t("board")) + "</strong>" +
       "<span>" + esc(t("boardCount", { a: Math.min(R.stickers, R.goal), b: R.goal })) + "</span></div>" +
-      (full ? "" : nowHtml()) +
+      (full || isB() ? "" : nowHtml()) +
       '<div class="bubbles">' + cells + "</div>" +
       (full
         ? '<p class="board-prize">' + esc(t("boardFullSub", { name: store.name, x: prize() })) + "</p>" +
@@ -791,6 +1218,46 @@
     return R.stickers - 1;
   }
 
+  // ---------- zbierka (verzia B) ----------
+  // Po každej dokončenej jazde pribudne náhodný kúsok zo sveta dieťaťa; SET kúskov = jedna nálepka.
+  // Kúsky sa neopakujú, kým dieťa nevyzbiera celú knižnicu sveta.
+  function isB() { return store.variant === "B"; }
+  var SET = 6;
+  var LIB = {
+    doprava: "🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🏍️ 🛵 🚲 🛴 🛹 🚂 🚆 🚇 🚊 🚝 🚄 🚞 🚋 ✈️ 🛩️ 🚁 🚀 🛸 ⛵ 🚤 🛳️ ⛴️ 🚢 🛶 🚠 🚡 🪂 🛺".split(" "),
+    zvirata: "🐴 🐶 🐱 🐰 🦊 🐻 🐼 🐨 🦁 🐯 🐮 🐷 🐸 🐵 🐔 🐥 🦆 🦉 🐺 🐝 🐞 🦋 🐌 🐢 🦎 🐙 🦀 🐬 🐳 🐠 🦈 🦓 🦒 🐘 🦛 🦏 🐪 🦘 🐿️ 🦔 🐧 🦩 🦜 🐑 🐐".split(" "),
+    pohadka: "👑 🏰 🐉 🦄 🧚 🧙 🧜 🧞 🧝 👸 🤴 🐸 🍎 🪄 🔮 💎 🗝️ 🌹 🦢 🐺 🧸 🎠 🕯️ 🧹 🎩 🌟 🌈 🍄 🏹 🛡️ 👠 🎃 🐭 🪞 🦉 🍯 🫖 🎻 ⭐ 🐈".split(" ")
+  };
+  function coll() {
+    var c = store.coll || (store.coll = {});
+    if (!c.got) c.got = []; if (!c.sets) c.sets = []; if (!c.used) c.used = {};
+    return c;
+  }
+  function collect() { // volá sa po dokončení jazdy vo verzii B; vráti index novej nálepky alebo -1
+    var c = coll(), w = WORLDS[store.world] ? store.world : "doprava", lib = LIB[w], used = c.used[w] || (c.used[w] = []);
+    var pool = lib.filter(function (e) { return used.indexOf(e) < 0 && c.got.indexOf(e) < 0; });
+    if (!pool.length) { used.length = 0; pool = lib.filter(function (e) { return c.got.indexOf(e) < 0; }); }
+    var e = pool[(Math.random() * pool.length) | 0];
+    used.push(e); c.got.push(e); S.collNew = e; S.collFull = null; S.grewFrom = -1;
+    if (c.got.length < SET) { save(); return -1; }
+    S.collFull = c.got.slice(); c.sets.push(c.got.slice()); c.got = [];
+    if (R.on && R.stickers < R.goal) { R.stickers++; save(); return R.stickers - 1; }
+    save(); return -1;
+  }
+  function collHtml(win) {
+    var c = coll(), items = win && S.collFull ? S.collFull : c.got, slots = "";
+    for (var i = 0; i < SET; i++) {
+      var e = items[i], fresh = win && e && e === S.collNew;
+      slots += '<span class="slot-c' + (e ? " has" : "") + (fresh ? " fresh" : "") + '">' + (e || "") + "</span>";
+    }
+    var head = win && S.collFull ? t("collDone") : win ? t("collNew") : t("collTitle");
+    var sets = c.sets.length ? '<p class="coll-sets">' + esc(t("collSets", { n: c.sets.length })) + " " +
+      c.sets.slice(-4).map(function (s) { return "<span>" + s.join("") + "</span>"; }).join("") + "</p>" : "";
+    return '<section class="coll' + (win && S.collFull ? " full" : "") + '"><div class="coll-head"><strong>' + esc(head) + "</strong><span>" +
+      esc(t("collCount", { a: win && S.collFull ? SET : c.got.length, b: SET })) + "</span></div>" +
+      '<div class="slots-c">' + slots + "</div>" + (win ? "" : sets) + "</section>";
+  }
+
   // ---------- týždeň, trasa, „Umím…“, gratulácia ----------
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function markDay() {
@@ -803,7 +1270,7 @@
     for (var i = 0; i < 7; i++) {
       var d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), k = dayKey(d), has = store.days.indexOf(k) >= 0;
       if (has) n++;
-      cells += '<span class="day' + (has ? " has" : "") + (k === dayKey(now) ? " today" : "") + '"><b>' + (has ? "📦" : "") + "</b>" + esc(names[i]) + "</span>";
+      cells += '<span class="day' + (has ? " has" : "") + (k === dayKey(now) ? " today" : "") + '"><b>' + (has ? world().day : "") + "</b>" + esc(names[i]) + "</span>";
     }
     var dni = n === 1 ? t("den1") : n < 5 ? t("den2") : t("den5");
     return '<section class="week" aria-label="' + esc(t("week")) + '"><div class="days">' + cells + "</div>" +
@@ -848,30 +1315,61 @@
     if (row) x = 920 - (span * j) / (Math.max(top, 2) - 1);
     return [x, row ? 250 : 80];
   }
+  // Na úzkom displeji (mobil na výšku) ide cesta hadom po dvoch zastávkach v rade, aby sa zmestila bez posúvania.
+  function narrowRoute() { return window.innerWidth < 700; }
+  function snakeXY(i) {
+    var row = Math.floor(i / 2), col = i % 2;
+    if (row % 2) col = 1 - col;
+    return [col ? 445 : 175, 110 + row * 200, col];
+  }
+  // Cesta medzi radmi zatáča až za krajnými zastávkami, aby názvy nad zastávkami nestáli na koľajach.
+  function roadPath(pts) {
+    return pts.map(function (p, i) {
+      var q = pts[i - 1];
+      if (!q) return "M" + p[0] + " " + p[1];
+      if (q[1] === p[1] || p[2] === undefined) return "L" + p[0] + " " + p[1];
+      var cx = p[2] ? 590 : 30;
+      return "L" + cx + " " + q[1] + " L" + cx + " " + p[1] + " L" + p[0] + " " + p[1];
+    }).join(" ");
+  }
   function vanY(y) { return y > 150 ? y - 26 : y + 84; } // dodávka stojí na opačnej strane cesty ako názov zastávky
   function routeHtml(fromPos) { // fromPos >= 0: dodávka sa animovane presunie z tejto pozície na aktuálnu
     var stops = routeStops(), n = stops.length;
     if (!n) return "";
-    var now = tripAt(trip(), n), rt = routeT(), pts = stops.map(function (_, i) { return stopXY(i, n); });
-    var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    var now = tripAt(trip(), n), rt = routeT(), nar = narrowRoute();
+    var pts = stops.map(function (_, i) { return nar ? snakeXY(i) : stopXY(i, n); });
+    // dodávka: na mobile stojí na ceste vedľa zastávky smerom dnu, inak pod/nad cestou
+    var vx = function (p) { return nar ? p[0] + (p[2] ? -100 : 100) : p[0]; }, vy = function (p) { return nar ? p[1] + 22 : vanY(p[1]); };
+    var d = roadPath(pts);
     var lo = now.back ? now.i : 0, hi = now.back ? n - 1 : now.i;
-    var dd = pts.slice(lo, hi + 1).map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    var dd = roadPath(pts.slice(lo, hi + 1));
     var dots = pts.map(function (p, i) {
-      var cur = i === now.i, lab = stops[i], below = p[1] > 150;
+      var cur = i === now.i, lab = stops[i], below = !nar && p[1] > 150;
       return '<g class="stopg' + (cur ? " cur" : "") + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (cur ? 20 : 14) + '"/>' +
         stopLabel(lab, p[0], below ? p[1] + 58 : p[1] - 34, !below) + "</g>";
     }).join("");
     var cur = pts[now.i], from = fromPos >= 0 ? pts[tripAt(fromPos, n).i] : cur;
-    var row0 = now.i < Math.ceil(n / 2) && !(now.i === Math.ceil(n / 2) - 1 && !now.back && n > 1 && false);
-    var right = row0 !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
+    var nx = pts[now.back ? now.i - 1 : now.i + 1] || pts[now.i - 1] || cur;
+    var right = nx[0] === cur[0] ? !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back : nx[0] > cur[0]; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
       '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
-      '<svg viewBox="-50 -30 1100 400" role="img">' +
+      '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 10 640 " + (Math.ceil(n / 2) * 200 - 50) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
-      '<g class="van" data-x="' + cur[0] + '" data-y="' + vanY(cur[1]) + '" style="transform:translate(' + from[0] + "px," + vanY(from[1]) + 'px)">' +
+      '<g class="van" data-x="' + vx(cur) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from) + "px," + vy(from) + 'px)">' +
       '<text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g>" +
-      "</svg></section>";
+      "</svg></div></section>";
+  }
+  var wasNarrow = narrowRoute();
+  window.addEventListener("resize", function () {
+    if (narrowRoute() === wasNarrow) return;
+    wasNarrow = narrowRoute();
+    if (S.view === "map" || S.view === "home") render();
+  });
+  function scrollRoute() { // na úzkom displeji je mapa širšia ako obrazovka: posuň ju k vozidlu
+    var r = document.querySelector(".route-scroll"), svg = r && r.querySelector("svg");
+    if (!r || r.scrollWidth <= r.clientWidth + 2) return;
+    r.scrollLeft = ((+r.dataset.x + 50) / 1100) * svg.clientWidth - r.clientWidth / 2;
   }
   function moveVan() { // po vykreslení víťaznej obrazovky dodávka prejde na novú zastávku
     var v = document.querySelector(".route .van");
@@ -879,7 +1377,7 @@
     var look = routeT().look;
     setTimeout(function () {
       v.style.transform = "translate(" + v.dataset.x + "px," + v.dataset.y + "px)";
-      sfx(look === "air" ? [["noise", 0, 1.6, 500, 1500, 0.5]] : look === "rail" ? [["horn", 0, 0.5, [622, 740, 932], 0.4]] : [["horn", 0, 0.18, [392, 494], 0.4]]);
+      sfx(look === "trail" ? hooves(0, 1.5, 0.55) : look === "magic" ? sparkle(0) : look === "air" ? [["noise", 0, 1.6, 500, 1500, 0.5]] : look === "rail" ? [["horn", 0, 0.5, [622, 740, 932], 0.4]] : [["horn", 0, 0.18, [392, 494], 0.4]]);
     }, 700);
   }
   function canDoHtml(lv) {
@@ -896,7 +1394,7 @@
     var e = full ? "🏆" : stickerAt(S.newSticker);
     return '<section class="cert' + (full ? " full" : "") + '"><div class="cert-pic">' + e + "</div>" +
       "<h2>" + esc(full ? t("certFull", { name: store.name }) : t("certSticker", { name: store.name })) + "</h2>" +
-      "<p>" + esc(full ? t("certFullSub", { x: prize() }) : t("certStickerSub", { n: R.per, jizd: plural(R.per) })) + "</p>" +
+      "<p>" + esc(full ? t("certFullSub", { x: prize() }) : t("certStickerSub", { n: isB() ? SET : R.per, jizd: plural(isB() ? SET : R.per) })) + "</p>" +
       '<p class="cert-date">' + esc(date) + "</p>" +
       '<button class="btn ghost" data-act="print">' + esc(t("print")) + "</button></section>";
   }
@@ -907,6 +1405,7 @@
     no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
   };
 
@@ -915,6 +1414,7 @@
     document.documentElement.lang = store.lang;
     // Písmo VELKÁ platí pre celú appku (prvák iné písmená ešte nepozná), nielen pre čítané slová.
     document.documentElement.classList.toggle("caps", !!store.caps);
+    document.documentElement.dataset.world = WORLDS[store.world] ? store.world : "doprava";
     app.className = "view-" + S.view;
     document.title = store.name ? t("appName", { name: store.name }) : t("appTitle");
     if (S.view === "welcome") renderWelcome();
@@ -922,16 +1422,20 @@
     else if (S.view === "map") renderMap();
     else if (S.view === "play") renderPlay();
     else { renderWin(); moveVan(); }
+    scrollRoute();
+    tell("render");
   }
 
   // Uvítanie pri prvom spustení: meno a nepovinné posledné prebraté písmeno. Uloží sa až po „Začít“.
   function renderWelcome() {
     var sc = school();
     app.innerHTML =
-      '<section class="welcome"><div class="welcome-pic" aria-hidden="true">🚂</div>' +
+      '<section class="welcome"><div class="welcome-pic" aria-hidden="true">' + world().e + "</div>" +
       "<h1>" + esc(t("wTitle")) + "</h1>" +
       '<label class="field" for="w-name"><span>' + esc(t("wName")) + "</span>" +
       '<input id="w-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done"></label>' +
+      '<div class="field"><span id="w-world-label">' + esc(t("wWorld")) + '</span><div class="worlds" id="w-world" role="group" aria-labelledby="w-world-label">' + worldTiles("wWorld") + "</div></div>" +
+      '<div class="field"><span id="w-route-label">' + esc(t("wRoute")) + '</span><div class="routes-pick" id="w-route" role="group" aria-labelledby="w-route-label">' + routeTiles() + "</div></div>" +
       (!sc ? "" : '<div class="field"><span id="w-school-label">' + esc(t("wSchool")) + "</span>" +
         '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + lettersAbc().map(function (l) {
           return '<button type="button" data-act="wLetter" data-v="' + l + '" aria-pressed="false">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
@@ -953,50 +1457,79 @@
 
   function renderHome() {
     app.innerHTML =
-      '<div class="topbar"><span></span>' +
+      '<div class="topbar"><button class="icon-btn" data-act="guide" aria-label="' + esc(t("guideBtn")) + '">' + IC.info + "</button>" +
       '<button class="icon-btn" data-act="settings" aria-label="' + esc(t("settings")) + '">' + IC.gear + "</button></div>" +
       '<h1 class="hello">' + t("hello", { name: "<em>" + esc(store.name) + "</em>" }) + "</h1>" +
       '<p class="lead">' + esc(t("pick")) + "</p>" +
       '<div class="modules">' +
       '<button class="module read" data-act="map"><span class="pic">📖</span><strong>' + esc(t("reading")) + "</strong><span>" + esc(t("readingSub")) + "</span></button>" +
       '<button class="module" disabled><span class="pic">🔢</span><strong>' + esc(t("math")) + '</strong><span class="soon">' + esc(t("mathSub")) + "</span></button>" +
-      "</div>" + weekHtml() + (R.on ? boardHtml(-1) : "");
+      '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (isB() ? collHtml(false) : "") + (R.on ? boardHtml(-1) : "");
   }
 
+  var TAGS = { learning: "", good: "stGood", check: "stCheck", star: "stStar", again: "stAgain" };
+  // Ručné nastavenie levelu rodičom: na trati (⋯ pri leveli) aj v nastaveniach.
+  var LV_SET = [["auto", "sAuto"], ["practice", "sPractice"], ["firm", "sFirm"], ["known", "sKnown"]];
+  var TRY_NEXT = 10; // po toľkých jazdách levelu trať navrhne pridať ďalší level
+  function setLevel(id, v) {
+    // Utvrdzuje sa vždy len jeden level: nové „Utvrzujeme“ zruší to staré.
+    if (v === "firm") L().levels.forEach(function (lv) { var o = levelLog(lv.id); if (o.set === "firm") o.set = ""; });
+    var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save(); }
   function renderMap() {
-    var levels = L().levels, nextIdx = -1;
-    levels.forEach(function (lv, i) { if (nextIdx < 0 && countDone(lv) < levelItems(lv).length) nextIdx = i; });
+    var levels = L().levels, nextIdx = nextLevelIdx();
     var sc = school(), upto = sc ? schoolUpTo() : "", letters = !sc ? "" : '<p class="map-sub school">' +
       esc(t("schoolNow", { x: upto === "all" ? t("schoolAll") : cased(sc.order[0]) + "–" + cased(upto) })) + "</p>";
     var names = L().ui.themes, hasDict = !!(window.SLOVNIK || {})[store.lang];
-    var chips = !names || !hasDict ? "" : '<div class="themes"><span class="themes-title">' + esc(t("themesTitle")) + "</span>" +
-      Object.keys(names).map(function (k) {
+    // Témata sú nastavenie pre rodiča: zbalené do jedného riadka úplne dolu, rozbalia sa ťuknutím.
+    var chips = !names || !hasDict ? "" : '<div class="themes">' +
+      '<button type="button" class="themes-toggle" data-act="themesToggle" aria-expanded="' + !!S.themesOpen + '"><span class="themes-title">' + esc(t("themesTitle")) + ":</span> " +
+      esc(store.themes.map(function (k) { return names[k]; }).join(", ") || "—") + " " + (S.themesOpen ? "▴" : "▾") + "</button>" +
+      (S.themesOpen ? '<div class="themes-list">' + Object.keys(names).map(function (k) {
         return '<button class="chip-btn theme" data-act="theme" data-v="' + k + '" aria-pressed="' + (store.themes.indexOf(k) >= 0) + '">' + esc(names[k]) + "</button>";
-      }).join("") + "</div>";
+      }).join("") + "</div>" : "") + "</div>";
+    var go = nextIdx < 0 ? "" : '<button class="btn primary go" data-act="go">▶ ' + esc(t("goOn", { n: nextIdx + 1, x: levels[nextIdx].title })) + "</button>";
+    var pr = pair(), li = pr ? pr.n : -1, fi = pr ? pr.f : -1, hint = "";
+    if (!pr) levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
+    if (fi >= 0) hint = t("mixLine", { a: levels[fi].title, b: levels[li].title, x: 5 - store.mix, y: store.mix });
+    else if (li >= 0 && rideStats(levels[li].id).count >= TRY_NEXT)
+      hint = t("lvHint", { n: rideStats(levels[li].id).count, x: levels[li].title });
+    if (hint) go += '<p class="map-hint">' + esc(hint) + "</p>";
     app.innerHTML =
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="home" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
       "<h1>" + esc(t("mapTitle")) + "</h1>" +
       '<button class="icon-btn" data-act="settings" aria-label="' + esc(t("settings")) + '">' + IC.gear + "</button></div>" +
-      '<p class="map-sub">' + esc(nextIdx < 0 ? t("allDone") : t("mapSub")) + "</p>" + letters +
-      routeHtml(-1) + chips +
+      (nextIdx < 0 ? '<p class="map-sub">' + esc(t("allDone")) + "</p>" : "") + (letters || '<p class="map-sub">' + esc(t("mapSub")) + "</p>") + go +
       '<ol class="stations">' +
       levels.map(function (lv, i) {
-        var d = countDone(lv), n = levelItems(lv).length, done = n > 0 && d === n, empty = n === 0;
-        var tag = empty ? '<span class="tag">' + esc(t("locked")) + "</span>" : done ? '<span class="tag">★ ' + esc(t("done")) + "</span>" : i === nextIdx ? '<span class="tag">' + esc(t("next")) + "</span>" : "";
-        return '<li><button class="station' + (done ? " done" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
+        var f = levelInfo(lv), empty = f.state === "empty", star = f.state === "star";
+        var label = empty ? t("locked") : i === nextIdx ? t(f.state === "learning" || i === li ? "next" : TAGS[f.state]) : i === fi ? t("stFirm") : TAGS[f.state] ? t(TAGS[f.state]) : "";
+        var passedLv = f.state === "good" || f.state === "check" || star;
+        // hotový level, na ktorom sa už nepracuje: jeden nízky riadok, vpravo len zelená kvačka, bez štítku
+        var done1 = passedLv && i !== nextIdx && i !== fi && i !== li;
+        var tag = label && !done1 ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
+        var dots = empty ? "" : '<span class="wins" aria-label="' + esc(t("winsAria", { a: f.wins, b: KNOWN_DAYS })) + '">' +
+          [0, 1, 2].map(function (k) { return k < f.wins ? "●" : "○"; }).join("") + "</span>";
+        var n = rideStats(lv.id).count, set = levelLog(lv.id).set || "auto";
+        
+        var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
+        var menu = empty ? "" : '<button type="button" class="lv-mark' + (star || done1 ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (star || done1 ? "✓" : "⋯") + "</button>" +
+          (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
+            return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
+          }).join("") + "</div>" : "");
+        return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + ((passedLv || empty) && i !== nextIdx && i !== fi && i !== li ? " compact" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
           '<span class="num">' + (i + 1) + "</span>" +
           '<span class="txt">' + '<span class="title">' + esc(lv.title) + '</span><span class="sample">' + esc(store.caps ? lv.sample : lv.sample.toLocaleLowerCase(store.lang)) + "</span>" + tag + "</span>" +
-          '<span class="meta">' + d + " / " + n + "</span></button></li>";
+          '<span class="meta">' + dots + rides + "</span></button>" + menu + "</li>";
       }).join("") +
-      "</ol>";
+      "</ol>" + routeHtml(-1) + chips;
   }
 
   function renderPlay() {
     var lv = L().levels[S.level], n = S.order.length;
     var item = S.order[S.pos], meta = item[2] || {};
     var d = S.order.filter(function (_, i) { return S.done[i]; }).length, pct = (d / n) * 100;
-    var eyebrow = t("of", { kind: L().ui.kinds[lv.kind], a: S.pos + 1, b: n });
+    var eyebrow = t("of", { kind: L().ui.kinds[meta.kind || lv.kind], a: S.pos + 1, b: n });
     // Každý prvok karty má svoje pevné miesto, aby sa obrazovka medzi Položkami nehýbala:
     // čo Položka nemá, zostane ako neviditeľná výplň.
     function slot(on, html) { return '<span class="slot' + (on ? "" : " off") + '">' + html + "</span>"; }
@@ -1020,10 +1553,10 @@
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
       "<h1>" + (S.level + 1) + ". " + esc(lv.title) + "</h1>" +
-      '<span class="count">' + (R.on && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
+      '<span class="count">' + (R.on && !isB() && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
-      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">🚂</span></div>' +
+      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + world().loco + "</span></div>" +
       '<section class="card">' +
       '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
       '<div class="note">' + esc(note) + "</div>" +
@@ -1032,7 +1565,7 @@
       '<div class="extras">' + extras + "</div>" +
       "</section>" +
       '<div class="controls">' +
-      '<button class="ok" data-act="ok" aria-label="' + esc(t("ok")) + '">' + IC.yes + "<span>OK</span></button>" +
+      '<button class="ok" data-act="ok" aria-label="' + esc(t("ok")) + '">' + IC.yes + "</button>" +
       '<button class="nope" data-act="retry" aria-label="' + esc(t("retry")) + '">' + IC.no + "</button></div>" +
       '<div class="steps">' +
       '<button class="icon-btn" data-act="prev" aria-label="' + esc(t("prev")) + '">' + IC.back + "</button>" +
@@ -1048,19 +1581,22 @@
   }
 
   function renderWin() {
-    var last = S.level >= L().levels.length - 1, lv = L().levels[S.level], ride = usesDict(lv);
-    var whole = countDone(lv) === levelItems(lv).length;
+    var last = S.level >= L().levels.length - 1, lv = L().levels[S.level];
+    var st = levelInfo(lv).state, stay = !passed(st);
+    var msg = S.levelUp === "star" ? t("winStar", { n: S.upN }) : S.levelUp === "good" ? t("winGood", { n: S.upN })
+      : st === "learning" && S.rideShare >= PASS ? t("winAlmost") : t("winRide");
     app.innerHTML =
       '<section class="win">' +
-      '<div class="trophy">🏆</div>' +
+      '<div class="trophy">' + (S.levelUp === "star" ? "⭐" : "🏆") + "</div>" +
       "<h1><span>" + esc(t("winLine1", { name: store.name })) + "</span><span>" + esc(t("winLine2")) + "</span></h1>" +
-      "<p>" + esc(ride && !whole ? t("winRide") : t("winSub", { n: S.level + 1 })) + "</p>" +
+      "<p>" + esc(msg) + "</p>" +
       '<div class="actions">' +
-      (ride && !whole ? '<button class="btn primary" data-act="again">' + esc(t("againRide")) + " →</button>" : "") +
-      (last ? "" : '<button class="btn ' + (ride && !whole ? "ghost" : "primary") + '" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
-      (ride && !whole ? "" : '<button class="btn ghost" data-act="again">' + esc(t("again")) + "</button>") +
+      (stay || last ? '<button class="btn primary" data-act="again">' + esc(t("againRide")) + " →</button>" : "") +
+      (last ? "" : '<button class="btn ' + (stay ? "ghost" : "primary") + '" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
+      (stay || last ? "" : '<button class="btn ghost" data-act="again">' + esc(t("againRide")) + "</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button>" +
       "</div>" +
+      (isB() ? collHtml(true) : "") +
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(trip(), st.length).i] || ""; })() })) + "</p>" +
       routeHtml(trip() - 1) +
       canDoHtml(lv) +
@@ -1098,84 +1634,153 @@
   // zvyšok doplní Základná sada; zhruba každé štvrté slovo je Ochutnávka z ďalšieho Levelu.
   var RIDE = 20;
   function byEase(a, b) { return a[2].narocnost - b[2].narocnost || Math.random() - 0.5; }
+  // Poradie: slová s chybou, rozpracované (nie dnes), nové (Témy majú prednosť), potom zvyšok.
   function pickWords(level, count) {
-    var m = masteredList(level.id), all = levelItems(level);
-    var open = all.filter(function (it) { return m.indexOf(it[0]) < 0; });
-    if (!open.length) open = shuffle(all.slice());
+    var seen = masteredList(level.id), d = today(), all = levelItems(level);
+    var missed = [], growing = [], fresh = [], rest = [];
+    all.forEach(function (it) {
+      var r = itemRec(level.id, it[0]);
+      if (r && r[1]) missed.push(it);
+      else if (itemKnown(r) || (r && r[0][r[0].length - 1] === d)) rest.push(it);
+      else if (r || seen.indexOf(it[0]) >= 0) growing.push(it);
+      else fresh.push(it);
+    });
     function inTheme(it) { return it[2].temy.some(function (x) { return store.themes.indexOf(x) >= 0; }); }
-    var themed = open.filter(inTheme).sort(byEase);
-    var base = open.filter(function (it) { return !inTheme(it) && it[2].temy.indexOf("zaklad") >= 0; }).sort(byEase);
-    var other = open.filter(function (it) { return !inTheme(it) && it[2].temy.indexOf("zaklad") < 0; }).sort(byEase);
-    var lead = themed.slice(0, Math.ceil(count * 2 / 3));
-    return lead.concat(base, other, themed.slice(lead.length)).slice(0, count);
+    function byTheme(list) {
+      var themed = list.filter(inTheme).sort(byEase);
+      var base = list.filter(function (it) { return !inTheme(it) && it[2].temy.indexOf("zaklad") >= 0; }).sort(byEase);
+      var other = list.filter(function (it) { return !inTheme(it) && it[2].temy.indexOf("zaklad") < 0; }).sort(byEase);
+      var lead = themed.slice(0, Math.ceil(count * 2 / 3));
+      return lead.concat(base, other, themed.slice(lead.length));
+    }
+    missed = shuffle(missed); growing = byTheme(growing);
+    var a = Math.ceil(count / 4), b = Math.ceil(count / 3);
+    return missed.slice(0, a).concat(growing.slice(0, b), byTheme(fresh), missed.slice(a), growing.slice(b), shuffle(rest)).slice(0, count);
   }
-  // Ochutnávky až od druhej jazdy a len keď posledná jazda Levelu dopadla aspoň na 85 %
-  // (položky prečítané hneď na prvý pokus).
-  var TASTE_FROM = 0.85;
+  // Na zopakovanie: pár slov zo starších zvládnutých Levelov, najdlhšie nevidené ako prvé.
+  var REVIEW = 3;
+  function reviewWords(i) {
+    var out = [], d = today();
+    L().levels.slice(0, i).forEach(function (lv) {
+      if (!usesDict(lv) || !passed(levelInfo(lv).state)) return;
+      levelItems(lv).forEach(function (it) {
+        var r = itemRec(lv.id, it[0]);
+        if (r && r[0][r[0].length - 1] === d) return;
+        var meta = {}; for (var k in it[2]) meta[k] = it[2][k];
+        meta.review = true; meta.lvl = lv.id;
+        out.push([r ? (r[1] ? "0" : r[0][r[0].length - 1] || "0") : "9", [it[0], it[1], meta]]);
+      });
+    });
+    return shuffle(out).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; })
+      .slice(0, REVIEW).map(function (x) { return x[1]; });
+  }
+  // Ochutnávky až keď posledná jazda Levelu dopadla aspoň na 85 % na prvý pokus.
   function rideStats(levelId) {
     var r = store.rides[store.lang] || (store.rides[store.lang] = {});
     return r[levelId] || (r[levelId] = { count: 0, best: 0, last: 0 });
   }
   function recordRide() {
-    var lv = L().levels[S.level];
-    if (!usesDict(lv)) return;
-    var main = 0, first = 0;
+    var levels = L().levels, lv = levels[S.level], main = 0, first = 0, mix = 0, mixFirst = 0, mixLv = "";
     S.order.forEach(function (it, k) {
-      if (it[2] && it[2].taste) return;
+      if (it[2] && it[2].mix) { mix++; mixLv = it[2].lvl; if (S.done[k] && !S.missed[k]) mixFirst++; return; }
+      if (it[2] && (it[2].taste || it[2].review)) return;
       main++;
       if (S.done[k] && !S.missed[k]) first++;
     });
-    var st = rideStats(lv.id);
-    st.count++;
-    st.last = main ? first / main : 0;
-    st.best = Math.max(st.best || 0, st.last);
+    S.levelUp = "";
+    if (mix >= 5) levels.forEach(function (o, i) { // aj utvrdzovaný level má z jazdy svoj výsledok
+      if (o.id !== mixLv) return;
+      var up = logRide(o, mixFirst / mix);
+      if (up === "star") { S.levelUp = up; S.upN = i + 1; }
+    });
+    if (!main) { save(); return; }
+    var up = logRide(lv, first / main);
+    if (up && S.levelUp !== "star") { S.levelUp = up; S.upN = S.level + 1; }
+    S.rideShare = first / main;
     save();
+  }
+  function logRide(lv, share) { // zapíše výsledok jazdy levelu; vráti "star"/"good", keď sa level posunul
+    var st = rideStats(lv.id), g = levelLog(lv.id), d = today();
+    st.count++; st.last = share; st.best = Math.max(st.best || 0, share);
+    var was = levelInfo(lv).state;
+    g.days.push([d, Math.round(share * 100) / 100]); g.days = g.days.slice(-40);
+    // ★: tretí úspešný deň, aspoň týždeň po prvom
+    var from = g.set === "practice" ? g.setAt : "", wins = [];
+    g.days.forEach(function (x) { if (x[0] >= from && x[1] >= PASS && wins.indexOf(x[0]) < 0) wins.push(x[0]); });
+    if (!g.star && wins.length >= KNOWN_DAYS && daysBetween(wins[0], wins[wins.length - 1]) >= STAR_GAP) g.star = d;
+    var now = levelInfo(lv).state;
+    return now !== was && (now === "star" || (now === "good" && !passed(was))) ? now : "";
   }
   function buildRide(i) {
     var levels = L().levels, lv = levels[i], next = levels[i + 1];
-    var ready = (rideStats(lv.id).last || 0) >= TASTE_FROM;
-    var tasters = ready && next && usesDict(next) && countDone(next) < levelItems(next).length
+    var ready = (rideStats(lv.id).last || 0) >= PASS;
+    var tasters = ready && next && usesDict(next) && levelInfo(next).state === "learning"
       ? pickWords(next, Math.floor(RIDE / 4)).map(function (it) {
           var meta = {}; for (var k in it[2]) meta[k] = it[2][k];
           meta.taste = true; return [it[0], it[1], meta];
         })
       : [];
-    var main = shuffle(pickWords(lv, RIDE - tasters.length)), out = [];
+    var review = reviewWords(i);
+    var main = shuffle(pickWords(lv, RIDE - tasters.length - review.length).concat(review)), out = [];
     main.forEach(function (it, k) {
       out.push(it);
       if ((k + 1) % 3 === 0 && tasters.length) out.push(tasters.shift());
     });
     return out.concat(tasters);
   }
-  function openLevel(i, mixed) {
-    var lv = L().levels[i], m = masteredList(lv.id);
-    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0;
-    if (usesDict(lv)) {
-      S.order = buildRide(i);
-    } else {
-      S.order = levelItems(lv).slice();
-      if (!S.order.length) { S.view = "map"; render(); return; }
-      if (mixed) shuffle(S.order);
-      S.order.forEach(function (it, k) { if (m.indexOf(it[0]) >= 0) S.done[k] = true; });
-      if (countDone(lv) === S.order.length) { S.view = "win"; render(); return; }
+  // Položky levelu bez Slovníka (písmená, slabiky): najprv tie s chybou, potom ostatné.
+  function pickPlain(lv, count) {
+    var missed = [], rest = [];
+    levelItems(lv).forEach(function (it) { var r = itemRec(lv.id, it[0]); (r && r[1] ? missed : rest).push(it); });
+    return shuffle(missed).concat(shuffle(rest)).slice(0, count);
+  }
+  function tagged(it, lv, key) {
+    var meta = {}; for (var k in it[2] || {}) meta[k] = it[2][k];
+    meta[key] = true; meta.lvl = lv.id; meta.kind = lv.kind; return [it[0], it[1], meta];
+  }
+  // Zmiešaná jazda: utvrdzovaný level a nový v pomere, ktorý určí rodič (predvolene 3 : 2),
+  // v pravidelnom rytme, napr. 3 staré a 2 nové stále dokola.
+  function mixRide(i, f) {
+    var levels = L().levels, lv = levels[i], old = levels[f], m = store.mix, nNew = Math.round(RIDE * m / 5);
+    var nw = shuffle((usesDict(lv) ? pickWords(lv, RIDE) : pickPlain(lv, RIDE)).slice());
+    var ol = shuffle((usesDict(old) ? pickWords(old, RIDE) : pickPlain(old, RIDE)).map(function (it) { return tagged(it, old, "mix"); }));
+    var a = nw.slice(0, nNew), b = ol.slice(0, RIDE - nNew);
+    if (a.length < nNew) b = ol.slice(0, RIDE - a.length);
+    if (b.length < RIDE - nNew) a = nw.slice(0, RIDE - b.length);
+    var out = [];
+    while (a.length || b.length) {
+      for (var k = 0; k < 5 - m && b.length; k++) out.push(b.shift());
+      for (k = 0; k < m && a.length; k++) out.push(a.shift());
     }
-    goTo(nextOpen(lv, S.order.length - 1));
+    return out;
   }
-  function resetLevel(mixed) {
-    store.progress[store.lang][L().levels[S.level].id] = [];
-    save(); openLevel(S.level, mixed);
+  function openLevel(i) {
+    var p = pair(), f = -1;
+    // Utvrdzovaný aj nový level spustia tú istú zmiešanú jazdu.
+    if (p && (i === p.f || i === p.n)) { i = p.n; f = p.f; }
+    var lv = L().levels[i];
+    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
+    if (f >= 0) S.order = mixRide(i, f);
+    else if (usesDict(lv)) S.order = buildRide(i);
+    else {
+      S.order = shuffle(levelItems(lv).slice());
+      if (!S.order.length) { S.view = "map"; render(); return; }
+    }
+    goTo(0);
   }
+  function itemLevel(item) { return (item[2] && item[2].lvl) || L().levels[S.level].id; }
+  function resetLevel() { openLevel(S.level); } // „Začít znovu“: nová jazda, nič sa nemaže
   function advance() {
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
-    if (nxt < 0) { recordRide(); markDay(); moveTrip(); save(); S.newSticker = earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
+    if (nxt < 0) { recordRide(); markDay(); moveTrip(); save(); S.newSticker = isB() ? collect() : earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
     goTo(nxt);
   }
   function ok() {
     if (S.busy) return;
     S.busy = true;
-    var lv = L().levels[S.level], item = S.order[S.pos], m = masteredList(lv.id);
-    // Ochutnávka sa do Zvládnutia nepočíta
-    if (!(item[2] && item[2].taste) && m.indexOf(item[0]) < 0) m.push(item[0]);
+    var lv = L().levels[S.level], item = S.order[S.pos];
+    // Ochutnávka sa do Zvládnutia nepočíta; slovo s chybou v tejto jazde už ako „na prvý pokus“ nie.
+    if (!(item[2] && item[2].taste) && !S.done[S.pos] && !S.missed[S.pos]) markItem(itemLevel(item), item[0], true);
     S.done[S.pos] = true; delete S.retry[S.pos]; save();
     var el = document.getElementById("word");
     // Bežné „OK“ je len potvrdenie (zvuk, poskočenie slova, zelené číslo), bez prskavky.
@@ -1195,6 +1800,8 @@
   function retry() {
     if (S.busy) return;
     var lv = L().levels[S.level];
+    var item = S.order[S.pos];
+    if (!(item[2] && item[2].taste) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
     S.retry[S.pos] = true; S.missed[S.pos] = true;
     // Krátke mäkké potvrdenie, že sa slovo ešte vráti, potom ďalšie.
     S.busy = true;
@@ -1221,6 +1828,18 @@
     var act = b.dataset.act;
     if (act === "home") { S.view = "home"; render(); }
     else if (act === "wStart") startWelcome();
+    else if (act === "wWorld") { // bez nového vykreslenia, aby nezmizlo napísané meno
+      setWorld(b.dataset.v);
+      document.documentElement.dataset.world = store.world;
+      document.querySelector(".welcome-pic").textContent = world().e;
+      document.querySelectorAll("#w-world button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      document.getElementById("w-route").innerHTML = routeTiles(); // svet nastaví predvolenú trasu, dá sa prepísať
+    }
+    else if (act === "wRoute") {
+      store.routeKind = b.dataset.v;
+      document.querySelectorAll("#w-route button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    }
+    else if (act === "world") { setWorld(b.dataset.v); save(); render(); chime(); }
     else if (act === "wLetter") { // druhé ťuknutie výber zruší
       var was = b.getAttribute("aria-pressed") === "true";
       document.querySelectorAll("#w-school button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
@@ -1228,7 +1847,11 @@
     }
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "settings") openSettings();
-    else if (act === "open") openLevel(+b.dataset.i, false);
+    else if (act === "guide") openGuide();
+    else if (act === "open") openLevel(+b.dataset.i);
+    else if (act === "lvMenu") { S.lvMenu = S.lvMenu === +b.dataset.i ? -1 : +b.dataset.i; render(); }
+    else if (act === "lvPick") { setLevel(b.closest("[data-lv]").dataset.lv, b.dataset.v); S.lvMenu = -1; render(); }
+    else if (act === "go") { var gi = nextLevelIdx(); if (gi >= 0) openLevel(gi); }
     else if (act === "ok") ok();
     else if (act === "retry") retry();
     else if (act === "prev") step(-1);
@@ -1240,19 +1863,23 @@
     }
     else if (act === "reveal") { S.revealed = true; render(); }
     else if (act === "speak") speak((S.order[S.pos][2] || {}).vyslovnost || plain(S.order[S.pos]));
-    else if (act === "restart") resetLevel(false);
-    else if (act === "again") { if (usesDict(L().levels[S.level])) openLevel(S.level, false); else resetLevel(true); }
+    else if (act === "restart") resetLevel();
+    else if (act === "again") openLevel(S.level);
     else if (act === "print") window.print();
     else if (act === "claim") { R.stickers = 0; R.partial = 0; R.claimed++; S.newSticker = -1; save(); render(); }
+    else if (act === "themesToggle") { S.themesOpen = !S.themesOpen; render(); }
     else if (act === "theme") {
       var at = store.themes.indexOf(b.dataset.v);
       if (at >= 0) store.themes.splice(at, 1); else store.themes.push(b.dataset.v);
       save(); render();
     }
     else if (act === "nextLevel") {
-      var ni = S.level + 1;
-      while (ni < L().levels.length - 1 && !levelItems(L().levels[ni]).length) ni++;
-      openLevel(ni, false);
+      var ni = nextLevelIdx(); // odporúčaný level (kontrola, zopakovanie alebo prvý, ktorý sa učí)
+      if (ni < 0 || ni === S.level) {
+        ni = S.level + 1;
+        while (ni < L().levels.length - 1 && !levelItems(L().levels[ni]).length) ni++;
+      }
+      openLevel(ni);
     }
   });
   addEventListener("keydown", function (e) {
@@ -1303,8 +1930,19 @@
       seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
+    $("s-mix-label").textContent = t("sMix");
+    $("s-mix-help").textContent = t("sMixHelp");
+    seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
+    $("s-variant-label").textContent = t("sVariant");
+    $("s-variant-help").textContent = t("sVariantHelp");
+    seg("s-variant", [["A", t("sVarA")], ["B", t("sVarB")]], isB() ? "B" : "A", function (v) { store.variant = v; $("s-per-field").hidden = v === "B"; });
+    $("s-per-field").hidden = isB();
     $("s-wow-label").textContent = t("sWow");
     $("s-wow").value = store.wow; showWow();
+    $("s-world-label").textContent = t("sWorld");
+    $("s-world-help").textContent = t("sWorldHelp");
+    seg("s-world", Object.keys(WORLDS).map(function (k) { return [k, WORLDS[k].e + " " + L().ui.worlds[k].name]; }),
+      WORLDS[store.world] ? store.world : "doprava", function (v) { setWorld(v); $("s-route").value = ownStops(); });
     $("s-kind-label").textContent = t("sRoute");
     seg("s-kind", Object.keys(L().ui.routes).map(function (k) { return [k, L().ui.routes[k].e + " " + L().ui.routes[k].name]; }), routeKind(), function (v) {
       store.routeKind = v; $("s-route").value = ownStops();
@@ -1315,7 +1953,7 @@
     $("s-reward-label").textContent = t("sReward");
     $("s-reward-help").textContent = t("sRewardHelp");
     $("s-prize-label").textContent = t("sPrize");
-    $("s-prize").placeholder = t("prizeDefault");
+    $("s-prize").placeholder = worldT().prize;
     $("s-goal-label").textContent = t("sGoal");
     $("s-per-label").textContent = t("sPer");
     $("s-reward-more").hidden = !R.on;
@@ -1327,6 +1965,30 @@
     seg("s-goal", [["5", "5"], ["10", "10"], ["15", "15"]], String(R.goal), function (v) { R.goal = +v; });
     seg("s-per", [["1", "1"], ["3", "3"], ["5", "5"], ["10", "10"]], String(R.per), function (v) { R.per = +v; if (R.partial >= R.per) R.partial = R.per - 1; });
   }
+  function openGuide() {
+    var g = $("guide");
+    $("guide-title").textContent = t("guideTitle");
+    $("guide-close").textContent = t("guideClose");
+    var G = L().ui.guide;
+    $("guide-body").innerHTML = "<h3>" + esc(G.setTitle) + '</h3><div class="g-grid">' + G.set.map(function (x) {
+      return '<button type="button" class="g-tile" data-field="' + x[3] + '"><span class="g-e">' + x[0] + '</span><b>' + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></button>";
+    }).join("") + "</div><h3>" + esc(G.howTitle) + '</h3><ol class="g-how">' + G.how.map(function (x) {
+      return '<li><span class="g-e">' + x[0] + "</span><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></span></li>";
+    }).join("") + '</ol><p class="g-note">💾 ' + esc(G.note) + "</p>";
+    if (g.showModal) g.showModal(); else g.setAttribute("open", "");
+    $("guide-title").focus();
+    $("guide-body").scrollTop = 0;
+  }
+  $("guide-body").addEventListener("click", function (e) { // dlaždica otvorí Nastavenia pri danej položke
+    var b = e.target.closest(".g-tile");
+    if (!b) return;
+    var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open");
+    if (b.dataset.field === "map") { S.view = "map"; render(); scrollTo(0, 0); return; }
+    openSettings();
+    var f = document.getElementById(b.dataset.field);
+    if (f) setTimeout(function () { f.scrollIntoView({ block: "start" }); }, 50);
+  });
+  $("guide-close").addEventListener("click", function () { var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open"); });
   function openSettings() {
     resetArmed = false;
     $("s-name").value = store.name;
@@ -1350,12 +2012,13 @@
   });
   $("s-reset").addEventListener("click", function () {
     if (!resetArmed) { resetArmed = true; this.textContent = t("sResetSure"); return; }
-    store.progress = {}; save(); resetArmed = false;
+    store.progress = {}; store.mem = {}; store.log = {}; store.rides = {}; save(); resetArmed = false;
     this.textContent = t("sResetDone");
     if (S.view !== "home") S.view = "map";
     render();
   });
 
+  migrateMemory();
   if (isNew) S.view = "welcome";
   render();
 })();
