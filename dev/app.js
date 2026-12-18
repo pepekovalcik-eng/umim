@@ -1309,31 +1309,47 @@
     if (row) x = 920 - (span * j) / (Math.max(top, 2) - 1);
     return [x, row ? 250 : 80];
   }
+  // Na úzkom displeji (mobil na výšku) ide cesta hadom po dvoch zastávkach v rade, aby sa zmestila bez posúvania.
+  function narrowRoute() { return window.innerWidth < 700; }
+  function snakeXY(i) {
+    var row = Math.floor(i / 2), col = i % 2;
+    if (row % 2) col = 1 - col;
+    return [col ? 460 : 140, 110 + row * 175, col];
+  }
   function vanY(y) { return y > 150 ? y - 26 : y + 84; } // dodávka stojí na opačnej strane cesty ako názov zastávky
   function routeHtml(fromPos) { // fromPos >= 0: dodávka sa animovane presunie z tejto pozície na aktuálnu
     var stops = routeStops(), n = stops.length;
     if (!n) return "";
-    var now = tripAt(trip(), n), rt = routeT(), pts = stops.map(function (_, i) { return stopXY(i, n); });
+    var now = tripAt(trip(), n), rt = routeT(), nar = narrowRoute();
+    var pts = stops.map(function (_, i) { return nar ? snakeXY(i) : stopXY(i, n); });
+    // dodávka: na mobile stojí na ceste vedľa zastávky smerom dnu, inak pod/nad cestou
+    var vx = function (p) { return nar ? p[0] + (p[2] ? -100 : 100) : p[0]; }, vy = function (p) { return nar ? p[1] + 22 : vanY(p[1]); };
     var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
     var lo = now.back ? now.i : 0, hi = now.back ? n - 1 : now.i;
     var dd = pts.slice(lo, hi + 1).map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
     var dots = pts.map(function (p, i) {
-      var cur = i === now.i, lab = stops[i], below = p[1] > 150;
+      var cur = i === now.i, lab = stops[i], below = !nar && p[1] > 150;
       return '<g class="stopg' + (cur ? " cur" : "") + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (cur ? 20 : 14) + '"/>' +
         stopLabel(lab, p[0], below ? p[1] + 58 : p[1] - 34, !below) + "</g>";
     }).join("");
     var cur = pts[now.i], from = fromPos >= 0 ? pts[tripAt(fromPos, n).i] : cur;
-    var row0 = now.i < Math.ceil(n / 2) && !(now.i === Math.ceil(n / 2) - 1 && !now.back && n > 1 && false);
-    var right = row0 !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
+    var nx = pts[now.back ? now.i - 1 : now.i + 1] || pts[now.i - 1] || cur;
+    var right = nx[0] === cur[0] ? !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back : nx[0] > cur[0]; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
       '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
-      '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="-50 -30 1100 400" role="img">' +
+      '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 20 620 " + (Math.ceil(n / 2) * 175 - 10) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
-      '<g class="van" data-x="' + cur[0] + '" data-y="' + vanY(cur[1]) + '" style="transform:translate(' + from[0] + "px," + vanY(from[1]) + 'px)">' +
+      '<g class="van" data-x="' + vx(cur) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from) + "px," + vy(from) + 'px)">' +
       '<text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g>" +
       "</svg></div></section>";
   }
+  var wasNarrow = narrowRoute();
+  window.addEventListener("resize", function () {
+    if (narrowRoute() === wasNarrow) return;
+    wasNarrow = narrowRoute();
+    if (S.view === "map" || S.view === "home") render();
+  });
   function scrollRoute() { // na úzkom displeji je mapa širšia ako obrazovka: posuň ju k vozidlu
     var r = document.querySelector(".route-scroll"), svg = r && r.querySelector("svg");
     if (!r || r.scrollWidth <= r.clientWidth + 2) return;
