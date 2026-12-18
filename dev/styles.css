@@ -533,3 +533,13 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .st-li:has(.station.compact) .lv-mark { top: 50%; }
 /* level „Jedeme sem“: biely podklad, len modrý rámček */
 .station.next, .station.passed.next { background: var(--paper); }
+
+/* ---------- sprievodca pre rodičov ---------- */
+#guide-box { padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px; max-height: 86vh; }
+#guide-box h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0; }
+#guide-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; padding-right: 4px; }
+#guide-body h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; margin: 16px 0 4px; color: var(--ink); }
+#guide-body h3:first-child { margin-top: 0; }
+#guide-body p { margin: 0; line-height: 1.5; color: var(--ink); font-weight: 600; font-size: .98rem; }
+html.caps #guide, html.caps #guide * { text-transform: none; }
+.view-home .topbar [data-act="guide"] { margin-right: auto; }

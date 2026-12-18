@@ -1399,6 +1399,7 @@
     no: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
   };
 
@@ -1449,7 +1450,7 @@
 
   function renderHome() {
     app.innerHTML =
-      '<div class="topbar"><span></span>' +
+      '<div class="topbar"><button class="icon-btn" data-act="guide" aria-label="' + esc(t("guideBtn")) + '">' + IC.info + "</button>" +
       '<button class="icon-btn" data-act="settings" aria-label="' + esc(t("settings")) + '">' + IC.gear + "</button></div>" +
       '<h1 class="hello">' + t("hello", { name: "<em>" + esc(store.name) + "</em>" }) + "</h1>" +
       '<p class="lead">' + esc(t("pick")) + "</p>" +
@@ -1834,6 +1835,7 @@
     }
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "settings") openSettings();
+    else if (act === "guide") openGuide();
     else if (act === "open") openLevel(+b.dataset.i);
     else if (act === "lvMenu") { S.lvMenu = S.lvMenu === +b.dataset.i ? -1 : +b.dataset.i; render(); }
     else if (act === "lvPick") { setLevel(b.closest("[data-lv]").dataset.lv, b.dataset.v); S.lvMenu = -1; render(); }
@@ -1961,6 +1963,17 @@
     seg("s-goal", [["5", "5"], ["10", "10"], ["15", "15"]], String(R.goal), function (v) { R.goal = +v; });
     seg("s-per", [["1", "1"], ["3", "3"], ["5", "5"], ["10", "10"]], String(R.per), function (v) { R.per = +v; if (R.partial >= R.per) R.partial = R.per - 1; });
   }
+  function openGuide() {
+    var g = $("guide");
+    $("guide-title").textContent = t("guideTitle");
+    $("guide-close").textContent = t("guideClose");
+    $("guide-body").innerHTML = L().ui.guide.map(function (x) {
+      return "<h3>" + esc(x[0]) + "</h3><p>" + esc(x[1]) + "</p>";
+    }).join("");
+    if (g.showModal) g.showModal(); else g.setAttribute("open", "");
+    $("guide-body").scrollTop = 0;
+  }
+  $("guide-close").addEventListener("click", function () { var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open"); });
   function openSettings() {
     resetArmed = false;
     $("s-name").value = store.name;
