@@ -575,3 +575,10 @@ dialog { max-width: calc(100vw - 24px); max-height: 92vh; overflow-x: hidden; }
 .g-how .g-e { font-size: 1.4rem; }
 .g-note { font-size: .75rem; }
 #guide-close { padding: 12px; font-size: 1rem; }
+
+/* dialógy: nič nevyčnieva ani sa neorezáva (aj pod lištou Safari) */
+dialog { max-height: calc(100dvh - 32px); }
+#guide-box { max-height: calc(100dvh - 32px); }
+#guide-body { padding: 4px 4px 2px; margin: -4px -4px 0; }
+#guide-title:focus, .g-tile:focus:not(:focus-visible) { outline: none; }
+dialog :focus-visible { outline-offset: -3px; }

@@ -8,7 +8,7 @@
 <meta name="description" content="Dětská výuková appka na čtení v češtině a slovenštině. Dítě čte nahlas písmena, slabiky, slova a krátké věty v devíti levelech, rodič klepnutím potvrdí úspěch a vláček popojede po trati. Barevné slabiky, obrázek po přečtení, prskavky a pohár za dokončený level. Slabikář, čtení pro předškoláky a prvňáčky, reading app for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=1ec1666e">
+<link rel="stylesheet" href="styles.css?v=79beca5d">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -16,7 +16,7 @@
 
 <dialog id="guide">
   <div id="guide-box">
-    <h2 id="guide-title"></h2>
+    <h2 id="guide-title" tabindex="-1"></h2>
     <div id="guide-body"></div>
     <button type="button" class="btn primary" id="guide-close"></button>
   </div>
@@ -41,10 +41,6 @@
     <div class="field" id="s-school-field"><span id="s-school-label"></span>
       <div class="seg seg-wrap" id="s-school"></div>
       <small class="help" id="s-school-help"></small>
-    </div>
-    <div class="field"><span id="s-levels-label"></span>
-      <div class="lv-set" id="s-levels"></div>
-      <small class="help" id="s-levels-help"></small>
     </div>
     <div class="field"><span id="s-mix-label"></span>
       <div class="seg" id="s-mix"></div>
@@ -94,9 +90,9 @@
   </form>
 </dialog>
 
-<script src="content.js?v=dbb140d2"></script>
+<script src="content.js?v=fc7664c8"></script>
 <script src="slovnik/cs.js?v=ef388d69"></script>
-<script src="app.js?v=e2cdac1b"></script>
+<script src="app.js?v=a328e6f1"></script>
 <script src="ucet.js?v=c0e0b305"></script>
 <div style="position:fixed;left:6px;bottom:6px;z-index:60;padding:2px 8px;border-radius:8px;background:#17233f;color:#fff;font:700 12px sans-serif;pointer-events:none">DEV</div>
 </body>

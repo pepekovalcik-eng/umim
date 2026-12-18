@@ -1918,16 +1918,6 @@
       seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
-    $("s-levels-label").textContent = t("sLevels");
-    $("s-levels-help").textContent = t("sLevelsHelp");
-    $("s-levels").innerHTML = L().levels.map(function (lv, i) {
-      if (!levelItems(lv).length) return "";
-      var cur = levelLog(lv.id).set || "auto";
-      return '<div class="lv-row"><span>' + (i + 1) + ". " + esc(lv.title) + '</span><div class="seg" data-lv="' + esc(lv.id) + '">' +
-        LV_SET.map(function (o) {
-          return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + esc(t(o[1])) + "</button>";
-        }).join("") + "</div></div>";
-    }).join("");
     $("s-mix-label").textContent = t("sMix");
     $("s-mix-help").textContent = t("sMixHelp");
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
@@ -1974,12 +1964,14 @@
       return '<li><span class="g-e">' + x[0] + "</span><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></span></li>";
     }).join("") + '</ol><p class="g-note">💾 ' + esc(G.note) + "</p>";
     if (g.showModal) g.showModal(); else g.setAttribute("open", "");
+    $("guide-title").focus();
     $("guide-body").scrollTop = 0;
   }
   $("guide-body").addEventListener("click", function (e) { // dlaždica otvorí Nastavenia pri danej položke
     var b = e.target.closest(".g-tile");
     if (!b) return;
     var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open");
+    if (b.dataset.field === "map") { S.view = "map"; render(); scrollTo(0, 0); return; }
     openSettings();
     var f = document.getElementById(b.dataset.field);
     if (f) setTimeout(function () { f.scrollIntoView({ block: "start" }); }, 50);
@@ -1993,11 +1985,6 @@
     fillSettings();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   }
-  $("s-levels").addEventListener("click", function (e) { // rodič prepíše, čo appka odhadla
-    var b = e.target.closest("button"), row = b && b.closest("[data-lv]");
-    if (!row) return;
-    setLevel(row.dataset.lv, b.dataset.v); fillSettings(); render();
-  });
   $("s-wow").addEventListener("input", function () {
     store.wow = +this.value; showWow(); save();
   });

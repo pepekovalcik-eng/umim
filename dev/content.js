@@ -52,7 +52,7 @@ window.CONTENT = {
         set: [
           ["🎁", "Odměny", "Nálepky za jízdy a vaše odměna za plnou tabulku", "s-reward-label"],
           ["📍", "Kde jsme ve škole", "Dítě čte jen probraná písmena", "s-school-label"],
-          ["✅", "Co už umí", "Označte level jako hotový nebo k procvičení", "s-levels-label"],
+          ["✅", "Levely na trati", "Klepněte na ⋯ u levelu: hotový, procvičit, utvrzovat", "map"],
           ["🔀", "Smíšená jízda", "Utvrzovaný level se míchá do nového", "s-mix-label"],
           ["🎉", "Velká oslava", "Po kolika správných přijde", "s-wow-label"],
           ["🌍", "Svět", "Doprava, Zvířata nebo Pohádka", "s-world-label"],
@@ -366,7 +366,7 @@ window.CONTENT = {
         set: [
           ["🎁", "Odmeny", "Nálepky za jazdy a vaša odmena za plnú tabuľku", "s-reward-label"],
           ["📍", "Kde sme v škole", "Dieťa číta len prebraté písmená", "s-school-label"],
-          ["✅", "Čo už vie", "Označte level ako hotový alebo na precvičenie", "s-levels-label"],
+          ["✅", "Levely na trati", "Ťuknite na ⋯ pri leveli: hotový, precvičiť, utvrdzovať", "map"],
           ["🔀", "Zmiešaná jazda", "Utvrdzovaný level sa mieša do nového", "s-mix-label"],
           ["🎉", "Veľká oslava", "Po koľkých správnych príde", "s-wow-label"],
           ["🌍", "Svet", "Doprava, Zvieratá alebo Rozprávka", "s-world-label"],
