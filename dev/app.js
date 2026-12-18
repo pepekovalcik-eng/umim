@@ -1502,7 +1502,7 @@
         var n = rideStats(lv.id).count, set = levelLog(lv.id).set || "auto";
         var passedLv = f.state === "good" || f.state === "check" || star;
         var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
-        var menu = empty ? "" : '<button type="button" class="lv-mark' + (passedLv ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (passedLv ? "✓" : "⋯") + "</button>" +
+        var menu = empty ? "" : '<button type="button" class="lv-mark' + (star ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (star ? "✓" : "⋯") + "</button>" +
           (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
             return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
           }).join("") + "</div>" : "");
