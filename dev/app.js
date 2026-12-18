@@ -30,7 +30,14 @@
     tell("save");
   }
   // Pre nepovinný účet na verejnom webe (web/ucet.js); bez neho udalosti nikto nepočúva.
-  function tell(what) { document.dispatchEvent(new CustomEvent("appka:" + what)); }
+  function tell(what, detail) { document.dispatchEvent(new CustomEvent("appka:" + what, { detail: detail })); }
+  // Anonymná udalosť pre analytiku na webe (web/analytika.js); nikdy meno dieťaťa ani e-mail.
+  function track(name, data) {
+    var d = { svet: store.world || "doprava", verze: isB() ? "B" : "A", jazyk: store.lang };
+    for (var k in data) d[k] = data[k];
+    tell("event", { name: name, data: d });
+  }
+  function daysBucket() { var n = (store.days || []).length; return n <= 1 ? "1" : n <= 3 ? "2-3" : n <= 7 ? "4-7" : n <= 20 ? "8-20" : "21+"; }
   window.APPKA = { key: KEY, lang: function () { return store.lang; } };
   function L() { return window.CONTENT[store.lang]; }
   function t(key, vars) {
@@ -1453,6 +1460,7 @@
     store.name = name;
     if (school()) store.school[store.lang] = picked ? picked.dataset.v : "all";
     S.view = "home"; save(); render(); scrollTo(0, 0);
+    track("prvni-spusteni", { trasa: routeKind(), pismeno: picked ? picked.dataset.v : "zadne" });
   }
 
   function renderHome() {
@@ -1474,7 +1482,9 @@
   function setLevel(id, v) {
     // Utvrdzuje sa vždy len jeden level: nové „Utvrzujeme“ zruší to staré.
     if (v === "firm") L().levels.forEach(function (lv) { var o = levelLog(lv.id); if (o.set === "firm") o.set = ""; });
-    var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save(); }
+    var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save();
+    track("level-oznacen", { level: id, stav: v });
+  }
   function renderMap() {
     var levels = L().levels, nextIdx = nextLevelIdx();
     var sc = school(), upto = sc ? schoolUpTo() : "", letters = !sc ? "" : '<p class="map-sub school">' +
@@ -1766,13 +1776,17 @@
       S.order = shuffle(levelItems(lv).slice());
       if (!S.order.length) { S.view = "map"; render(); return; }
     }
+    track("jazda-zacatek", { level: lv.id, smisena: f >= 0 ? "ano" : "ne", dni: daysBucket() });
     goTo(0);
   }
   function itemLevel(item) { return (item[2] && item[2].lvl) || L().levels[S.level].id; }
   function resetLevel() { openLevel(S.level); } // „Začít znovu“: nová jazda, nič sa nemaže
   function advance() {
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
-    if (nxt < 0) { recordRide(); markDay(); moveTrip(); save(); S.newSticker = isB() ? collect() : earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
+    if (nxt < 0) {
+      var firstOk = S.order.filter(function (it, k) { return S.done[k] && !S.missed[k]; }).length;
+      track("jazda-konec", { level: lv.id, prvniPokus: Math.round(100 * firstOk / Math.max(1, S.order.length)), dni: daysBucket() });
+      recordRide(); markDay(); moveTrip(); save(); S.newSticker = isB() ? collect() : earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
     goTo(nxt);
   }
   function ok() {
@@ -1847,7 +1861,7 @@
     }
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "settings") openSettings();
-    else if (act === "guide") openGuide();
+    else if (act === "guide") { openGuide(); track("pruvodce"); }
     else if (act === "open") openLevel(+b.dataset.i);
     else if (act === "lvMenu") { S.lvMenu = S.lvMenu === +b.dataset.i ? -1 : +b.dataset.i; render(); }
     else if (act === "lvPick") { setLevel(b.closest("[data-lv]").dataset.lv, b.dataset.v); S.lvMenu = -1; render(); }
@@ -1898,7 +1912,7 @@
     }).join("");
     $(id).onclick = function (e) {
       var b = e.target.closest("button");
-      if (b) { onPick(b.dataset.v); save(); fillSettings(); render(); }
+      if (b) { onPick(b.dataset.v); save(); fillSettings(); render(); track("nastaveni", { pole: id.replace("s-", ""), hodnota: b.dataset.v }); }
     };
   }
   function showWow() { // číslo vedľa posuvníka a zelená časť dráhy
@@ -1983,6 +1997,7 @@
     var b = e.target.closest(".g-tile");
     if (!b) return;
     var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open");
+    track("pruvodce-dlazdice", { pole: b.dataset.field });
     if (b.dataset.field === "map") { S.view = "map"; render(); scrollTo(0, 0); return; }
     openSettings();
     var f = document.getElementById(b.dataset.field);

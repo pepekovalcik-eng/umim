@@ -20,7 +20,7 @@
       guest: "Host", signed: "Přihlášeno", hi: "Vítejte!",
       hiText: "Škola jede! je pro prvňáčky, kteří se učí číst. Můžete hned začít jako host, postup se pak pamatuje jen v tomto prohlížeči.",
       hiSave: "Chcete postup uložit, třeba pro jiný telefon? Stačí e-mail, heslo není potřeba.",
-      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem", rules: "Zásady ochrany osobních údajů" },
+      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem", rules: "Info o GDPR", gdpr: "Ukládáme jen e-mail a postup. " },
     sk: { save: "Uložiť postup na viac zariadení", open: "Už mám účet, načítať postup", title: "Účet rodiča", field: "Účet",
       intro: "Postup zostane uložený, aj keď vymeníte telefón alebo tablet. Heslo netreba.", mail: "Váš e-mail", send: "Poslať odkaz", sending: "Posielam…",
       sent: "Odkaz je na ceste na {m}. Otvorte ho na zariadení, kde sa má čítať. Ak nepríde, pozrite sa do spamu.",
@@ -33,7 +33,7 @@
       guest: "Hosť", signed: "Prihlásené", hi: "Vitajte!",
       hiText: "Škola ide! je pre prvákov, ktorí sa učia čítať. Môžete hneď začať ako hosť, postup si potom pamätá len tento prehliadač.",
       hiSave: "Chcete postup uložiť, napríklad pre iný telefón? Stačí e-mail, heslo netreba.",
-      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom", rules: "Zásady ochrany osobných údajov" },
+      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom", rules: "Info o GDPR", gdpr: "Ukladáme len e-mail a postup. " },
   };
   function t(k, v) { var s = (TEXT[A.lang()] || TEXT.cs)[k]; for (var x in v) s = s.replace("{" + x + "}", v[x]); return s; }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -91,8 +91,10 @@
   // ---------- okno ----------
   var dlg = document.createElement("dialog"), body;
   dlg.id = "ucet"; document.body.appendChild(dlg);
-  function rulesLink() { // odkaz na zásady ochrany údajov (web/zasady.html), otvorí sa v novej karte
-    var a = el("a", "ucet-rules", t("rules")); a.href = "zasady.html"; a.target = "_blank"; a.rel = "noopener"; body.appendChild(a);
+  function ev(name, data) { document.dispatchEvent(new CustomEvent("appka:event", { detail: { name: name, data: data || {} } })); } // pre web/analytika.js, bez e-mailu
+  function rulesLink() { // drobný riadok hneď pod e-mailom, odkaz na zásady (web/zasady.html) v novej karte
+    var p = el("p", "ucet-rules", t("gdpr")), a = el("a", "", t("rules"));
+    a.href = "zasady.html"; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a); body.appendChild(p);
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function open(build, title) {
@@ -112,9 +114,9 @@
     open(function (b) {
       b.appendChild(el("p", "", intro));
       var l = el("label", "field"), i = el("input", "ucet-mail"); l.appendChild(el("span", "", t("mail")));
-      i.type = "email"; i.autocomplete = "email"; i.value = me.mail || ""; l.appendChild(i); b.appendChild(l);
+      i.type = "email"; i.autocomplete = "email"; i.value = me.mail || ""; l.appendChild(i); b.appendChild(l); rulesLink();
       var go = el("button", "btn primary", label), msg; go.type = "submit"; b.appendChild(go);
-      msg = note(""); note(t("privacy")); rulesLink(); closer();
+      msg = note(""); closer();
       b.addEventListener("submit", function (ev) {
         ev.preventDefault();
         var m = i.value.trim();
@@ -146,7 +148,7 @@
           if (Date.now() - Date.parse(user.metadata.lastSignInTime) > 4 * 60000) throw { relogin: true };
           clearTimeout(timer); busy = true;
           return f.d.deleteDoc(f.d.doc(f.db, COLL, user.uid)).then(function () { return f.a.deleteUser(user); });
-        }).then(function () { me = {}; keep(); open(function (d) { d.appendChild(el("p", "", t("deleted"))); closer(); }); })
+        }).then(function () { me = {}; keep(); ev("ucet-smazan"); open(function (d) { d.appendChild(el("p", "", t("deleted"))); closer(); }); })
           .catch(function (e) { note(e.relogin ? t("relogin") : fail(e)); }).then(function () { busy = false; });
       });
       closer();
@@ -167,9 +169,8 @@
     open(function (b) {
       b.appendChild(el("p", "", t("hiText")));
       b.appendChild(el("p", "", t("hiSave")));
-      button(t("asGuest"), "primary", function () { dlg.close(); });
-      button(t("saveMail"), "ghost", signInForm);
-      rulesLink();
+      button(t("asGuest"), "primary", function () { ev("uvitani", { volba: "host" }); dlg.close(); });
+      button(t("saveMail"), "ghost", function () { ev("uvitani", { volba: "email" }); signInForm(); });
     }, t("hi"));
   }
 
@@ -209,7 +210,7 @@
   if (/[?&]mode=signIn/.test(href) && /[?&]oobCode=/.test(href)) { // príchod z odkazu v e-maile
     history.replaceState(null, "", location.pathname);
     var enter = function (m) {
-      return load().then(function (f) { return f.a.signInWithEmailLink(f.auth, m, href); }).then(function () { me.mail = m; keep(); if (dlg.open) dlg.close(); watch(); });
+      return load().then(function (f) { return f.a.signInWithEmailLink(f.auth, m, href); }).then(function () { me.mail = m; keep(); ev("ucet-prihlasen"); if (dlg.open) dlg.close(); watch(); });
     };
     if (me.mail) {
       open(function (b) { b.appendChild(el("p", "", t("working"))); });
