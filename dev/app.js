@@ -1477,7 +1477,8 @@
 
   var TAGS = { learning: "", good: "stGood", check: "stCheck", star: "stStar", again: "stAgain" };
   // Ručné nastavenie levelu rodičom: na trati (⋯ pri leveli) aj v nastaveniach.
-  var LV_SET = [["auto", "sAuto"], ["practice", "sPractice"], ["firm", "sFirm"], ["known", "sKnown"]];
+  // Ponuka ⋯ pri leveli: tri farby ako na trati. Biely = ešte nehotový, žltý = utvrdzujeme, zelený = umí.
+  var LV_COLORS = [["white", "sPractice", ""], ["firm", "sFirm", "↻"], ["known", "sKnown", "✓"]];
   var TRY_NEXT = 10; // po toľkých jazdách levelu trať navrhne pridať ďalší level
   function setLevel(id, v) {
     // Utvrdzuje sa vždy len jeden level: nové „Utvrzujeme“ zruší to staré.
@@ -1520,14 +1521,15 @@
         var tag = label && !done1 ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
         var dots = empty ? "" : '<span class="wins" aria-label="' + esc(t("winsAria", { a: f.wins, b: KNOWN_DAYS })) + '">' +
           [0, 1, 2].map(function (k) { return k < f.wins ? "●" : "○"; }).join("") + "</span>";
-        var n = rideStats(lv.id).count, set = levelLog(lv.id).set || "auto";
+        var n = rideStats(lv.id).count;
+        var look = i === fi ? "firm" : passedLv ? "known" : "white"; // čo trať práve ukazuje: žltý, zelený alebo biely level
         
         var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
         // ⋯ je pri každom leveli rovnaké (aj pri hotovom), kvačka je len značka v riadku
         var check = done1 ? '<span class="done-ok" aria-hidden="true">✓</span>' : "";
         var menu = empty ? "" : '<button type="button" class="lv-mark" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">⋯</button>' +
-          (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
-            return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
+          (S.lvMenu === i ? '<div class="lv-pick" data-lv="' + esc(lv.id) + '">' + LV_COLORS.map(function (o) {
+            return '<button type="button" class="sw sw-' + o[0] + '" data-act="lvPick" data-v="' + o[0] + '" aria-label="' + esc(t(o[1])) + '" aria-pressed="' + (o[0] === look) + '">' + o[2] + "</button>";
           }).join("") + "</div>" : "");
         return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + ((passedLv || empty) && i !== nextIdx && i !== fi && i !== li ? " compact" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
           '<span class="num">' + (i + 1) + "</span>" +
@@ -1870,7 +1872,11 @@
     else if (act === "guide") { openGuide(); track("pruvodce"); }
     else if (act === "open") openLevel(+b.dataset.i);
     else if (act === "lvMenu") { S.lvMenu = S.lvMenu === +b.dataset.i ? -1 : +b.dataset.i; render(); }
-    else if (act === "lvPick") { setLevel(b.closest("[data-lv]").dataset.lv, b.dataset.v); S.lvMenu = -1; render(); }
+    else if (act === "lvPick") {
+      // Ťuknutie na farbu, ktorú level už má, nič nemení; biely z iného stavu = znova procvičiť.
+      if (b.getAttribute("aria-pressed") !== "true") setLevel(b.closest("[data-lv]").dataset.lv, b.dataset.v === "white" ? "practice" : b.dataset.v);
+      S.lvMenu = -1; render();
+    }
     else if (act === "go") { var gi = nextLevelIdx(); if (gi >= 0) openLevel(gi); }
     else if (act === "ok") ok();
     else if (act === "retry") retry();

@@ -609,3 +609,18 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 
 /* hotový level: zelená kvačka v riadku, vpravo rovnaké ⋯ ako pri ostatných */
 .done-ok { margin-left: auto; width: 30px; height: 30px; border-radius: 9px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 1.1rem; font-weight: 800; flex: none; }
+
+/* ponuka ⋯: tri farebné krúžky ako farby levelov na trati, bez textu */
+.lv-pick { margin: 8px 0 0 auto; width: max-content; display: flex; gap: 14px; background: var(--paper); padding: 10px 14px; border-radius: 999px; box-shadow: 0 3px 0 var(--line); grid-template-columns: none; }
+.lv-pick .sw { width: 56px; height: 56px; border-radius: 50%; padding: 0; display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; line-height: 1; border: 3px solid var(--line); box-shadow: none; min-height: 0; }
+.lv-pick .sw-white { background: #fff; }
+.lv-pick .sw-firm { background: #fff3c9; border-color: #e6c75a; color: #9a7a12; }
+.lv-pick .sw-known { background: #e3f4ea; border-color: var(--green); color: var(--green); }
+.lv-pick .sw[aria-pressed="true"] { outline: 4px solid var(--blue); outline-offset: 3px; }
+.lv-pick button[aria-pressed="true"] { color: inherit; }
+.lv-pick .sw-firm[aria-pressed="true"] { background: #fff3c9; color: #9a7a12; }
+.lv-pick .sw-known[aria-pressed="true"] { background: #e3f4ea; color: var(--green); }
+.lv-pick .sw-white[aria-pressed="true"] { background: #fff; }
+@media (max-width: 420px) { .lv-pick { margin-left: auto; } }
+/* kvôli otvorenej ponuke: ⋯ pri nízkom riadku stojí pri riadku, nie v strede celej položky */
+.st-li:has(.station.compact) .lv-mark { top: 10px; transform: none; }
