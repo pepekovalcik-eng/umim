@@ -507,3 +507,9 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
 .route svg.narrow .stopg text { font-size: 34px; }
 .route svg.narrow .stopg.cur text { font-size: 38px; }
 .route svg.narrow .van text { font-size: 66px; }
+
+/* level, ktorý už ide alebo je zvládnutý: jemne zelený podklad a zelená kvačka */
+.station.passed { background: #e3f4ea; }
+.lv-mark.on { font-size: 1.3rem; border-radius: 10px; }
+/* tlačidlo OK je len veľká kvačka */
+.ok svg { width: 2.6rem; height: 2.6rem; display: block; margin: 0 auto; }
