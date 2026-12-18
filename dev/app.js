@@ -1496,13 +1496,16 @@
       levels.map(function (lv, i) {
         var f = levelInfo(lv), empty = f.state === "empty", star = f.state === "star";
         var label = empty ? t("locked") : i === nextIdx ? t(f.state === "learning" || i === li ? "next" : TAGS[f.state]) : i === fi ? t("stFirm") : TAGS[f.state] ? t(TAGS[f.state]) : "";
-        var tag = label ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
+        var passedLv = f.state === "good" || f.state === "check" || star;
+        // hotový level, na ktorom sa už nepracuje: jeden nízky riadok, vpravo len zelená kvačka, bez štítku
+        var done1 = passedLv && i !== nextIdx && i !== fi && i !== li;
+        var tag = label && !done1 ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
         var dots = empty ? "" : '<span class="wins" aria-label="' + esc(t("winsAria", { a: f.wins, b: KNOWN_DAYS })) + '">' +
           [0, 1, 2].map(function (k) { return k < f.wins ? "●" : "○"; }).join("") + "</span>";
         var n = rideStats(lv.id).count, set = levelLog(lv.id).set || "auto";
-        var passedLv = f.state === "good" || f.state === "check" || star;
+        
         var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
-        var menu = empty ? "" : '<button type="button" class="lv-mark' + (star ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (star ? "✓" : "⋯") + "</button>" +
+        var menu = empty ? "" : '<button type="button" class="lv-mark' + (star || done1 ? " on" : "") + '" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">' + (star || done1 ? "✓" : "⋯") + "</button>" +
           (S.lvMenu === i ? '<div class="seg lv-pick" data-lv="' + esc(lv.id) + '">' + LV_SET.map(function (o) {
             return '<button type="button" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === set) + '">' + esc(t(o[1])) + "</button>";
           }).join("") + "</div>" : "");
