@@ -1314,7 +1314,17 @@
   function snakeXY(i) {
     var row = Math.floor(i / 2), col = i % 2;
     if (row % 2) col = 1 - col;
-    return [col ? 460 : 140, 110 + row * 175, col];
+    return [col ? 445 : 175, 110 + row * 200, col];
+  }
+  // Cesta medzi radmi zatáča až za krajnými zastávkami, aby názvy nad zastávkami nestáli na koľajach.
+  function roadPath(pts) {
+    return pts.map(function (p, i) {
+      var q = pts[i - 1];
+      if (!q) return "M" + p[0] + " " + p[1];
+      if (q[1] === p[1] || p[2] === undefined) return "L" + p[0] + " " + p[1];
+      var cx = p[2] ? 590 : 30;
+      return "L" + cx + " " + q[1] + " L" + cx + " " + p[1] + " L" + p[0] + " " + p[1];
+    }).join(" ");
   }
   function vanY(y) { return y > 150 ? y - 26 : y + 84; } // dodávka stojí na opačnej strane cesty ako názov zastávky
   function routeHtml(fromPos) { // fromPos >= 0: dodávka sa animovane presunie z tejto pozície na aktuálnu
@@ -1324,9 +1334,9 @@
     var pts = stops.map(function (_, i) { return nar ? snakeXY(i) : stopXY(i, n); });
     // dodávka: na mobile stojí na ceste vedľa zastávky smerom dnu, inak pod/nad cestou
     var vx = function (p) { return nar ? p[0] + (p[2] ? -100 : 100) : p[0]; }, vy = function (p) { return nar ? p[1] + 22 : vanY(p[1]); };
-    var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    var d = roadPath(pts);
     var lo = now.back ? now.i : 0, hi = now.back ? n - 1 : now.i;
-    var dd = pts.slice(lo, hi + 1).map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join(" ");
+    var dd = roadPath(pts.slice(lo, hi + 1));
     var dots = pts.map(function (p, i) {
       var cur = i === now.i, lab = stops[i], below = !nar && p[1] > 150;
       return '<g class="stopg' + (cur ? " cur" : "") + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (cur ? 20 : 14) + '"/>' +
@@ -1338,7 +1348,7 @@
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
       '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
-      '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 20 620 " + (Math.ceil(n / 2) * 175 - 10) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
+      '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 10 640 " + (Math.ceil(n / 2) * 200 - 50) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
       '<g class="van" data-x="' + vx(cur) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from) + "px," + vy(from) + 'px)">' +
       '<text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g>" +
