@@ -5,7 +5,7 @@
    Bez ID webu (UMAMI_ID) sa nič nenačíta. Skúšobná verzia má značku „dev“, aby sa dala odfiltrovať. */
 (function () {
   "use strict";
-  var UMAMI_ID = ""; // Website ID z umami.is → Settings → Websites (doplní rodič)
+  var UMAMI_ID = "301eb075-f589-4a1a-b187-3345e1884128"; // Website ID z umami.is (účet rodiča cez Google, región EÚ, plán Hobby)
   if (!UMAMI_ID || !/(^|\.)skolajede\.cz$/.test(location.hostname)) return;
   var queue = [];
   function send(e) {
