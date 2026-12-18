@@ -606,3 +606,6 @@ dialog :focus-visible { outline-offset: -3px; }
 .ucet-form p.ucet-rules { margin: -8px 0 0; font-size: .72rem; font-weight: 600; color: var(--muted); opacity: .8; }
 .ucet-rules a { color: inherit; }
 html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu číta rodič */
+
+/* hotový level: zelená kvačka v riadku, vpravo rovnaké ⋯ ako pri ostatných */
+.done-ok { margin-left: auto; width: 30px; height: 30px; border-radius: 9px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 1.1rem; font-weight: 800; flex: none; }
