@@ -1386,7 +1386,9 @@
     }).join("");
     var cur = pts[now.i], from = fromPos >= 0 ? pts[tripAt(fromPos, n).i] : cur;
     var nx = pts[now.back ? now.i - 1 : now.i + 1] || pts[now.i - 1] || cur;
-    var right = nx[0] === cur[0] ? !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back : nx[0] > cur[0]; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
+    // na zákrute (ďalšia zastávka je pod touto) sa vozidlo pozerá tam, kam práve išlo, nie späť
+    var pv = pts[now.back ? now.i + 1 : now.i - 1];
+    var right = nx[0] !== cur[0] ? nx[0] > cur[0] : pv && pv[0] !== cur[0] ? cur[0] > pv[0] : !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
       '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
