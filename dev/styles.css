@@ -652,3 +652,60 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 @media (orientation: landscape) and (max-height: 540px) {
   #app { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 }
+
+/* ---------- počítanie ---------- */
+.module.math { background: var(--green); color: #fff; box-shadow: 0 6px 0 #0e6e4f; }
+.module.math span { color: #dff5ea; }
+.module.math:active { transform: translateY(3px); box-shadow: 0 3px 0 #0e6e4f; }
+/* karta sa medzi príkladmi nehýbe: pevné miesto pre obrázok aj príklad */
+.mcard .mq { width: 100%; height: clamp(230px, 38vh, 330px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.mpic { min-height: 96px; display: flex; align-items: center; justify-content: center; }
+.meq { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--font-display); font-weight: 800; }
+.mbig { font-size: clamp(3rem, 14vw, 5.2rem); line-height: 1; color: var(--ink); }
+.mbox, .mans { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 .1em; border-radius: 18px; font-size: clamp(3rem, 14vw, 5.2rem); line-height: 1; font-family: var(--font-display); font-weight: 800; }
+.mbox { border: 4px dashed var(--line); color: var(--muted); }
+.mans { background: #e3f4ea; color: var(--green); border: 4px solid var(--green); }
+.mdots, .mthings { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.mrow { display: flex; gap: 8px; }
+.md { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--blue); display: grid; place-items: center; font-size: .9rem; font-weight: 800; color: var(--blue); position: relative; }
+.md.full { background: var(--blue); color: #fff; }
+.md.empty { background: #fff; border-color: var(--green); color: var(--green); }
+.md.out { background: var(--blue-pale); opacity: .7; }
+.md.out::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 4px; background: var(--coral); transform: rotate(-35deg); border-radius: 2px; }
+.mt { font-size: 2.2rem; line-height: 1; width: 2.6rem; text-align: center; }
+.mt.none { color: var(--muted); }
+.mcmp { gap: 10px; align-items: flex-end; }
+.mside { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 6.5rem; }
+.mside .mt { font-size: 1.5rem; width: 1.8rem; }
+.mside .mrow { gap: 3px; }
+.mtree { display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; }
+.mtop { font-size: clamp(3rem, 14vw, 5.2rem); line-height: 1; padding: 0 .35em; border-bottom: 5px solid var(--line); }
+.mlegs { display: flex; gap: 28px; align-items: center; }
+.mpart { font-size: clamp(3rem, 14vw, 5.2rem); line-height: 1; }
+.mslots { display: grid; grid-template-columns: repeat(5, 52px); gap: 10px; }
+.mslot { width: 52px; height: 52px; border-radius: 50%; border: 3px dashed var(--line); background: #fff; font-size: 1.6rem; padding: 0; display: grid; place-items: center; }
+.mslot.on { border-style: solid; border-color: var(--blue); background: var(--blue-pale); }
+.mslot.off { visibility: hidden; }
+.mhint { justify-content: center; gap: 8px; text-align: center; }
+.mhint .chip-btn { min-width: 44px; min-height: 44px; padding: 6px 10px; }
+/* číselník: 0 až 10 vždy na tom istom mieste */
+.controls.mpad { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.mpad .mkey { min-height: 64px; border-radius: 18px; border: 0; background: var(--paper); box-shadow: 0 4px 0 var(--line); font-family: var(--font-display); font-weight: 800; font-size: 2rem; color: var(--ink); padding: 0; }
+.mpad .mkey:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.mpad .mkey.gap { visibility: hidden; }
+.mpad .mkey.dim { opacity: .3; }
+.controls.mpad.mcmp3 { grid-template-columns: repeat(3, 1fr); }
+.mcmp3 .mkey { min-height: 88px; font-size: 3rem; }
+.controls.mpad.mone { grid-template-columns: 1fr; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .mcard .mq { height: auto; flex: 1; min-height: 0; gap: 6px; }
+  .mpic { min-height: 0; }
+  .md { width: 24px; height: 24px; }
+  .mt { font-size: 1.5rem; width: 1.8rem; }
+  .mbig, .mbox, .mans, .mtop, .mpart { font-size: clamp(2rem, 15vh, 3.4rem); }
+  .controls.mpad { grid-row: 3 / 5; grid-template-columns: repeat(3, 1fr); grid-template-rows: none; gap: 6px; align-content: center; }
+  .mpad .mkey { min-height: 44px; font-size: 1.4rem; }
+  .controls.mpad.mcmp3 { grid-template-columns: 1fr; }
+  .mslots { grid-template-columns: repeat(5, 40px); gap: 6px; }
+  .mslot { width: 40px; height: 40px; font-size: 1.2rem; }
+}

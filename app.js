@@ -6,7 +6,7 @@
   var app = document.getElementById("app");
 
   // ---------- uložený stav ----------
-  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "A", mix: 2, coll: { got: [], sets: [], used: {} },
+  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "A", mix: 2, mschool: 10, coll: { got: [], sets: [], used: {} },
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -33,13 +33,25 @@
   function tell(what, detail) { document.dispatchEvent(new CustomEvent("appka:" + what, { detail: detail })); }
   // Anonymná udalosť pre analytiku na webe (web/analytika.js); nikdy meno dieťaťa ani e-mail.
   function track(name, data) {
-    var d = { svet: store.world || "doprava", verze: isB() ? "B" : "A", jazyk: store.lang };
+    var d = { svet: store.world || "doprava", verze: isB() ? "B" : "A", jazyk: store.lang, modul: isMath() ? "pocitani" : "cteni" };
     for (var k in data) d[k] = data[k];
     tell("event", { name: name, data: d });
   }
   function daysBucket() { var n = (store.days || []).length; return n <= 1 ? "1" : n <= 3 ? "2-3" : n <= 7 ? "4-7" : n <= 20 ? "8-20" : "21+"; }
   window.APPKA = { key: KEY, lang: function () { return store.lang; } };
-  function L() { return window.CONTENT[store.lang]; }
+  // Modul: čítanie alebo počítanie. Počítanie má vlastné levely a texty (content.js → math),
+  // ostatné (zvládnutie, trať, oslavy, nálepky, trasa) je spoločné, preto L() vráti zložený obsah.
+  var mathCtx = {};
+  function L() {
+    var c = window.CONTENT[store.lang];
+    if (typeof S === "undefined" || S.mod !== "math" || !c.math) return c;
+    if (mathCtx[store.lang]) return mathCtx[store.lang];
+    var m = Object.create(c), ui = Object.create(c.ui);
+    for (var k in c.math.ui) ui[k] = c.math.ui[k];
+    m.ui = ui; m.levels = c.math.levels;
+    return (mathCtx[store.lang] = m);
+  }
+  function isMath() { return typeof S !== "undefined" && S.mod === "math"; }
   function t(key, vars) {
     var s = L().ui[key] || key;
     if (vars) for (var v in vars) s = s.split("{" + v + "}").join(vars[v]);
@@ -142,8 +154,9 @@
   // z content.js. Vždy len z prebraných písmen.
   var itemCache = {};
   function levelItems(level) {
-    var key = store.lang + "/" + level.id + "/" + schoolUpTo();
+    var key = store.lang + "/" + level.id + "/" + (level.gen === "math" ? "m" + mathUpTo() : schoolUpTo());
     if (itemCache[key]) return itemCache[key];
+    if (level.gen === "math") return (itemCache[key] = mathItems(level));
     var dict = (window.SLOVNIK || {})[store.lang], items;
     if (level.gen === "letters" && school()) items = learnedLetters().map(function (x) { return [x]; });
     else if (level.gen === "syllables" && school()) items = syllableItems();
@@ -156,6 +169,7 @@
   }
   // Jazda: Sedenie po 20 vybraných Položkách (Slovník, vygenerované slabiky); inak sa prejde celý zoznam.
   function usesDict(level) {
+    if (level.gen === "math") return true;
     return !!(level.dict && (window.SLOVNIK || {})[store.lang]) || (level.gen === "syllables" && !!school());
   }
   function countDone(level) { // staré počítanie (slovo raz prečítané); už len na prevod starého postupu
@@ -263,7 +277,7 @@
   }
 
   // ---------- stav obrazovky ----------
-  var S = { lvMenu: -1, view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
+  var S = { mod: "read", tries: {}, load: [], say: "", showAns: false, lvMenu: -1, view: "home", level: 0, order: [], done: {}, missed: {}, okCount: 0, newSticker: -1, grewFrom: -1, pos: 0, retry: {}, split: true, revealed: false, busy: false };
 
   // ---------- vykreslení textu ke čtení ----------
   function cased(s) { return store.caps ? s.toLocaleUpperCase(store.lang) : s; }
@@ -1470,8 +1484,8 @@
       '<h1 class="hello">' + t("hello", { name: "<em>" + esc(store.name) + "</em>" }) + "</h1>" +
       '<p class="lead">' + esc(t("pick")) + "</p>" +
       '<div class="modules">' +
-      '<button class="module read" data-act="map"><span class="pic">📖</span><strong>' + esc(t("reading")) + "</strong><span>" + esc(t("readingSub")) + "</span></button>" +
-      '<button class="module" disabled><span class="pic">🔢</span><strong>' + esc(t("math")) + '</strong><span class="soon">' + esc(t("mathSub")) + "</span></button>" +
+      '<button class="module read" data-act="mod" data-v="read"><span class="pic">📖</span><strong>' + esc(t("reading")) + "</strong><span>" + esc(t("readingSub")) + "</span></button>" +
+      '<button class="module math" data-act="mod" data-v="math"><span class="pic">🔢</span><strong>' + esc(t("math")) + "</strong><span>" + esc(t("mathSub")) + "</span></button>" +
       '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (isB() ? collHtml(false) : "") + (R.on ? boardHtml(-1) : "");
   }
 
@@ -1488,11 +1502,11 @@
   }
   function renderMap() {
     var levels = L().levels, nextIdx = nextLevelIdx();
-    var sc = school(), upto = sc ? schoolUpTo() : "", letters = !sc ? "" : '<p class="map-sub school">' +
+    var sc = school(), upto = sc ? schoolUpTo() : "", letters = isMath() ? '<p class="map-sub school">' + esc(t("mathNow", { x: mathMax() })) + "</p>" : !sc ? "" : '<p class="map-sub school">' +
       esc(t("schoolNow", { x: upto === "all" ? t("schoolAll") : cased(sc.order[0]) + "–" + cased(upto) })) + "</p>";
     var names = L().ui.themes, hasDict = !!(window.SLOVNIK || {})[store.lang];
     // Témata sú nastavenie pre rodiča: zbalené do jedného riadka úplne dolu, rozbalia sa ťuknutím.
-    var chips = !names || !hasDict ? "" : '<div class="themes">' +
+    var chips = !names || !hasDict || isMath() ? "" : '<div class="themes">' +
       '<button type="button" class="themes-toggle" data-act="themesToggle" aria-expanded="' + !!S.themesOpen + '"><span class="themes-title">' + esc(t("themesTitle")) + ":</span> " +
       esc(store.themes.map(function (k) { return names[k]; }).join(", ") || "—") + " " + (S.themesOpen ? "▴" : "▾") + "</button>" +
       (S.themesOpen ? '<div class="themes-list">' + Object.keys(names).map(function (k) {
@@ -1539,7 +1553,147 @@
       "</ol>" + routeHtml(-1) + chips;
   }
 
+  // ---------- počítanie ----------
+  // Poradie čísel podľa učebnice Matýskova matematika: 1 až 5, potom 0, potom 6 až 10.
+  // Rodič zvolí posledné prebrané číslo; všetky príklady (aj výsledky) sú len z čísel do neho.
+  var MATH_ORDER = [1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10], MATH_RIDE = 10;
+  function mathUpTo() { var v = +store.mschool; return MATH_ORDER.indexOf(v) >= 0 && store.mschool !== "" && store.mschool != null ? v : 10; }
+  function mathNums() { return MATH_ORDER.slice(0, MATH_ORDER.indexOf(mathUpTo()) + 1); }
+  function mathMax() { return Math.max.apply(null, mathNums()); }
+  function mathItems(lv) {
+    var nums = mathNums(), has = function (x) { return nums.indexOf(x) >= 0; }, zero = has(0), out = [];
+    if (!has(lv.from)) return out;
+    function add(key, q, hard) { out.push([key, null, { temy: ["zaklad"], narocnost: hard, q: q }]); }
+    nums.forEach(function (a) {
+      if (lv.op === "count" && a >= 1) add(String(a), { op: "count", n: a, ans: a }, a);
+      if (lv.op === "load" && a >= 1) add(String(a), { op: "load", n: a, ans: a }, a);
+      nums.forEach(function (b) {
+        if (lv.op === "compare") {
+          var sign = a > b ? ">" : a < b ? "<" : "=";
+          if (a === b && a > 5 && (a + b) % 4) return; // rovnosti stačí menej
+          add(a + " " + sign + " " + b, { op: "compare", a: a, b: b, ans: sign }, 10 - Math.abs(a - b));
+        }
+        if (lv.op === "plus" && has(a + b) && a + b >= 1 && (zero || (a >= 1 && b >= 1)))
+          add(a + " + " + b, { op: "plus", a: a, b: b, ans: a + b }, a + b);
+        if (lv.op === "minus" && a >= 1 && b <= a && has(a - b) && (zero || (b >= 1 && a - b >= 1)))
+          add(a + " − " + b, { op: "minus", a: a, b: b, ans: a - b }, a);
+        if (lv.op === "split" && a >= 2 && b >= 1 && b < a && has(a - b)) // ako v knihe: obe časti aspoň 1
+          add(a + " = " + b + " + " + (a - b), { op: "split", n: a, a: b, ans: a - b }, a);
+      });
+    });
+    return out;
+  }
+  function mThing() { return { doprava: "📦", zvirata: "🐞", pohadka: "💎" }[store.world] || "📦"; }
+  // Krúžky ako v učebnici: po päť v rade. kind: "full", "empty" (pridané), "out" (preškrtnuté).
+  function dots(list, numbered) {
+    var rows = [], k = 0;
+    for (var i = 0; i < list.length; i += 5) rows.push(list.slice(i, i + 5));
+    return '<span class="mdots">' + rows.map(function (r) {
+      return '<span class="mrow">' + r.map(function (c) { k++; return '<span class="md ' + c + '">' + (numbered ? k : "") + "</span>"; }).join("") + "</span>";
+    }).join("") + "</span>";
+  }
+  function rep(c, n) { var a = []; for (var i = 0; i < n; i++) a.push(c); return a; }
+  function things(n) {
+    var rows = [], e = mThing();
+    for (var i = 0; i < n; i += 5) rows.push('<span class="mrow">' + rep('<span class="mt">' + e + "</span>", Math.min(5, n - i)).join("") + "</span>");
+    return '<span class="mthings">' + (rows.join("") || '<span class="mrow"><span class="mt none">∅</span></span>') + "</span>";
+  }
+  // Pomoc (krúžky, veci) sa ukazuje, kým príklad ešte nevyšiel na prvý pokus, a vždy po chybe.
+  function mathHelp(item) {
+    var r = itemRec(itemLevel(item), item[0]);
+    return !r || !r[0].length || (S.tries[S.pos] || 0) > 0 || !!S.missed[S.pos];
+  }
+  function mathQuestion(item) {
+    var q = item[2].q, help = mathHelp(item), tries = S.tries[S.pos] || 0, num = tries >= 2;
+    var shown = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
+    if (q.op === "count") return '<div class="mpic">' + things(q.n) + "</div>" + '<div class="meq">' + shown + "</div>";
+    if (q.op === "load") {
+      var sel = S.load || [], max = mathMax(), cells = "";
+      for (var i = 0; i < 10; i++) cells += '<button type="button" class="mslot' + (sel[i] ? " on" : "") + (i >= max ? " off" : "") + '" data-act="mslot" data-i="' + i + '"' + (i >= max ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + (sel[i] ? mThing() : "") + "</button>";
+      return '<div class="meq"><span class="mbig">' + q.n + "</span></div>" + '<div class="mslots">' + cells + "</div>";
+    }
+    if (q.op === "compare") {
+      var box = S.showAns ? '<span class="mans">' + esc(q.ans) + "</span>" : '<span class="mbox">?</span>';
+      return '<div class="meq mcmp"><span class="mside">' + (help ? things(q.a) : "") + '<span class="mbig">' + q.a + "</span></span>" + box +
+        '<span class="mside">' + (help ? things(q.b) : "") + '<span class="mbig">' + q.b + "</span></span></div>";
+    }
+    if (q.op === "plus" || q.op === "minus") {
+      var pic = !help ? "" : q.op === "plus" ? dots(rep("full", q.a).concat(rep("empty", q.b)), num) : dots(rep("full", q.a - q.b).concat(rep("out", q.b)), num);
+      return '<div class="mpic">' + pic + "</div>" + '<div class="meq"><span class="mbig">' + q.a + " " + (q.op === "plus" ? "+" : "−") + " " + q.b + " =</span>" + shown + "</div>";
+    }
+    if (q.op === "split") {
+      var pic2 = help ? dots(rep("full", q.a).concat(rep("empty", q.n - q.a)), num) : "";
+      return '<div class="mpic">' + pic2 + "</div>" + '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + (S.showAns ? '<span class="mans">' + q.ans + "</span>" : '<span class="mbox">?</span>') + "</span></div>";
+    }
+    return "";
+  }
+  function mathPad(item) {
+    var q = item[2].q, nums = mathNums(), want = S.showAns ? String(q.ans) : "";
+    function key(v, label) {
+      return '<button type="button" class="mkey' + (want && want !== v ? " dim" : "") + '" data-act="ans" data-v="' + esc(v) + '">' + esc(label) + "</button>";
+    }
+    if (q.op === "compare") return '<div class="controls mpad mcmp3">' + key("<", "<") + key("=", "=") + key(">", ">") + "</div>";
+    if (q.op === "load") return '<div class="controls mpad mone"><button type="button" class="ok" data-act="mload" aria-label="' + esc(t("loadDone")) + '">' + IC.yes + "</button></div>";
+    // číselník 0 až 10 vždy na tom istom mieste; neprebrané čísla sú prázdne miesta
+    var keys = "";
+    for (var v = 0; v <= 10; v++) keys += nums.indexOf(v) >= 0 ? key(String(v), String(v)) : '<span class="mkey gap" aria-hidden="true"></span>';
+    return '<div class="controls mpad">' + keys + "</div>";
+  }
+  function mathSay(item) {
+    var q = item[2].q, w = L().ui.say, lv = L().levels[S.level];
+    if (q.op === "plus") return q.a + " " + w.plus + " " + q.b + " " + w.is + " " + w.what + "?";
+    if (q.op === "minus") return q.a + " " + w.minus + " " + q.b + " " + w.is + " " + w.what + "?";
+    if (q.op === "split") return q.n + " " + w.is + " " + q.a + " " + w.plus + " " + w.what + "?";
+    return fill(lv.hint, { n: q.n });
+  }
+  function renderMathPlay() {
+    var lv = L().levels[S.level], n = S.order.length, item = S.order[S.pos], meta = item[2] || {};
+    var d = S.order.filter(function (_, i) { return S.done[i]; }).length, pct = (d / n) * 100;
+    var ilv = L().levels.filter(function (x) { return x.id === itemLevel(item); })[0] || lv;
+    var eyebrow = t("of", { kind: L().ui.kinds.math, a: S.pos + 1, b: n });
+    var note = S.say || (meta.taste ? t("taste") : "");
+    app.innerHTML =
+      '<div class="topbar">' +
+      '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
+      "<h1>" + (S.level + 1) + ". " + esc(lv.title) + "</h1>" +
+      '<span class="count">' + (R.on && !isB() && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
+      '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
+      '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
+      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + world().loco + "</span></div>" +
+      '<section class="card mcard">' +
+      '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
+      '<div class="note' + (S.say ? " say" : "") + '">' + esc(note) + "</div>" +
+      '<div class="mq" id="word">' + mathQuestion(item) + "</div>" +
+      '<p class="hint mhint">' + (canSpeak ? '<button class="chip-btn" data-act="mspeak" aria-label="' + esc(t("listen")) + '">🔊</button> ' : "") + esc(fill(ilv.hint, { n: item[2].q.n })) + "</p>" +
+      "</section>" +
+      mathPad(item) +
+      '<div class="grid">' +
+      S.order.map(function (_, i) {
+        var cls = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
+        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '">' + (i + 1) + "</button>";
+      }).join("") +
+      "</div>" +
+      '<details class="tip"><summary>' + esc(t("tipTitle")) + "</summary><p>" + esc(ilv.tip) + "</p></details>" +
+      '<div class="foot"><button class="btn link" data-act="restart">↺ ' + esc(t("restart")) + "</button></div>";
+  }
+  // Odpoveď dieťaťa. Správne: ako ✓ pri čítaní. Zle: 1. chyba druhý pokus s krúžkami,
+  // 2. chyba krúžky s číslami, 3. chyba appka ukáže výsledok a dieťa naň ťukne. Príklad sa neskôr vráti.
+  function mathAnswer(v) {
+    if (S.busy) return;
+    var item = S.order[S.pos], q = item[2].q;
+    if (String(q.ans) === String(v)) { S.say = ""; S.showAns = false; ok(); return; }
+    if (S.showAns) return;
+    if (!(item[2].taste) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
+    S.missed[S.pos] = true; S.retry[S.pos] = true;
+    var n = S.tries[S.pos] = (S.tries[S.pos] || 0) + 1;
+    S.say = n >= 3 ? fill(t("showAnswer"), { x: q.ans }) : n === 2 ? t("tryLook") : t("tryAgain");
+    if (n >= 3) { S.showAns = true; if (q.op === "load") S.load = rep(true, q.n); speak(String(q.ans)); }
+    play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
+    render();
+    var el = document.getElementById("word"); if (el) el.classList.add("wobble");
+  }
   function renderPlay() {
+    if (L().levels[S.level].gen === "math") return renderMathPlay();
     var lv = L().levels[S.level], n = S.order.length;
     var item = S.order[S.pos], meta = item[2] || {};
     var d = S.order.filter(function (_, i) { return S.done[i]; }).length, pct = (d / n) * 100;
@@ -1638,7 +1792,7 @@
   }
   function goTo(pos) {
     var lv = L().levels[S.level];
-    S.pos = pos; S.revealed = false; S.busy = false;
+    S.pos = pos; S.revealed = false; S.busy = false; S.say = ""; S.showAns = false; S.load = [];
     clearFx(); // na pomalom zariadení nesmie zvyšok oslavy zakryť ďalšie slovo
     S.split = lv.kind !== "sentence";
     S.view = "play"; render();
@@ -1647,6 +1801,7 @@
   // Jedno Sedenie zo Slovníka: nezvládnuté slová Levelu, zvolené Témy majú prednosť,
   // zvyšok doplní Základná sada; zhruba každé štvrté slovo je Ochutnávka z ďalšieho Levelu.
   var RIDE = 20;
+  function rideN() { return isMath() ? MATH_RIDE : RIDE; }
   function byEase(a, b) { return a[2].narocnost - b[2].narocnost || Math.random() - 0.5; }
   // Poradie: slová s chybou, rozpracované (nie dnes), nové (Témy majú prednosť), potom zvyšok.
   function pickWords(level, count) {
@@ -1673,6 +1828,7 @@
   }
   // Na zopakovanie: pár slov zo starších zvládnutých Levelov, najdlhšie nevidené ako prvé.
   var REVIEW = 3;
+  function reviewN() { return isMath() ? 2 : REVIEW; }
   function reviewWords(i) {
     var out = [], d = today();
     L().levels.slice(0, i).forEach(function (lv) {
@@ -1686,7 +1842,7 @@
       });
     });
     return shuffle(out).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; })
-      .slice(0, REVIEW).map(function (x) { return x[1]; });
+      .slice(0, reviewN()).map(function (x) { return x[1]; });
   }
   // Ochutnávky až keď posledná jazda Levelu dopadla aspoň na 85 % na prvý pokus.
   function rideStats(levelId) {
@@ -1729,18 +1885,25 @@
     var levels = L().levels, lv = levels[i], next = levels[i + 1];
     var ready = (rideStats(lv.id).last || 0) >= PASS;
     var tasters = ready && next && usesDict(next) && levelInfo(next).state === "learning"
-      ? pickWords(next, Math.floor(RIDE / 4)).map(function (it) {
+      ? pickWords(next, Math.floor(rideN() / 4)).map(function (it) {
           var meta = {}; for (var k in it[2]) meta[k] = it[2][k];
           meta.taste = true; return [it[0], it[1], meta];
         })
       : [];
     var review = reviewWords(i);
-    var main = shuffle(pickWords(lv, RIDE - tasters.length - review.length).concat(review)), out = [];
+    var main = shuffle(fillUp(pickWords(lv, rideN() - tasters.length - review.length), lv, rideN() - tasters.length - review.length).concat(review)), out = [];
     main.forEach(function (it, k) {
       out.push(it);
       if ((k + 1) % 3 === 0 && tasters.length) out.push(tasters.shift());
     });
     return out.concat(tasters);
+  }
+  // Počítanie má málo rôznych príkladov (napr. 1 až 5): jazda sa doplní opakovaním, aby mala plnú dĺžku.
+  function fillUp(list, lv, n) {
+    if (lv.gen !== "math" || !list.length) return list;
+    var out = list.slice();
+    while (out.length < n) out = out.concat(shuffle(list.slice()));
+    return out.slice(0, n);
   }
   // Položky levelu bez Slovníka (písmená, slabiky): najprv tie s chybou, potom ostatné.
   function pickPlain(lv, count) {
@@ -1755,9 +1918,10 @@
   // Zmiešaná jazda: utvrdzovaný level a nový v pomere, ktorý určí rodič (predvolene 3 : 2),
   // v pravidelnom rytme, napr. 3 staré a 2 nové stále dokola.
   function mixRide(i, f) {
+    var RIDE = rideN();
     var levels = L().levels, lv = levels[i], old = levels[f], m = store.mix, nNew = Math.round(RIDE * m / 5);
-    var nw = shuffle((usesDict(lv) ? pickWords(lv, RIDE) : pickPlain(lv, RIDE)).slice());
-    var ol = shuffle((usesDict(old) ? pickWords(old, RIDE) : pickPlain(old, RIDE)).map(function (it) { return tagged(it, old, "mix"); }));
+    var nw = shuffle(fillUp(usesDict(lv) ? pickWords(lv, RIDE) : pickPlain(lv, RIDE), lv, RIDE).slice());
+    var ol = shuffle(fillUp(usesDict(old) ? pickWords(old, RIDE) : pickPlain(old, RIDE), old, RIDE).map(function (it) { return tagged(it, old, "mix"); }));
     var a = nw.slice(0, nNew), b = ol.slice(0, RIDE - nNew);
     if (a.length < nNew) b = ol.slice(0, RIDE - a.length);
     if (b.length < RIDE - nNew) a = nw.slice(0, RIDE - b.length);
@@ -1777,7 +1941,7 @@
       for (var j = i + 1; j < L().levels.length; j++) if (levelItems(L().levels[j]).length) { f = i; i = j; break; }
     }
     var lv = L().levels[i];
-    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
+    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.tries = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
     if (f >= 0) S.order = mixRide(i, f);
     else if (usesDict(lv)) S.order = buildRide(i);
     else {
@@ -1868,6 +2032,11 @@
       if (!was) b.setAttribute("aria-pressed", "true");
     }
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
+    else if (act === "mod") { S.mod = b.dataset.v === "math" ? "math" : "read"; S.lvMenu = -1; S.view = "map"; render(); }
+    else if (act === "ans") mathAnswer(b.dataset.v);
+    else if (act === "mload") mathAnswer((S.load || []).filter(Boolean).length);
+    else if (act === "mslot") { if (!S.busy && !S.showAns) { S.load[+b.dataset.i] = !S.load[+b.dataset.i]; render(); } }
+    else if (act === "mspeak") speak(mathSay(S.order[S.pos]));
     else if (act === "settings") openSettings();
     else if (act === "guide") { openGuide(); track("pruvodce"); }
     else if (act === "open") openLevel(+b.dataset.i);
@@ -1912,6 +2081,7 @@
     if (S.view !== "play" || dlg.open) return;
     if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowRight") step(1);
+    else if (isMath()) { if (/^[0-9]$/.test(e.key)) mathAnswer(e.key); }
     else if (e.key === "Enter" && !e.target.closest("button, summary")) ok();
   });
 
@@ -1956,6 +2126,9 @@
       seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
+    $("s-mschool-label").textContent = t("sMSchool");
+    $("s-mschool-help").textContent = t("sMSchoolHelp");
+    seg("s-mschool", MATH_ORDER.map(function (v) { return [String(v), String(v)]; }), String(mathUpTo()), function (v) { store.mschool = +v; });
     $("s-mix-label").textContent = t("sMix");
     $("s-mix-help").textContent = t("sMixHelp");
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });

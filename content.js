@@ -43,7 +43,7 @@ window.CONTENT = {
       reading: "Čtení",
       readingSub: "Písmena, slabiky, slova a věty",
       math: "Počítání",
-      mathSub: "Připravujeme",
+      mathSub: "Čísla, plus a mínus",
       settings: "Nastavení",
       guideBtn: "Průvodce pro rodiče",
       guideTitle: "Průvodce pro rodiče",
@@ -53,6 +53,7 @@ window.CONTENT = {
         set: [
           ["🎁", "Odměny", "Nálepky za jízdy a vaše odměna za plnou tabulku", "s-reward-label"],
           ["📍", "Kde jsme ve škole", "Dítě čte jen probraná písmena", "s-school-label"],
+          ["🔢", "Počítání ve škole", "Příklady jen z probraných čísel", "s-mschool-label"],
           ["✅", "Levely na trati", "Klepněte na ⋯ u levelu: hotový, procvičit, utvrzovat", "map"],
           ["🔀", "Smíšená jízda", "Utvrzovaný level se míchá do nového", "s-mix-label"],
           ["🎉", "Velká oslava", "Po kolika správných přijde", "s-wow-label"],
@@ -128,6 +129,8 @@ window.CONTENT = {
       sAuto: "Podle jízd",
       sKnown: "Umí",
       sPractice: "Procvičit",
+      sMSchool: "Kde jsme ve škole – počítání",
+      sMSchoolHelp: "Poslední probrané číslo podle učebnice (Matýsek: 1 až 5, potom 0, potom 6 až 10). Příklady jsou jen z čísel do něj.",
       sLearn: "Učí se",
       saidAs: "Čte se: {x}",
       themesTitle: "Témata",
@@ -235,6 +238,46 @@ window.CONTENT = {
     school: {
       order: ["o", "s", "a", "m", "e", "l", "i", "u", "p", "j", "t", "d", "y", "r", "n", "k", "z", "v", "c", "h", "ch", "b", "ž", "š", "č", "f", "g"],
       long: { o: "ó", a: "á", e: "é", i: "í", u: "úů", y: "ý" },
+    },
+    // Počítání: levely podle učebnice Matýskova matematika (docs/metodika/pocitani-modul.md).
+    // Level určuje dovednost, čísla určuje škola (nastavení „Kde jsme ve škole – počítání“).
+    // from = od kterého probraného čísla má level příklady (pořadí knihy: 1–5, 0, 6–10).
+    math: {
+      ui: {
+        mapTitle: "Trať počítání",
+        mapSub: "Každá stanice je jedna dovednost. Příklady jsou jen z probraných čísel.",
+        mathNow: "Počítáme do {x}",
+        locked: "Až s dalšími čísly",
+        kinds: { math: "Příklad" },
+        of: "{kind} {a} z {b}",
+        tryAgain: "Zkus to znovu.",
+        tryLook: "Podívej se na kolečka a počítej.",
+        showAnswer: "Je to {x}. Ťukni na {x}.",
+        loadDone: "Hotovo",
+        canDo: {
+          "m-kolik": "Spočítám, kolik čeho je.",
+          "m-naloz": "Naložím přesný počet.",
+          "m-vic": "Poznám, kde je víc.",
+          "m-plus": "Umím sčítat.",
+          "m-minus": "Umím odčítat.",
+          "m-rozklad": "Umím rozložit číslo.",
+        },
+        say: { plus: "plus", minus: "mínus", is: "je", what: "kolik" },
+      },
+      levels: [
+        { id: "m-kolik", gen: "math", op: "count", from: 1, kind: "math", title: "Kolik jich je", sample: "●●● → 3",
+          hint: "Kolik jich je?", tip: "Ať dítě ukazuje prstem a počítá nahlas. Malé počty se učí poznat najednou, jako na kostce." },
+        { id: "m-naloz", gen: "math", op: "load", from: 1, kind: "math", title: "Nalož náklad", sample: "Nalož 4",
+          hint: "Nalož {n}!", tip: "Dítě ťuká na kolečka, až naloží přesný počet, a pak ťukne na ✓. Ťuknutím na plné kolečko ho zase vyloží." },
+        { id: "m-vic", gen: "math", op: "compare", from: 2, kind: "math", title: "Kde je víc", sample: "5 > 3",
+          hint: "Kde je víc?", tip: "Zobáček se otvírá k většímu číslu, jako v učebnici. Nejdřív s věcmi, potom jen čísla." },
+        { id: "m-plus", gen: "math", op: "plus", from: 3, kind: "math", title: "Přidáváme", sample: "2 + 1",
+          hint: "Kolik je to dohromady?", tip: "Nejdřív s kolečky jako v učebnici, až to jde, kolečka zmizí. Prsty jsou povolené." },
+        { id: "m-minus", gen: "math", op: "minus", from: 4, kind: "math", title: "Ubíráme", sample: "4 − 1",
+          hint: "Kolik zbyde?", tip: "Co ubylo, je v kolečkách přeškrtnuté. Plus a mínus patří k sobě: 3 + 1 = 4, tedy 4 − 1 = 3." },
+        { id: "m-rozklad", gen: "math", op: "split", from: 5, kind: "math", title: "Rozděl náklad", sample: "5 = 2 + 3",
+          hint: "Kolik chybí?", tip: "Strom jako v učebnici: nahoře celé číslo, dole dvě části. Jedna je daná, druhou dítě doplní." },
+      ],
     },
     levels: [
       {
@@ -359,7 +402,7 @@ window.CONTENT = {
       reading: "Čítanie",
       readingSub: "Písmená, slabiky, slová a vety",
       math: "Počítanie",
-      mathSub: "Pripravujeme",
+      mathSub: "Čísla, plus a mínus",
       settings: "Nastavenia",
       guideBtn: "Sprievodca pre rodičov",
       guideTitle: "Sprievodca pre rodičov",
@@ -369,6 +412,7 @@ window.CONTENT = {
         set: [
           ["🎁", "Odmeny", "Nálepky za jazdy a vaša odmena za plnú tabuľku", "s-reward-label"],
           ["📍", "Kde sme v škole", "Dieťa číta len prebraté písmená", "s-school-label"],
+          ["🔢", "Počítanie v škole", "Príklady len z prebratých čísel", "s-mschool-label"],
           ["✅", "Levely na trati", "Ťuknite na ⋯ pri leveli: hotový, precvičiť, utvrdzovať", "map"],
           ["🔀", "Zmiešaná jazda", "Utvrdzovaný level sa mieša do nového", "s-mix-label"],
           ["🎉", "Veľká oslava", "Po koľkých správnych príde", "s-wow-label"],
@@ -421,6 +465,8 @@ window.CONTENT = {
       sAuto: "Podľa jázd",
       sKnown: "Vie",
       sPractice: "Precvičiť",
+      sMSchool: "Kde sme v škole – počítanie",
+      sMSchoolHelp: "Posledné prebraté číslo podľa učebnice (Matýsek: 1 až 5, potom 0, potom 6 až 10). Príklady sú len z čísel do neho.",
       sLearn: "Učí sa",
       done: "Hotovo",
       mastered: "{a} / {b} zvládnutých",
@@ -536,6 +582,46 @@ window.CONTENT = {
         "Dieťa číta nahlas, vy ťuknete na zelené ✓, keď sa to podarilo, alebo na červené ✕ " +
         "a slovo sa neskôr vráti. Stačí 5 až 10 minút denne. Obrázok sa ukáže až po prečítaní, " +
         "aby dieťa naozaj čítalo a nehádalo.",
+    },
+    // Počítanie: levely podľa učebnice Matýskova matematika (docs/metodika/pocitani-modul.md).
+    // Level určuje dovednost, čísla určuje škola (nastavení „Kde jsme ve škole – počítání“).
+    // from = od kterého probraného čísla má level příklady (pořadí knihy: 1–5, 0, 6–10).
+    math: {
+      ui: {
+        mapTitle: "Trať počítania",
+        mapSub: "Každá stanica je jedna zručnosť. Príklady sú len z prebratých čísel.",
+        mathNow: "Počítame do {x}",
+        locked: "Až s ďalšími číslami",
+        kinds: { math: "Príklad" },
+        of: "{kind} {a} z {b}",
+        tryAgain: "Skús to znova.",
+        tryLook: "Pozri sa na krúžky a počítaj.",
+        showAnswer: "Je to {x}. Ťukni na {x}.",
+        loadDone: "Hotovo",
+        canDo: {
+          "m-kolik": "Spočítam, koľko čoho je.",
+          "m-naloz": "Naložím presný počet.",
+          "m-vic": "Poznám, kde je viac.",
+          "m-plus": "Viem sčítať.",
+          "m-minus": "Viem odčítať.",
+          "m-rozklad": "Viem rozložiť číslo.",
+        },
+        say: { plus: "plus", minus: "mínus", is: "je", what: "koľko" },
+      },
+      levels: [
+        { id: "m-kolik", gen: "math", op: "count", from: 1, kind: "math", title: "Koľko ich je", sample: "●●● → 3",
+          hint: "Koľko ich je?", tip: "Nech dieťa ukazuje prstom a počíta nahlas. Malé počty sa učí poznať naraz, ako na kocke." },
+        { id: "m-naloz", gen: "math", op: "load", from: 1, kind: "math", title: "Nalož náklad", sample: "Nalož 4",
+          hint: "Nalož {n}!", tip: "Dieťa ťuká na krúžky, kým naloží presný počet, a potom ťukne na ✓. Ťuknutím na plný krúžok ho zase vyloží." },
+        { id: "m-vic", gen: "math", op: "compare", from: 2, kind: "math", title: "Kde je viac", sample: "5 > 3",
+          hint: "Kde je viac?", tip: "Zobáčik sa otvára k väčšiemu číslu, ako v učebnici. Najprv s vecami, potom len čísla." },
+        { id: "m-plus", gen: "math", op: "plus", from: 3, kind: "math", title: "Pridávame", sample: "2 + 1",
+          hint: "Koľko je to spolu?", tip: "Najprv s krúžkami ako v učebnici, keď to ide, krúžky zmiznú. Prsty sú povolené." },
+        { id: "m-minus", gen: "math", op: "minus", from: 4, kind: "math", title: "Uberáme", sample: "4 − 1",
+          hint: "Koľko zostane?", tip: "Čo ubudlo, je v krúžkoch preškrtnuté. Plus a mínus patria k sebe: 3 + 1 = 4, teda 4 − 1 = 3." },
+        { id: "m-rozklad", gen: "math", op: "split", from: 5, kind: "math", title: "Rozdeľ náklad", sample: "5 = 2 + 3",
+          hint: "Koľko chýba?", tip: "Strom ako v učebnici: hore celé číslo, dole dve časti. Jedna je daná, druhú dieťa doplní." },
+      ],
     },
     levels: [
       {
