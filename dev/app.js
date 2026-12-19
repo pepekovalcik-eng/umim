@@ -513,15 +513,26 @@
     }
     if (!raf) raf = requestAnimationFrame(tick);
   }
-  var lastTs = 0, owed = 0, STEP = 1000 / 60;
+  var lastTs = 0, owed = 0, STEP = 1000 / 60, lastTick = 0;
   function tick(ts) {
-    owed = lastTs ? Math.min(owed + ts - lastTs, STEP * 4) : STEP;
-    lastTs = ts;
-    while (owed > STEP * 0.9) { owed -= STEP; moveFx(); }
-    drawFx();
+    lastTick = Date.now();
+    try {
+      owed = lastTs ? Math.min(owed + ts - lastTs, STEP * 4) : STEP;
+      lastTs = ts;
+      while (owed > STEP * 0.9) { owed -= STEP; moveFx(); }
+      drawFx();
+    } catch (e) { wipeFx(); } // chyba v jednom efekte nesmie nechať na obrazovke zamrznutý obrázok
     raf = sparks.length || sprites.length || flash > 0 ? requestAnimationFrame(tick) : 0;
-    if (!raf) { lastTs = 0; owed = 0; }
+    if (!raf) { lastTs = 0; owed = 0; ctx.clearRect(0, 0, innerWidth, innerHeight); }
   }
+  // Všetko zmaže a vráti plátno do pôvodného stavu (aj keď efekt nechal rozbitý stav kreslenia).
+  function wipeFx() { sprites = []; sparks = []; tint = null; flash = 0; fitFx(); }
+  // Strážca: iPhone niekedy prestane volať snímky (napr. po prepnutí appky alebo pri preťažení).
+  // Keď sa animácia vyše sekundy nepohla, rozbehne ju znova; po oslave počas čítania nič neostane visieť.
+  setInterval(function () {
+    if (raf && Date.now() - lastTick > 1000) { cancelAnimationFrame(raf); raf = 0; lastTs = 0; raf = requestAnimationFrame(tick); }
+  }, 1000);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { if (raf) cancelAnimationFrame(raf); raf = 0; wipeFx(); } });
   function moveFx() {
     tint = null;
     sparks = sparks.filter(function (p) { return p.life > 0; });
@@ -529,7 +540,7 @@
       p.vy += 0.16; p.vx *= 0.985; p.vy *= 0.985;
       p.x += p.vx; p.y += p.vy; p.life -= p.fade;
     });
-    sprites = sprites.filter(function (p) { return p.life > 0; });
+    sprites = sprites.filter(function (p) { return p.life > 0 && p.t < 420; }); // nič nežije dlhšie než 7 s
     sprites.forEach(function (p) {
       p.t++;
       if (p.step) p.step(p);
@@ -563,7 +574,7 @@
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#17233f";
     ctx.fillText(e, x, y);
   }
-  function clearFx() { sprites = []; sparks = []; tint = null; flash = 0; }
+  function clearFx() { sprites = []; sparks = []; tint = null; flash = 0; fitFx(); } // zmaže aj plátno, nielen zoznam
   function sprite(o) { o.t = 0; o.life = o.life || 1; sprites.push(o); if (!raf) raf = requestAnimationFrame(tick); }
 
   // Väčšia oslava po každých `store.wow` správnych položkách. Najprv krátke napätie
@@ -1176,6 +1187,7 @@
   };
   var effectBag = [], lastEffect = "";
   window.__fx = function (n) { if (EFFECTS[n]) EFFECTS[n](); }; // na skúšanie efektov z konzoly
+  var wipeTimer = 0;
   var TENSE_MS = 520; // napätie pred predstavením
   var SHOW_MS = TENSE_MS + 2800; // napätie + predstavenie; ďalšie slovo príde až potom
   function celebrate() {
@@ -1198,6 +1210,8 @@
       }
       EFFECTS[which]();
     }, TENSE_MS);
+    clearTimeout(wipeTimer);
+    wipeTimer = setTimeout(function () { if (S.view === "play") { if (raf) cancelAnimationFrame(raf); raf = 0; wipeFx(); } }, SHOW_MS + 2500);
   }
   var showTimer = 0;
   function fireworks() {
