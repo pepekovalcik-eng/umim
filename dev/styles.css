@@ -741,3 +741,9 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .mgrp .mt.gap { width: 1.45rem; height: 1.45rem; }
 .mgrp { padding: 5px 6px; }
 .mpic { gap: 6px; }
+/* rýchla zmena čísla na trati počítania */
+.mquick { margin: 4px 0 2px; }
+.mquick-btn { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-weight: 800; font-size: 1rem; color: var(--ink); }
+.mquick-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+.mquick-list button { min-height: 44px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--ink); }
+.mquick-list button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }

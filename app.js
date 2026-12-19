@@ -1515,9 +1515,18 @@
     var g = levelLog(id); g.set = v === "auto" ? "" : v; g.setAt = today(); save();
     track("level-oznacen", { level: id, stav: v });
   }
+  // Rýchla zmena čísla zo školy priamo na trati: ťuknutie na „Počítáme do 9 ▾“ rozbalí čísla.
+  function mathQuick() {
+    var cur = mathUpTo();
+    return '<div class="mquick"><button type="button" class="mquick-btn" data-act="mqToggle" aria-expanded="' + !!S.mqOpen + '">' +
+      esc(t("mathNow", { x: mathMax() })) + " " + (S.mqOpen ? "▴" : "▾") + "</button>" +
+      (S.mqOpen ? '<div class="mquick-list" role="group" aria-label="' + esc(t("sMSchool")) + '">' + MATH_ORDER.map(function (v) {
+        return '<button type="button" data-act="mqPick" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + v + "</button>";
+      }).join("") + "</div>" : "") + "</div>";
+  }
   function renderMap() {
     var levels = L().levels, nextIdx = nextLevelIdx();
-    var sc = school(), upto = sc ? schoolUpTo() : "", letters = isMath() ? '<p class="map-sub school">' + esc(t("mathNow", { x: mathMax() })) + "</p>" : !sc ? "" : '<p class="map-sub school">' +
+    var sc = school(), upto = sc ? schoolUpTo() : "", letters = isMath() ? mathQuick() : !sc ? "" : '<p class="map-sub school">' +
       esc(t("schoolNow", { x: upto === "all" ? t("schoolAll") : cased(sc.order[0]) + "–" + cased(upto) })) + "</p>";
     var names = L().ui.themes, hasDict = !!(window.SLOVNIK || {})[store.lang];
     // Témata sú nastavenie pre rodiča: zbalené do jedného riadka úplne dolu, rozbalia sa ťuknutím.
@@ -2131,6 +2140,8 @@
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "mod") { S.mod = b.dataset.v === "math" ? "math" : "read"; S.lvMenu = -1; S.view = "map"; render(); }
     else if (act === "ans") mathAnswer(b.dataset.v);
+    else if (act === "mqToggle") { S.mqOpen = !S.mqOpen; render(); }
+    else if (act === "mqPick") { store.mschool = +b.dataset.v; S.mqOpen = false; S.lvMenu = -1; save(); render(); track("nastaveni", { pole: "mschool", hodnota: b.dataset.v, kde: "trat" }); }
     else if (act === "mload") mathAnswer((S.load || []).filter(Boolean).length);
     else if (act === "mslot") { if (!S.busy && !S.showAns) { S.load[+b.dataset.i] = !S.load[+b.dataset.i]; render(); } }
     else if (act === "mspeak") speak(mathSay(S.order[S.pos]));
