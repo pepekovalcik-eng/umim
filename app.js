@@ -1660,9 +1660,9 @@
   function mThing() { return { doprava: "📦", zvirata: "🐞", pohadka: "💎" }[store.world] || "📦"; }
   function rep(c, n) { var a = []; for (var i = 0; i < n; i++) a.push(c); return a; }
   // Skupina vecí po päť v rade, ako obrázky v učebnici. cls: "" (veci), "out" (preškrtnuté), "gap" (chýba).
-  function group(cells, numbered, start) {
-    var rows = [], k = start || 0;
-    for (var i = 0; i < cells.length; i += 5) rows.push(cells.slice(i, i + 5));
+  function group(cells, numbered, start, per) {
+    var rows = [], k = start || 0, w = per || 5;
+    for (var i = 0; i < cells.length; i += w) rows.push(cells.slice(i, i + w));
     if (!rows.length) return '<span class="mgrp empty">0</span>';
     return '<span class="mgrp">' + rows.map(function (r) {
       return '<span class="mrow">' + r.map(function (c) {
@@ -1696,23 +1696,42 @@
     var q = item[2].q, lv = L().levels.filter(function (x) { return x.id === itemLevel(item); })[0] || {};
     return q.op === "count" || (S.tries[S.pos] || 0) > 0 || (lv.n <= 4 && q.op !== "load");
   }
+  // Príklad je hore číslami ako v knihe; pomoc (veci) stojí pod každým číslom, aby bolo vidno, čo k čomu patrí.
   function mathQuestion(item) {
-    var q = item[2].q, tries = S.tries[S.pos] || 0;
+    var q = item[2].q, tries = S.tries[S.pos] || 0, help = mathHelp(item) && q.op !== "load", nb = tries >= 2;
     var box = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
-    var pic = mathHelp(item) && q.op !== "load" ? '<div class="mpic">' + mathPicture(q, tries >= 2) + "</div>" : '<div class="mpic"></div>';
+    function col(top, under) { return '<span class="mcol">' + top + (help && under ? under : "") + "</span>"; }
     function num(x) { return '<span class="mbig">' + x + "</span>"; }
-    if (q.op === "count") return pic + '<div class="meq">' + box + "</div>";
+    function sg(x) { return '<span class="mcol msg"><span class="mbig">' + x + "</span></span>"; }
+    var per = q.op === "three" ? 3 : 5; // pri troch číslach užšie skupiny, aby sa riadok zmestil na mobil
+    function g(list, start) { return group(list, nb, start, per); }
+    var row = "";
+    if (q.op === "count") return '<div class="mpic">' + mathPicture(q, nb) + "</div>" + '<div class="meq">' + box + "</div>";
     if (q.op === "load") {
       var sel = S.load || [], max = mathMax(), cells = "";
       for (var i = 0; i < 10; i++) cells += '<button type="button" class="mslot' + (sel[i] ? " on" : "") + (i >= max ? " off" : "") + '" data-act="mslot" data-i="' + i + '"' + (i >= max ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + (sel[i] ? mThing() : "") + "</button>";
       return '<div class="meq">' + num(q.n) + "</div>" + '<div class="mslots">' + cells + "</div>";
     }
-    if (q.op === "compare") return pic + '<div class="meq">' + num(q.a) + box + num(q.b) + "</div>";
-    if (q.op === "plus" || q.op === "minus") return pic + '<div class="meq">' + num(q.a + " " + (q.op === "plus" ? "+" : "−") + " " + q.b + " =") + box + "</div>";
-    if (q.op === "three") return pic + '<div class="meq">' + num(q.t.join(" ") + " =") + box + "</div>";
-    if (q.op === "missing") return pic + '<div class="meq">' + num(q.a + " " + q.s) + box + num("= " + q.c) + "</div>";
-    if (q.op === "split") return pic + '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + box + "</span></div>";
-    return "";
+    if (q.op === "split") return '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + box + "</span></div>" +
+      '<div class="mpic">' + (help ? mathPicture(q, nb) : "") + "</div>";
+    if (q.op === "compare") row = col(num(q.a), g(rep("", q.a))) + col(box) + col(num(q.b), g(rep("", q.b)));
+    else if (q.op === "plus") row = col(num(q.a), g(rep("", q.a))) + sg("+") + col(num(q.b), g(rep("", q.b), q.a)) + sg("=") + col(box);
+    else if (q.op === "minus") row = col(num(q.a), g(rep("", q.a - q.b).concat(rep("out", q.b)))) + sg("−") + col(num(q.b)) + sg("=") + col(box);
+    else if (q.op === "three") {
+      var at = 0;
+      for (var k = 0; k < q.t.length; k += 2) {
+        if (k) row += sg(q.t[k - 1]);
+        var minus = q.t[k - 1] === "−";
+        row += col(num(q.t[k]), g(rep(minus ? "out" : "", q.t[k]), minus ? 0 : at));
+        at = minus ? at - q.t[k] : at + q.t[k]; // ďalšia skupina sa dopočítava od toho, čo práve zostalo
+      }
+      row += sg("=") + col(box);
+    }
+    else if (q.op === "missing") {
+      row = q.s === "+" ? col(num(q.a), g(rep("", q.a))) + sg("+") + col(box, g(rep("gap", q.c - q.a), q.a)) + sg("=") + col(num(q.c))
+        : col(num(q.a), g(rep("", q.a))) + sg("−") + col(box) + sg("=") + col(num(q.c), g(rep("", q.c)));
+    }
+    return '<div class="meq mrowq' + (help ? " helped" : "") + (q.op === "three" ? " many" : "") + '">' + row + "</div>";
   }
   function mathHint(item) {
     var q = item[2].q, u = L().ui, lv = L().levels[S.level];
@@ -1768,9 +1787,9 @@
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
       '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + world().loco + "</span></div>" +
       '<section class="card mcard">' +
-      '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
+      '<div class="mhead"><div class="eyebrow">' + esc(eyebrow) + '</div><span class="mfb-slot" id="mfb" aria-live="polite">' + fbHtml() + "</span></div>" +
       '<div class="note' + (S.say ? " say" : "") + '">' + esc(note) + "</div>" +
-      '<div class="mq" id="word"><span class="mfb-slot" id="mfb" aria-live="polite">' + fbHtml() + "</span>" + mathQuestion(item) + "</div>" +
+      '<div class="mq" id="word">' + mathQuestion(item) + "</div>" +
       '<p class="hint mhint">' + (canSpeak ? '<button class="chip-btn" data-act="mspeak" aria-label="' + esc(t("listen")) + '">🔊</button> ' : "") + esc(mathHint(item)) + "</p>" +
       "</section>" +
       mathPad(item) +

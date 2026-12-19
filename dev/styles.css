@@ -781,3 +781,29 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .mgrp .mt i { right: auto; left: 50%; transform: translateX(-50%); bottom: -13px; color: var(--ink); background: transparent; font-size: .72rem; padding: 0; }
 .mgrp:has(.mt i) { padding-bottom: 16px; }
 .mgrp:has(.mt i) .mrow + .mrow { margin-top: 12px; }
+/* počítanie v3: hlavička s odozvou, čísla hore a veci pod každým číslom */
+.mhead { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.mhead .eyebrow { text-align: left; }
+.mhead .mfb-slot { position: static; height: 40px; }
+.mfb.no { font-size: .78rem; padding: 7px 11px; white-space: nowrap; }
+.mfb.ok { width: 40px; height: 40px; font-size: 1.4rem; }
+.meq.mrowq { align-items: flex-start; gap: 8px; }
+.mcol { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.mcol.msg .mbig { color: var(--ink); }
+.meq.mrowq.helped .mbig, .meq.mrowq.helped .mbox, .meq.mrowq.helped .mans { font-size: clamp(2.2rem, 10vw, 3.6rem); }
+.mcol .mgrp { padding: 4px 5px; border-radius: 12px; }
+.mcol .mgrp .mrow { gap: 2px; }
+.mcol .mgrp .mt { font-size: 1.05rem; width: 1.3rem; height: 1.45rem; }
+.mcol .mgrp .mt.gap { width: 1.1rem; height: 1.1rem; margin: .1rem; border-width: 2px; }
+.mcol .mgrp .mt i { font-size: .62rem; bottom: -11px; }
+.mcol .mgrp:has(.mt i) .mrow + .mrow { margin-top: 10px; }
+.mcol .mgrp:has(.mt i) { padding-bottom: 13px; }
+.mcol .mgrp.empty { min-width: 30px; min-height: 30px; font-size: .9rem; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .meq.mrowq.helped .mbig, .meq.mrowq.helped .mbox, .meq.mrowq.helped .mans { font-size: clamp(1.6rem, 11vh, 2.6rem); }
+  .mcol .mgrp .mt { font-size: .85rem; width: 1.05rem; height: 1.15rem; }
+}
+/* tri čísla: menšie čísla a veci, aby sa celý riadok zmestil */
+.meq.mrowq.many { gap: 4px; }
+.meq.mrowq.many.helped .mbig, .meq.mrowq.many.helped .mbox, .meq.mrowq.many.helped .mans { font-size: clamp(1.8rem, 8vw, 3rem); }
+.meq.mrowq.many .mcol .mgrp .mt { font-size: .9rem; width: 1.1rem; height: 1.25rem; }
