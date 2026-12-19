@@ -6,7 +6,7 @@
   var app = document.getElementById("app");
 
   // ---------- uložený stav ----------
-  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "A", mix: 2, mschool: 10, coll: { got: [], sets: [], used: {} },
+  var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "A", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -1546,7 +1546,7 @@
       (S.themesOpen ? '<div class="themes-list">' + Object.keys(names).map(function (k) {
         return '<button class="chip-btn theme" data-act="theme" data-v="' + k + '" aria-pressed="' + (store.themes.indexOf(k) >= 0) + '">' + esc(names[k]) + "</button>";
       }).join("") + "</div>" : "") + "</div>";
-    var go = nextIdx < 0 ? "" : '<button class="btn primary go" data-act="go">▶ ' + esc(t("goOn", { n: nextIdx + 1, x: levels[nextIdx].title })) + "</button>";
+    var go = ""; // zelené „Pokračovat“ rodič zrušil (19. 12. 2026): rušilo; cieľ ukazuje „Jedeme sem“ pri leveli
     var pr = pair(), li = pr ? pr.n : -1, fi = pr ? pr.f : -1, hint = "";
     if (!pr) levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
     if (fi >= 0) hint = t("mixLine", { a: levels[fi].title, b: levels[li].title, x: 5 - store.mix, y: store.mix });
@@ -1906,6 +1906,8 @@
   function goTo(pos) {
     var lv = L().levels[S.level];
     S.pos = pos; S.revealed = false; S.busy = false; S.say = ""; S.fb = ""; S.showAns = false; S.load = [];
+    var o = store.open && store.open[S.rideKey];
+    if (o && o.order === S.order) { o.pos = pos; o.ok = S.okCount; o.tries = S.tries; save(); }
     clearFx(); // na pomalom zariadení nesmie zvyšok oslavy zakryť ďalšie slovo
     S.split = lv.kind !== "sentence";
     S.view = "play"; render();
@@ -2048,7 +2050,10 @@
     }
     return out;
   }
-  function openLevel(i) {
+  // Rozrobená jazda: kto odskočí na trať a vráti sa na ten istý level, pokračuje tam, kde prestal
+  // (čítanie aj počítanie). Nová jazda len cez „Začít znovu“ dolu pod jazdou. Platí najviac 3 dni.
+  function rideKey(lv, f) { return (isMath() ? "m" : "r") + "/" + store.lang + "/" + lv.id + "/" + (f >= 0 ? L().levels[f].id : ""); }
+  function openLevel(i, fresh) {
     var p = pair(), f = -1;
     // Utvrdzovaný aj nový level spustia tú istú zmiešanú jazdu.
     if (p && (i === p.f || i === p.n)) { i = p.n; f = p.f; }
@@ -2058,6 +2063,16 @@
     }
     var lv = L().levels[i];
     S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.tries = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
+    var key = rideKey(lv, f), open = store.open || (store.open = {}), was = open[key];
+    function old(o) { return !o || !o.day || daysBetween(o.day, today()) > 3; }
+    for (var k in open) if (old(open[k])) delete open[k];
+    was = open[key];
+    if (!fresh && was && was.order && was.order.length) {
+      S.order = was.order; S.done = was.done || {}; S.missed = was.missed || {}; S.retry = was.retry || {}; S.tries = was.tries || {};
+      S.okCount = was.ok || 0; S.rideKey = key; open[key] = was;
+      var at = S.done[was.pos] ? nextOpen(lv, was.pos) : was.pos;
+      goTo(at >= 0 && at < S.order.length ? at : 0); return;
+    }
     if (f >= 0) S.order = mixRide(i, f);
     else if (usesDict(lv)) S.order = buildRide(i);
     else {
@@ -2065,15 +2080,17 @@
       if (!S.order.length) { S.view = "map"; render(); return; }
     }
     track("jazda-zacatek", { level: lv.id, smisena: f >= 0 ? "ano" : "ne", dni: daysBucket() });
+    S.rideKey = key; open[key] = { day: today(), order: S.order, done: S.done, missed: S.missed, retry: S.retry, tries: S.tries, pos: 0, ok: 0 };
     goTo(0);
   }
   function itemLevel(item) { return (item[2] && item[2].lvl) || L().levels[S.level].id; }
-  function resetLevel() { openLevel(S.level); } // „Začít znovu“: nová jazda, nič sa nemaže
+  function resetLevel() { if (store.open) delete store.open[S.rideKey]; openLevel(S.level, true); } // „Začít znovu“: nová jazda, nič sa nemaže
   function advance() {
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
     if (nxt < 0) {
       var firstOk = S.order.filter(function (it, k) { return S.done[k] && !S.missed[k]; }).length;
       track("jazda-konec", { level: lv.id, prvniPokus: Math.round(100 * firstOk / Math.max(1, S.order.length)), dni: daysBucket() });
+      if (store.open) delete store.open[S.rideKey];
       recordRide(); markDay(); moveTrip(); save(); S.newSticker = isB() ? collect() : earnRide(); S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
     goTo(nxt);
   }
