@@ -776,3 +776,8 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .st-li .lv-pick .sw .dot { width: 24px; height: 24px; font-size: .8rem; border-width: 2.5px; flex: none; }
 .st-li .lv-pick .sw-l { font-size: .7rem; text-align: left; }
 .st-li .lv-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
+/* čísla pri veciach: čierne a vycentrované pod vecou, nie modré v rohu */
+.mgrp .mrow { row-gap: 14px; }
+.mgrp .mt i { right: auto; left: 50%; transform: translateX(-50%); bottom: -13px; color: var(--ink); background: transparent; font-size: .72rem; padding: 0; }
+.mgrp:has(.mt i) { padding-bottom: 16px; }
+.mgrp:has(.mt i) .mrow + .mrow { margin-top: 12px; }
