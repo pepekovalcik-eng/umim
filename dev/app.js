@@ -1526,10 +1526,18 @@
         return '<button type="button" data-act="mqPick" data-v="' + v + '" aria-pressed="' + (v === cur) + '">' + v + "</button>";
       }).join("") + "</div>" : "") + "</div>";
   }
+  // To isté pri čítaní: „Čteme písmena: O–R ▾“ rozbalí písmená (ako v Nastaveniach, podľa abecedy).
+  function readQuick(line) {
+    var cur = schoolUpTo();
+    return '<div class="mquick"><button type="button" class="mquick-btn" data-act="mqToggle" aria-expanded="' + !!S.mqOpen + '">' +
+      esc(line) + " " + (S.mqOpen ? "▴" : "▾") + "</button>" +
+      (S.mqOpen ? '<div class="mquick-list" role="group" aria-label="' + esc(t("sSchool")) + '">' + lettersAbc().map(function (l) {
+        return '<button type="button" data-act="rqPick" data-v="' + esc(l) + '" aria-pressed="' + (l === cur) + '">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
+      }).join("") + '<button type="button" class="wide" data-act="rqPick" data-v="all" aria-pressed="' + (cur === "all") + '">' + esc(t("sSchoolAll")) + "</button></div>" : "") + "</div>";
+  }
   function renderMap() {
     var levels = L().levels, nextIdx = nextLevelIdx();
-    var sc = school(), upto = sc ? schoolUpTo() : "", letters = isMath() ? mathQuick() : !sc ? "" : '<p class="map-sub school">' +
-      esc(t("schoolNow", { x: upto === "all" ? t("schoolAll") : cased(sc.order[0]) + "–" + cased(upto) })) + "</p>";
+    var sc = school(), upto = sc ? schoolUpTo() : "", letters = isMath() ? mathQuick() : !sc ? "" : readQuick(t("schoolNow", { x: upto === "all" ? t("schoolAll") : cased(sc.order[0]) + "–" + cased(upto) }));
     var names = L().ui.themes, hasDict = !!(window.SLOVNIK || {})[store.lang];
     // Témata sú nastavenie pre rodiča: zbalené do jedného riadka úplne dolu, rozbalia sa ťuknutím.
     var chips = !names || !hasDict || isMath() ? "" : '<div class="themes">' +
@@ -2140,8 +2148,9 @@
       if (!was) b.setAttribute("aria-pressed", "true");
     }
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
-    else if (act === "mod") { S.mod = b.dataset.v === "math" ? "math" : "read"; S.lvMenu = -1; S.view = "map"; render(); }
+    else if (act === "mod") { S.mqOpen = false; S.mod = b.dataset.v === "math" ? "math" : "read"; S.lvMenu = -1; S.view = "map"; render(); }
     else if (act === "ans") mathAnswer(b.dataset.v);
+    else if (act === "rqPick") { store.school = store.school || {}; store.school[store.lang] = b.dataset.v; S.mqOpen = false; S.lvMenu = -1; save(); render(); track("nastaveni", { pole: "school", hodnota: b.dataset.v, kde: "trat" }); }
     else if (act === "mqToggle") { S.mqOpen = !S.mqOpen; render(); }
     else if (act === "mqPick") { store.mschool = +b.dataset.v; S.mqOpen = false; S.lvMenu = -1; save(); render(); track("nastaveni", { pole: "mschool", hodnota: b.dataset.v, kde: "trat" }); }
     else if (act === "mload") mathAnswer((S.load || []).filter(Boolean).length);
