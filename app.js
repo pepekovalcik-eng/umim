@@ -45,11 +45,26 @@
   function L() {
     var c = window.CONTENT[store.lang];
     if (typeof S === "undefined" || S.mod !== "math" || !c.math) return c;
-    if (mathCtx[store.lang]) return mathCtx[store.lang];
+    // Číslo zo školy (nastavenie) určuje obťažnosť; stanice sú druhy úloh. Každé číslo má vlastný
+    // postup (id levelu nesie číslo), lebo s novým číslom sa v škole tie isté úlohy robia znova.
+    var N = mathMax(), ck = store.lang + "/" + N;
+    if (mathCtx[ck]) return mathCtx[ck];
     var m = Object.create(c), ui = Object.create(c.ui);
     for (var k in c.math.ui) ui[k] = c.math.ui[k];
-    m.ui = ui; m.levels = c.math.levels;
-    return (mathCtx[store.lang] = m);
+    m.ui = ui;
+    // rozcvička (Kolik jich je) len pri prvých číslach, potom by bola zbytočne ľahká
+    m.levels = c.math.levels.filter(function (x) { return !x.upTo || N <= x.upTo; }).map(function (x) {
+      var o = {}; for (var j in x) o[j] = x[j];
+      o.base = x.id; o.id = x.id + "-" + N; o.n = N; o.sample = mathSample(x.types.length > 2 ? ["all"] : x.types, N);
+      return o;
+    });
+    return (mathCtx[ck] = m);
+  }
+  function mathSample(types, N) { // ukážka na trati podľa čísla zo školy
+    var a = Math.max(1, Math.ceil(N / 2)), b = N - a;
+    if (types[0] === "all") return a + " + " + b + " · " + N + " − ? = " + b;
+    return { count: "📦📦📦 → 3", compare: N + " > " + (N - 2 > 0 ? N - 2 : 1), plus: a + " + " + b + " = ?", minus: N + " − " + b + " = ?",
+      split: N + " = " + a + " + ?", missing: a + " + ? = " + N, three: "1 + " + Math.max(0, a - 1) + " + " + b }[types[0]] || "";
   }
   function isMath() { return typeof S !== "undefined" && S.mod === "math"; }
   function t(key, vars) {
@@ -1402,7 +1417,7 @@
     }, 700);
   }
   function canDoHtml(lv) {
-    var line = (L().ui.canDo || {})[lv.id];
+    var line = (L().ui.canDo || {})[lv.base || lv.id];
     if (!line) return "";
     var picks = [];
     S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !(it[2] && it[2].taste) && picks.length < 3) picks.push(it); });
@@ -1563,7 +1578,7 @@
   function mathMax() { return Math.max.apply(null, mathNums()); }
   function mathTaught(x) { return mathNums().indexOf(x) >= 0; }
   function mathItems(lv) {
-    var out = [], n = lv.n, zero = mathTaught(0) && (lv.from === 0 || n >= 6), lo = zero ? 0 : 1;
+    var out = [], n = lv.n, zero = mathTaught(0), lo = zero ? 0 : 1;
     if (!mathTaught(lv.from)) return out;
     var big = n >= 6, seen = {};
     function ok(x) { return x >= 0 && x <= n && mathTaught(x); }
@@ -1580,7 +1595,7 @@
       if (has("load") && a >= 1 && ok(a)) add("l" + a, "load", { n: a, ans: a }, a === n);
       for (b = 0; b <= n; b++) {
         if (has("compare") && ok(a) && ok(b) && (a !== b || a === n) && (a >= 1 || b >= 1))
-          add(a + "?" + b, "compare", { a: a, b: b, ans: a > b ? ">" : a < b ? "<" : "=" }, a === n || b === n || !big);
+          add(a + "?" + b, "compare", { a: a, b: b, ans: a > b ? ">" : a < b ? "<" : "=" }, !big || (Math.max(a, b) >= n - 2 && Math.abs(a - b) <= 4));
         if (has("plus") && a >= lo && b >= lo && ok(a) && ok(b) && ok(a + b) && a + b >= 1 && !(a === 0 && b === 0))
           add(a + "+" + b, "plus", { a: a, b: b, ans: a + b }, !big || a + b >= n - 1);
         if (has("minus") && a >= 1 && b >= lo && b <= a && (zero || a - b >= 1) && ok(a) && ok(b) && ok(a - b))
@@ -1615,7 +1630,7 @@
     });
     var out = shuffle(missed).slice(0, Math.ceil(count / 4)), types = shuffle(Object.keys(pools));
     // porovnanie je pri vyšších číslach už ľahké: najviac jedno za jazdu
-    var queues = types.map(function (t) { var p = pools[t], q = shuffle(p.focus).concat(shuffle(p.other), shuffle(p.rest)); return t === "compare" && level.n >= 6 ? q.slice(0, 1) : q; });
+    var queues = types.map(function (t) { var p = pools[t], q = shuffle(p.focus).concat(shuffle(p.other), shuffle(p.rest)); return t === "compare" && level.n >= 6 && level.types.length > 1 ? q.slice(0, 1) : q; });
     for (var guard = 0; out.length < count && guard < 200; guard++) {
       var q = queues[guard % queues.length];
       if (q && q.length) out.push(q.shift());
@@ -1770,16 +1785,6 @@
     play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
     render();
     var el = document.getElementById("word"); if (el) el.classList.add("wobble");
-  }
-  // Rodič zvolí číslo zo školy: levely s menšími číslami sa (ak ešte nemajú jazdy) označia „Umí“.
-  function mathSchoolSet(v) {
-    store.mschool = +v;
-    var lv = (window.CONTENT[store.lang].math || {}).levels || [], target = -1;
-    lv.forEach(function (x, i) { if (mathTaught(x.from)) target = i; });
-    lv.forEach(function (x, i) {
-      var g = levelLog(x.id);
-      if (i < target && !g.days.length && !g.set) { g.set = "known"; g.setAt = today(); }
-    });
   }
   function renderPlay() {
     if (L().levels[S.level].gen === "math") return renderMathPlay();
@@ -2220,7 +2225,7 @@
     }
     $("s-mschool-label").textContent = t("sMSchool");
     $("s-mschool-help").textContent = t("sMSchoolHelp");
-    seg("s-mschool", MATH_ORDER.map(function (v) { return [String(v), String(v)]; }), String(mathUpTo()), mathSchoolSet);
+    seg("s-mschool", MATH_ORDER.map(function (v) { return [String(v), String(v)]; }), String(mathUpTo()), function (v) { store.mschool = +v; });
     $("s-mix-label").textContent = t("sMix");
     $("s-mix-help").textContent = t("sMixHelp");
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
