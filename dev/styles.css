@@ -816,3 +816,19 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .meq.mrowq .mcol .mgrp .mt.gap { width: calc(1.1rem * var(--k)); height: calc(1.1rem * var(--k)); }
 .meq.mrowq { gap: calc(8px * var(--k)); }
 .mcol .mbox, .mcol .mans { flex: none; }
+/* počítanie v4: väčšie veci pod sebou po troch, čísla hore, --k na celej ploche príkladu (fitMath) */
+.mcard .mq { --k: 1; }
+.meq.mrowq { --k: inherit; }
+.mcard .mq:has(.mrowq.helped), .mcard .mq:has(.mpic.big) { justify-content: flex-start; padding-top: 6px; }
+.meq.mrowq .mcol .mgrp .mt, .meq.mrowq.many .mcol .mgrp .mt { font-size: calc(1.75rem * var(--k)); width: calc(2.05rem * var(--k)); height: calc(2.2rem * var(--k)); }
+.meq.mrowq .mcol .mgrp .mt.gap { width: calc(1.75rem * var(--k)); height: calc(1.75rem * var(--k)); margin: calc(.15rem * var(--k)); }
+.meq.mrowq .mcol .mgrp .mrow { gap: calc(3px * var(--k)); }
+.meq.mrowq .mcol .mgrp { padding: calc(6px * var(--k)); }
+.meq.mrowq .mcol { gap: calc(8px * var(--k)); }
+.mpic.big .mgrp .mt { font-size: calc(1.75rem * var(--k)); width: calc(2.05rem * var(--k)); height: calc(2.2rem * var(--k)); }
+.mpic.big .mgrp .mrow { gap: calc(3px * var(--k)); }
+.mpic.big .mgrp .mt i, .meq.mrowq .mcol .mgrp .mt i { font-size: calc(.8rem * var(--k)); bottom: calc(-13px * var(--k)); }
+.mpic.big .mgrp:has(.mt i) .mrow + .mrow, .meq.mrowq .mcol .mgrp:has(.mt i) .mrow + .mrow { margin-top: calc(14px * var(--k)); }
+.mpic.big .mgrp:has(.mt i), .meq.mrowq .mcol .mgrp:has(.mt i) { padding-bottom: calc(16px * var(--k)); }
+.mfb.x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--red, #d64545); color: #fff; font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.mhead .mfb-slot, .mhead .mfb { flex: none; }

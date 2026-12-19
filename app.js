@@ -1700,22 +1700,27 @@
   // Príklad je hore číslami ako v knihe; pomoc (veci) stojí pod každým číslom, aby bolo vidno, čo k čomu patrí.
   // Príklad s vecami sa musí zmestiť do karty: ak by pretiekol, zmenší sa celý riadok (čísla aj veci).
   function fitMath() {
-    var row = app.querySelector(".meq.mrowq"), box = app.querySelector(".mcard .mq");
-    if (!row || !box) return;
-    var ks = [1, .88, .76, .66, .58];
+    var box = app.querySelector(".mcard .mq");
+    if (!box || !box.querySelector(".mrowq, .mpic.big")) return;
+    var ks = [1, .9, .8, .7, .62, .55, .48];
     for (var i = 0; i < ks.length; i++) {
-      row.style.setProperty("--k", ks[i]);
-      if (row.scrollWidth <= box.clientWidth - 4 && row.scrollHeight <= box.clientHeight) break;
+      box.style.setProperty("--k", ks[i]);
+      var b = box.getBoundingClientRect(), fits = true;
+      box.querySelectorAll("*").forEach(function (e) {
+        var r = e.getBoundingClientRect();
+        if (r.width && (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) fits = false;
+      });
+      if (fits) break;
     }
   }
   window.addEventListener("resize", function () { fitMath(); });
   function mathQuestion(item) {
-    var q = item[2].q, tries = S.tries[S.pos] || 0, help = mathHelp(item) && q.op !== "load", nb = tries >= 2;
+    var q = item[2].q, tries = S.tries[S.pos] || 0, help = mathHelp(item) && q.op !== "load", nb = tries >= 2 || S.showAns;
     var box = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
     function col(top, under) { return '<span class="mcol">' + top + (help && under ? under : "") + "</span>"; }
     function num(x) { return '<span class="mbig">' + x + "</span>"; }
     function sg(x) { return '<span class="mcol msg"><span class="mbig">' + x + "</span></span>"; }
-    var per = q.op === "three" ? 3 : 5; // pri troch číslach užšie skupiny, aby sa riadok zmestil na mobil
+    var per = 3; // veci pod sebou po troch: väčšie a využijú výšku karty
     function g(list, start) { return group(list, nb, start, per); }
     var row = "";
     if (q.op === "count") return '<div class="mpic">' + mathPicture(q, nb) + "</div>" + '<div class="meq">' + box + "</div>";
@@ -1725,12 +1730,12 @@
       return '<div class="meq">' + num(q.n) + "</div>" + '<div class="mslots">' + cells + "</div>";
     }
     if (q.op === "split") return '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + box + "</span></div>" +
-      '<div class="mpic">' + (help ? mathPicture(q, nb) : "") + "</div>";
+      '<div class="mpic big">' + (help ? mathPicture(q, nb) : "") + "</div>";
     if (q.op === "compare") row = col(num(q.a), g(rep("", q.a))) + col(box) + col(num(q.b), g(rep("", q.b)));
     else if (q.op === "plus") row = col(num(q.a), g(rep("", q.a))) + sg("+") + col(num(q.b), g(rep("", q.b), q.a)) + sg("=") + col(box);
     // mínus: po prvej chybe veci pod oboma číslami (rozdiel si dieťa nájde samo), po druhej preškrtnuté po lopate
     else if (q.op === "minus" && nb) return '<div class="meq">' + num(q.a + " − " + q.b + " =") + box + "</div>" +
-      '<div class="mpic">' + g(rep("", q.a - q.b).concat(rep("out", q.b))) + "</div>"; // po lopate: jeden obrázok vycentrovaný pod celým príkladom
+      '<div class="mpic big">' + group(rep("", q.a - q.b).concat(rep("out", q.b)), true, 0, 5) + "</div>"; // po lopate: jeden obrázok vycentrovaný pod celým príkladom
     else if (q.op === "minus") row = col(num(q.a), g(rep("", q.a))) + sg("−") + col(num(q.b), g(rep("", q.b))) + sg("=") + col(box);
     else if (q.op === "three") {
       var at = 0;
@@ -1785,7 +1790,7 @@
     return String(q.ans);
   }
   function fbHtml() {
-    return S.fb === "ok" ? '<span class="mfb ok" aria-hidden="true">✓</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : "";
+    return S.fb === "ok" ? '<span class="mfb ok" aria-hidden="true">✓</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : S.fb === "x" ? '<span class="mfb x" aria-hidden="true">✕</span>' : "";
   }
   function renderMathPlay() {
     var lv = L().levels[S.level], n = S.order.length, item = S.order[S.pos], meta = item[2] || {};
@@ -1833,9 +1838,22 @@
     if (!(item[2].taste) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
     S.missed[S.pos] = true; S.retry[S.pos] = true; S.fb = "no";
     var n = S.tries[S.pos] = (S.tries[S.pos] || 0) + 1;
-    S.say = n >= 3 ? fill(t("showAnswer"), { x: q.ans }) : n === 2 ? t("tryLook") : "";
-    if (n >= 3) { S.showAns = true; if (q.op === "load") S.load = rep(true, q.n); speak(String(q.ans)); }
     play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
+    if (n >= 2) {
+      // Druhá chyba: červené ✕, ukáž výsledok po lopate a choď na ďalší príklad; tento sa v jazde ešte vráti.
+      S.fb = "x"; S.showAns = true; S.busy = true; S.say = fill(t("wasIt"), { x: q.ans });
+      if (q.op === "load") S.load = rep(true, q.n);
+      render(); speak(String(q.ans));
+      var at = S.order, pos = S.pos, lv = L().levels[S.level];
+      setTimeout(function () {
+        if (S.view !== "play" || S.order !== at) return;
+        S.tries[pos] = 1; // keď sa vráti, hneď s pomocou pod číslami
+        var nxt = nextOpen(lv, pos);
+        goTo(nxt < 0 ? pos : nxt);
+      }, calm ? 1200 : 2600);
+      return;
+    }
+    S.say = "";
     render();
     var el = document.getElementById("word"); if (el) el.classList.add("wobble");
   }
