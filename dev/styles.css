@@ -953,3 +953,9 @@ dialog summary { min-height: 44px; display: flex; align-items: center; cursor: p
 @media (max-width: 360px) {
   .extras .slot .chip-btn, .extras [data-act="toggle"] { white-space: normal; line-height: 1.05; letter-spacing: 0; overflow: visible; font-size: .68rem; padding: 4px 2px; }
 }
+/* rozhodol rodič 19. 12. 2026: vysvetľujúce texty v Nastaveniach číta rodič, preto normálnym písmom */
+html.caps #settings .help, html.caps #settings .help * { text-transform: none; }
+#settings .help { font-size: .88rem; line-height: 1.35; }
+/* rozrobená jazda na trati: nenápadná sivá značka */
+.station .rides.half { color: var(--muted); font-weight: 700; font-size: .78rem; text-transform: none; }
+html.caps .station .rides.half { text-transform: uppercase; }

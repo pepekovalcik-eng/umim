@@ -62,7 +62,7 @@
   }
   function mathSample(types, N) { // ukážka na trati podľa čísla zo školy
     var a = Math.max(1, Math.ceil(N / 2)), b = N - a;
-    if (types[0] === "all") return a + " + " + b + " · " + N + " − ? = " + b;
+    if (types[0] === "all") return a + " + " + b + " · " + (N >= 4 ? N + " − ? = " + b : a + " + ? = " + N);
     return { count: "📦📦📦 → 3", compare: N + " > " + (N - 2 > 0 ? N - 2 : 1), plus: a + " + " + b + " = ?", minus: N + " − " + b + " = ?",
       split: N + " = " + a + " + ?", missing: a + " + ? = " + N, three: "1 + " + Math.max(0, a - 1) + " + " + b }[types[0]] || "";
   }
@@ -76,7 +76,7 @@
   // Svet mení, s čím sa dieťa hrá: prednostnú Tému slov, trasu, veľké oslavy, nálepky a farby (styles.css → data-world).
   // Levely, písmená, postup a farby slabík zostávajú vo všetkých svetoch rovnaké.
   var WORLDS = {
-    doprava: { e: "🚐", loco: "🚂", day: "📦", theme: "doprava", route: "kuryr",
+    doprava: { e: "🚐", loco: "🚐", day: "📦", theme: "doprava", route: "kuryr",
       fx: ["raketa", "vlak", "kamion", "dort", "ohnostroj", "balony", "lietadlo", "stihacka", "titanic", "autobus", "trolejbus", "tramvaj", "metro", "iveco", "vrtulnik", "konvoj", "popelari", "sanitka", "policie", "hasici"],
       sparks: ["#ffbe2e", "#ffe08a", "#ee5a43", "#2f62d0", "#16936a", "#ffffff"],
       stickers: ["🚐", "🚛", "🚌", "🚜", "🚒", "🚑", "🚂", "🚀", "✈️", "🚁", "🏎️", "🚚", "🛵", "🚢", "🚓"] },
@@ -1262,7 +1262,7 @@
   var LIB = {
     doprava: "🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🏍️ 🛵 🚲 🛴 🛹 🚂 🚆 🚇 🚊 🚝 🚄 🚞 🚋 ✈️ 🛩️ 🚁 🚀 🛸 ⛵ 🚤 🛳️ ⛴️ 🚢 🛶 🚠 🚡 🪂 🛺".split(" "),
     zvirata: "🐴 🐶 🐱 🐰 🦊 🐻 🐼 🐨 🦁 🐯 🐮 🐷 🐸 🐵 🐔 🐥 🦆 🦉 🐺 🐝 🐞 🦋 🐌 🐢 🦎 🐙 🦀 🐬 🐳 🐠 🦈 🦓 🦒 🐘 🦛 🦏 🐪 🦘 🐿️ 🦔 🐧 🦩 🦜 🐑 🐐".split(" "),
-    pohadka: "👑 🏰 🐉 🦄 🧚 🧙 🧜 🧞 🧝 👸 🤴 🐸 🍎 🪄 🔮 💎 🗝️ 🌹 🦢 🐺 🧸 🎠 🕯️ 🧹 🎩 🌟 🌈 🍄 🏹 🛡️ 👠 🎃 🐭 🪞 🦉 🍯 🫖 🎻 ⭐ 🐈".split(" ")
+    pohadka: "👑 🏰 🐉 🦄 🧚 🧙 🧜 🧞 🧝 👸 🤴 🐸 🪄 🔮 💎 🗝️ 🌹 🦢 🐺 🧸 🎠 🕯️ 🧹 🎩 🌟 🌈 🍄 🏹 🛡️ 👠 🎃 🐭 🪞 🦉 🍯 🫖 🎻 ⭐ 🐈".split(" ")
   };
   function coll() {
     var c = store.coll || (store.coll = {});
@@ -1369,7 +1369,7 @@
     }).join(" ");
   }
   function vanY(y) { return y > 150 ? y - 26 : y + 84; } // dodávka stojí na opačnej strane cesty ako názov zastávky
-  function routeHtml(fromPos) { // fromPos >= 0: dodávka sa animovane presunie z tejto pozície na aktuálnu
+  function routeHtml(fromPos, noTitle) { // fromPos >= 0: dodávka sa animovane presunie z tejto pozície na aktuálnu
     var stops = routeStops(), n = stops.length;
     if (!n) return "";
     var now = tripAt(trip(), n), rt = routeT(), nar = narrowRoute();
@@ -1391,7 +1391,7 @@
     var right = nx[0] !== cur[0] ? nx[0] > cur[0] : pv && pv[0] !== cur[0] ? cur[0] > pv[0] : !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
-      '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>" +
+      (noTitle ? "" : '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>") +
       '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 10 640 " + (Math.ceil(n / 2) * 200 - 50) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
       '<g class="van" data-x="' + vx(cur) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from) + "px," + vy(from) + 'px)">' +
@@ -1444,7 +1444,7 @@
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>',
-    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   };
 
   // ---------- obrazovky ----------
@@ -1462,6 +1462,12 @@
     else { renderWin(); moveVan(); }
     scrollRoute();
     fitMath();
+    // na šírku: pri príchode na trať posunúť tak, aby bolo vidno level „Jedeme sem“ (rozhodol rodič 19. 12. 2026)
+    if (S.view === "map" && S.lastView !== "map" && window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches) {
+      var nx = app.querySelector(".station.next");
+      if (nx && nx.getBoundingClientRect().bottom > window.innerHeight) window.scrollTo(0, Math.max(0, nx.getBoundingClientRect().top + window.scrollY - 70));
+    }
+    S.lastView = S.view;
     tell("render");
   }
 
@@ -1574,6 +1580,8 @@
         var look = i === fi ? "firm" : passedLv ? "known" : "white"; // čo trať práve ukazuje: žltý, zelený alebo biely level
         
         var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
+        var half = empty ? null : openRide(lv.id); // rozrobená jazda: nenápadná sivá značka (rozhodol rodič 19. 12. 2026)
+        if (half) rides += '<span class="rides half">' + esc(t("halfRide", { a: half.a, b: half.b })) + "</span>";
         // ⋯ je pri každom leveli rovnaké (aj pri hotovom), kvačka je len značka v riadku
         var check = done1 ? '<span class="done-ok" aria-hidden="true">✓</span>' : "";
         var menu = empty ? "" : '<button type="button" class="lv-mark" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">⋯</button>' +
@@ -1609,7 +1617,10 @@
       if (big && type !== "compare" && /(^|[^0-9])0([^0-9]|$)/.test(key)) focus = false;
       out.push([key, null, { temy: ["zaklad"], narocnost: focus ? 2 : 1, q: q, type: type, focus: !!focus }]);
     }
-    var has = function (t) { return lv.types.indexOf(t) >= 0; }, a, b, c;
+    var from = {};
+    window.CONTENT[store.lang].math.levels.forEach(function (x) { if (x.types.length <= 2) x.types.forEach(function (ty) { if (!(ty in from)) from[ty] = x.from; }); });
+    var has = function (t) { return lv.types.indexOf(t) >= 0 && (!(t in from) || mathTaught(from[t])); }, a, b, c;
+    var minusOk = mathTaught(from.minus != null ? from.minus : 4); // mínus až keď ho kniha brala (u Matýska od štvorky)
     for (a = 0; a <= n; a++) {
       if (has("count") && a >= 1 && ok(a)) add("k" + a, "count", { n: a, ans: a }, a === n);
       if (has("load") && a >= 1 && ok(a)) add("l" + a, "load", { n: a, ans: a }, a === n);
@@ -1622,7 +1633,7 @@
           add(a + "-" + b, "minus", { a: a, b: b, ans: a - b }, !big || a >= n - 1);
         if (has("missing") && a >= 1 && b >= lo && ok(a + b) && a + b >= 2) {
           add(a + "+?=" + (a + b), "missing", { a: a, s: "+", c: a + b, ans: b }, !big || a + b === n);
-          if (b >= 1 && a + b >= 3) add((a + b) + "-?=" + a, "missing", { a: a + b, s: "−", c: a, ans: b }, !big || a + b === n);
+          if (minusOk && b >= 1 && a + b >= 3) add((a + b) + "-?=" + a, "missing", { a: a + b, s: "−", c: a, ans: b }, !big || a + b === n);
         }
         if (has("split") && a >= 1 && b >= (zero ? 0 : 1) && ok(a + b) && a + b >= 2)
           add((a + b) + "=" + a + "+?", "split", { n: a + b, a: a, ans: b }, !big || a + b === n);
@@ -1630,8 +1641,8 @@
           var z = (a === 0) + (b === 0) + (c === 0);
           if (z > (zero ? 1 : 0)) continue;
           if (ok(a + b + c)) add(a + "+" + b + "+" + c, "three", { t: [a, "+", b, "+", c], ans: a + b + c }, !big || a + b + c >= n - 1);
-          if (n >= 8 && c >= 1 && ok(a + b) && ok(a + b - c) && a + b - c >= 0) add(a + "+" + b + "-" + c, "three", { t: [a, "+", b, "−", c], ans: a + b - c }, a + b >= n - 1);
-          if (n >= 8 && b >= 1 && a - b >= 0 && ok(a) && ok(a - b + c)) add(a + "-" + b + "+" + c, "three", { t: [a, "−", b, "+", c], ans: a - b + c }, a >= n - 1);
+          if (minusOk && n >= 8 && c >= 1 && ok(a + b) && ok(a + b - c) && a + b - c >= 0) add(a + "+" + b + "-" + c, "three", { t: [a, "+", b, "−", c], ans: a + b - c }, a + b >= n - 1);
+          if (minusOk && n >= 8 && b >= 1 && a - b >= 0 && ok(a) && ok(a - b + c)) add(a + "-" + b + "+" + c, "three", { t: [a, "−", b, "+", c], ans: a - b + c }, a >= n - 1);
         }
       }
     }
@@ -1698,60 +1709,107 @@
     return q.op === "count" || (S.tries[S.pos] || 0) > 0 || (lv.n <= 4 && q.op !== "load");
   }
   // Príklad je hore číslami ako v knihe; pomoc (veci) stojí pod každým číslom, aby bolo vidno, čo k čomu patrí.
-  // Príklad s vecami sa musí zmestiť do karty: ak by pretiekol, zmenší sa celý riadok (čísla aj veci).
-  function fitMath() {
-    var box = app.querySelector(".mcard .mq");
-    if (!box || !box.querySelector(".mrowq, .mpic.big")) return;
-    var ks = [1, .9, .8, .7, .62, .55, .48];
-    for (var i = 0; i < ks.length; i++) {
-      box.style.setProperty("--k", ks[i]);
-      var b = box.getBoundingClientRect(), fits = true;
-      box.querySelectorAll("*").forEach(function (e) {
-        var r = e.getBoundingClientRect();
-        if (r.width && (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) fits = false;
-      });
-      if (fits) break;
-    }
+  // Plocha príkladu pri počítaní (UX review 19. 12. 2026):
+  // - karta siaha presne po číselník, takže číselník je vždy celý na obrazovke (na výšku),
+  // - príklad má jednu veľkosť písma a pevné miesto hore, pomoc (veci) pribúda pod ním,
+  // - veci sú čo najväčšie, aby sa zmestili; v jednej jazde sa už nezväčšia (jedna veľkosť na jazdu).
+  var KS = [1.9, 1.75, 1.6, 1.45, 1.3, 1.18, 1.06, .96, .86, .76, .68, .6, .53, .47];
+  function mathFits(box) {
+    var b = box.getBoundingClientRect(), ok = true;
+    box.querySelectorAll("*").forEach(function (e) {
+      if (!ok) return;
+      var r = e.getBoundingClientRect();
+      if (r.width && (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1)) ok = false;
+    });
+    return ok;
   }
-  window.addEventListener("resize", function () { fitMath(); });
+  function fitMath() {
+    var box = app.querySelector(".mcard .mq.xq"), card = app.querySelector(".mcard"), pad = app.querySelector(".controls.mpad");
+    if (!box || !card) return;
+    var land = window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches;
+    card.style.height = "";
+    if (!land && pad) {
+      var top = card.getBoundingClientRect().top + window.scrollY, gap = pad.getBoundingClientRect().top - card.getBoundingClientRect().bottom;
+      card.style.height = Math.max(200, Math.floor(window.innerHeight - 10 - top - gap - pad.offsetHeight)) + "px";
+    }
+    if (S.kRide !== S.order) { S.kRide = S.order; S.kMax = KS[0]; }
+    var st = box.style, done = false;
+    st.setProperty("--ke", 1);
+    for (var e = 0; e < 3 && !done; e++) {
+      if (e) st.setProperty("--ke", [1, .82, .66][e]);
+      for (var i = 0; i < KS.length && !done; i++) {
+        if (KS[i] > S.kMax) continue;
+        for (var per = 6; per >= 1 && !done; per--) {
+          st.setProperty("--k", KS[i]); st.setProperty("--per", per);
+          if (!box.querySelector(".xg") || mathFits(box)) { done = true; if (box.querySelector(".xg") && !box.querySelector(".xcount") && !box.querySelector(".xt i")) S.kMax = KS[i]; }
+        }
+      }
+    }
+    if (!done) { st.setProperty("--k", KS[KS.length - 1]); st.setProperty("--per", 6); }
+  }
+  window.addEventListener("resize", function () { if (S.view === "play") { S.kRide = null; fitMath(); } });
+  // Skupina vecí: obyčajné, „out“ (ubudne, preškrtnuté), „gap“ (chýba, prázdne miesto), „add“ (doplnené, zelený rámik).
+  function things(cells, numbered, start) {
+    if (!cells.length) return '<span class="xg empty">0</span>';
+    var k = start || 0;
+    return '<span class="xg">' + cells.map(function (c) {
+      k++;
+      return '<span class="xt ' + c + '"><b>' + (c === "gap" ? "" : mThing()) + "</b>" + (numbered ? "<i>" + k + "</i>" : "") + "</span>";
+    }).join("") + "</span>";
+  }
+  // Príklad je hore číslami ako v knihe; pomoc (veci) stojí pod každým číslom, aby bolo vidno, čo k čomu patrí.
   function mathQuestion(item) {
     var q = item[2].q, tries = S.tries[S.pos] || 0, help = mathHelp(item) && q.op !== "load", nb = tries >= 2 || S.showAns;
     var box = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
-    function col(top, under) { return '<span class="mcol">' + top + (help && under ? under : "") + "</span>"; }
-    function num(x) { return '<span class="mbig">' + x + "</span>"; }
-    function sg(x) { return '<span class="mcol msg"><span class="mbig">' + x + "</span></span>"; }
-    var per = 3; // veci pod sebou po troch: väčšie a využijú výšku karty
-    function g(list, start) { return group(list, nb, start, per); }
-    var row = "";
-    if (q.op === "count") return '<div class="mpic">' + mathPicture(q, nb) + "</div>" + '<div class="meq">' + box + "</div>";
+    function num(x) { return '<span class="xn">' + x + "</span>"; }
+    function col(top, under) { return '<span class="xcol">' + top + (help && under ? under : "") + "</span>"; }
+    function sg(x) { return '<span class="xcol xs">' + num(x) + "</span>"; }
+    function g(list, start) { return things(list, nb, start); }
+    function eq(row) { return '<div class="xeq">' + row + "</div>"; }
+    function pic(html) { return '<div class="xpic">' + html + "</div>"; }
+    var plain = col(num(q.a)), wrap = function (h) { return '<div class="xwrap' + (help ? " helped" : "") + '">' + h + "</div>"; };
     if (q.op === "load") {
       var sel = S.load || [], max = mathMax(), cells = "";
       for (var i = 0; i < 10; i++) cells += '<button type="button" class="mslot' + (sel[i] ? " on" : "") + (i >= max ? " off" : "") + '" data-act="mslot" data-i="' + i + '"' + (i >= max ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + (sel[i] ? mThing() : "") + "</button>";
-      return '<div class="meq">' + num(q.n) + "</div>" + '<div class="mslots">' + cells + "</div>";
+      return '<div class="meq">' + '<span class="mbig">' + q.n + "</span></div>" + '<div class="mslots">' + cells + "</div>";
     }
-    if (q.op === "split") return '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + box + "</span></div>" +
-      '<div class="mpic big">' + (help ? mathPicture(q, nb) : "") + "</div>";
-    if (q.op === "compare") row = col(num(q.a), g(rep("", q.a))) + col(box) + col(num(q.b), g(rep("", q.b)));
-    else if (q.op === "plus") row = col(num(q.a), g(rep("", q.a))) + sg("+") + col(num(q.b), g(rep("", q.b), q.a)) + sg("=") + col(box);
-    // mínus: po prvej chybe veci pod oboma číslami (rozdiel si dieťa nájde samo), po druhej preškrtnuté po lopate
-    else if (q.op === "minus" && nb) return '<div class="meq">' + num(q.a + " − " + q.b + " =") + box + "</div>" +
-      '<div class="mpic big">' + group(rep("", q.a - q.b).concat(rep("out", q.b)), true, 0, 5) + "</div>"; // po lopate: jeden obrázok vycentrovaný pod celým príkladom
-    else if (q.op === "minus") row = col(num(q.a), g(rep("", q.a))) + sg("−") + col(num(q.b), g(rep("", q.b))) + sg("=") + col(box);
-    else if (q.op === "three") {
-      var at = 0;
+    if (q.op === "count") return wrap(pic('<span class="xcount">' + things(rep("", q.n), nb) + "</span>") + eq(col(box)));
+    if (q.op === "split") return wrap('<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + box + "</span></div>" +
+      (help ? pic(g(rep("", q.a)) + '<span class="xplus">+</span>' + g(rep(nb ? "add" : "gap", q.n - q.a), q.a)) : ""));
+    if (q.op === "compare") return wrap(eq(col(num(q.a), g(rep("", q.a))) + col(box) + col(num(q.b), g(rep("", q.b)))));
+    if (q.op === "plus") return wrap(eq(col(num(q.a), g(rep("", q.a))) + sg("+") + col(num(q.b), g(rep("", q.b), q.a)) + sg("=") + col(box)));
+    if (q.op === "minus") {
+      // po prvej chybe veci pod oboma číslami (rozdiel si dieťa nájde samo), po druhej jeden obrázok po lopate
+      if (nb) return wrap(eq(plain + sg("−") + col(num(q.b)) + sg("=") + col(box)) + pic(things(rep("", q.a - q.b).concat(rep("out", q.b)), true)));
+      return wrap(eq(col(num(q.a), g(rep("", q.a))) + sg("−") + col(num(q.b), g(rep("", q.b))) + sg("=") + col(box)));
+    }
+    if (q.op === "three" && nb) {
+      var plainRow = "", cells = [];
+      for (var m = 0; m < q.t.length; m += 2) {
+        if (m) plainRow += sg(q.t[m - 1]);
+        plainRow += col(num(q.t[m]));
+        if (q.t[m - 1] === "−") { // ubudne: preškrtnú sa posledné ešte nepreškrtnuté veci
+          for (var z = cells.length - 1, left = q.t[m]; z >= 0 && left; z--) if (!cells[z]) { cells[z] = "out"; left--; }
+        } else cells = cells.concat(rep("", q.t[m]));
+      }
+      return wrap(eq(plainRow + sg("=") + col(box)) + pic(things(cells, true)));
+    }
+    if (q.op === "three") {
+      var row = "", at = 0;
       for (var k = 0; k < q.t.length; k += 2) {
         if (k) row += sg(q.t[k - 1]);
         var minus = q.t[k - 1] === "−";
         row += col(num(q.t[k]), g(rep(minus && nb ? "out" : "", q.t[k]), minus ? 0 : at));
         at = minus ? at - q.t[k] : at + q.t[k]; // ďalšia skupina sa dopočítava od toho, čo práve zostalo
       }
-      row += sg("=") + col(box);
+      return wrap(eq(row + sg("=") + col(box)));
     }
-    else if (q.op === "missing") {
-      row = q.s === "+" ? col(num(q.a), g(rep("", q.a))) + sg("+") + col(box, g(rep("gap", q.c - q.a), q.a)) + sg("=") + col(num(q.c))
-        : col(num(q.a), g(rep("", q.a))) + sg("−") + col(box) + sg("=") + col(num(q.c), g(rep("", q.c)));
+    if (q.op === "missing") {
+      if (q.s === "+") return wrap(eq(col(num(q.a), g(rep("", q.a))) + sg("+") + col(box, g(rep(nb ? "add" : "gap", q.c - q.a), q.a)) + sg("=") + col(num(q.c))));
+      if (nb) return wrap(eq(plain + sg("−") + col(box) + sg("=") + col(num(q.c))) + pic(things(rep("", q.c).concat(rep("out", q.a - q.c)), true)));
+      return wrap(eq(col(num(q.a), g(rep("", q.a))) + sg("−") + col(box) + sg("=") + col(num(q.c), g(rep("", q.c)))));
     }
-    return '<div class="meq mrowq' + (help ? " helped" : "") + (q.op === "three" ? " many" : "") + '">' + row + "</div>";
+    return "";
   }
   function mathHint(item) {
     var q = item[2].q, u = L().ui, lv = L().levels[S.level];
@@ -1766,9 +1824,10 @@
     if (q.op === "compare") return '<div class="controls mpad mcmp3">' + key("<", "<") + key("=", "=") + key(">", ">") + "</div>";
     if (q.op === "load") return '<div class="controls mpad mone"><button type="button" class="ok" data-act="mload" aria-label="' + esc(t("ok")) + '">' + IC.yes + "</button></div>";
     // číselník 0 až 10 vždy na tom istom mieste; neprebrané čísla sú prázdne miesta
-    var keys = "";
-    for (var v = 0; v <= 10; v++) keys += nums.indexOf(v) >= 0 ? key(String(v), String(v)) : '<span class="mkey gap" aria-hidden="true"></span>';
-    return '<div class="controls mpad">' + keys + "</div>";
+    var keys = "", few = mathMax() <= 5;
+    // do päť: len prebrané čísla v jednom vycentrovanom rade; od šiestich celý číselník 0–10 na stálych miestach
+    for (var v = 0; v <= 10; v++) keys += nums.indexOf(v) >= 0 ? key(String(v), String(v)) : few ? "" : '<span class="mkey gap" aria-hidden="true"></span>';
+    return '<div class="controls mpad' + (few ? " mfew" : "") + '" style="--cols:' + (few ? nums.length : 6) + '">' + keys + "</div>";
   }
   function mathSay(item) {
     var q = item[2].q, w = L().ui.say;
@@ -1809,7 +1868,7 @@
       '<section class="card mcard">' +
       '<div class="mhead"><div class="eyebrow">' + esc(eyebrow) + '</div><span class="mfb-slot" id="mfb" aria-live="polite">' + fbHtml() + "</span></div>" +
       '<div class="note' + (S.say ? " say" : "") + '">' + esc(note) + "</div>" +
-      '<div class="mq" id="word">' + mathQuestion(item) + "</div>" +
+      '<div class="mq' + (item[2].q.op === "load" ? "" : " xq") + '" id="word">' + mathQuestion(item) + "</div>" +
       '<p class="hint mhint">' + (canSpeak ? '<button class="chip-btn" data-act="mspeak" aria-label="' + esc(t("listen")) + '">🔊</button> ' : "") + esc(mathHint(item)) + "</p>" +
       "</section>" +
       mathPad(item) +
@@ -1929,10 +1988,10 @@
       (stay || last ? "" : '<button class="btn ghost" data-act="again">' + esc(t("againRide")) + "</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button>" +
       "</div>" +
+      canDoHtml(lv) +
       (isB() ? collHtml(true) : "") +
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(trip(), st.length).i] || ""; })() })) + "</p>" +
-      routeHtml(trip() - 1) +
-      canDoHtml(lv) +
+      routeHtml(trip() - 1, true) +
       (R.on && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) : "") +
       (R.on ? (S.newSticker >= 0 ? "" :
         S.grewFrom >= 0 ? '<p class="new-sticker">' + esc(t("stickerGrew")) + "</p>" : "") + boardHtml(S.newSticker) : "") +
@@ -2104,6 +2163,18 @@
   }
   // Rozrobená jazda: kto odskočí na trať a vráti sa na ten istý level, pokračuje tam, kde prestal
   // (čítanie aj počítanie). Nová jazda len cez „Začít znovu“ dolu pod jazdou. Platí najviac 3 dni.
+  function openRide(id) {
+    var open = store.open || {}, pre = (isMath() ? "m" : "r") + "/" + store.lang + "/";
+    for (var k in open) {
+      if (k.indexOf(pre) !== 0) continue;
+      var parts = k.split("/"), o = open[k];
+      if (parts[2] === id && o && o.order && o.day && daysBetween(o.day, today()) <= 3) {
+        var a = Object.keys(o.done || {}).filter(function (x) { return o.done[x]; }).length;
+        if (a > 0 && a < o.order.length) return { a: a, b: o.order.length };
+      }
+    }
+    return null;
+  }
   function rideKey(lv, f) { return (isMath() ? "m" : "r") + "/" + store.lang + "/" + lv.id + "/" + (f >= 0 ? L().levels[f].id : ""); }
   function openLevel(i, fresh) {
     var p = pair(), f = -1;
@@ -2246,7 +2317,12 @@
     }
     else if (act === "reveal") { S.revealed = true; render(); }
     else if (act === "speak") speak((S.order[S.pos][2] || {}).vyslovnost || plain(S.order[S.pos]));
-    else if (act === "restart") resetLevel();
+    else if (act === "restart") {
+      // rozrobená jazda sa nestratí jedným ťuknutím: prvé ťuknutie sa spýta (R11, P23)
+      var done1 = S.order.some(function (_, i) { return S.done[i] || S.retry[i]; });
+      if (done1 && !b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "↺ " + t("restartSure"); return; }
+      resetLevel();
+    }
     else if (act === "again") openLevel(S.level);
     else if (act === "print") window.print();
     else if (act === "claim") { R.stickers = 0; R.partial = 0; R.claimed++; S.newSticker = -1; save(); render(); }
@@ -2384,6 +2460,7 @@
     $("s-route").value = ownStops();
     fillSettings();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    $("s-title").focus(); // nie pole s menom: bez žltého rámika a bez klávesnice na iPhone (P18)
   }
   $("s-wow").addEventListener("input", function () {
     store.wow = +this.value; showWow(); save();

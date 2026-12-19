@@ -62,7 +62,7 @@
   }
   function mathSample(types, N) { // ukážka na trati podľa čísla zo školy
     var a = Math.max(1, Math.ceil(N / 2)), b = N - a;
-    if (types[0] === "all") return a + " + " + b + " · " + N + " − ? = " + b;
+    if (types[0] === "all") return a + " + " + b + " · " + (N >= 4 ? N + " − ? = " + b : a + " + ? = " + N);
     return { count: "📦📦📦 → 3", compare: N + " > " + (N - 2 > 0 ? N - 2 : 1), plus: a + " + " + b + " = ?", minus: N + " − " + b + " = ?",
       split: N + " = " + a + " + ?", missing: a + " + ? = " + N, three: "1 + " + Math.max(0, a - 1) + " + " + b }[types[0]] || "";
   }
@@ -1462,6 +1462,12 @@
     else { renderWin(); moveVan(); }
     scrollRoute();
     fitMath();
+    // na šírku: pri príchode na trať posunúť tak, aby bolo vidno level „Jedeme sem“ (rozhodol rodič 19. 12. 2026)
+    if (S.view === "map" && S.lastView !== "map" && window.matchMedia("(orientation: landscape) and (max-height: 540px)").matches) {
+      var nx = app.querySelector(".station.next");
+      if (nx && nx.getBoundingClientRect().bottom > window.innerHeight) window.scrollTo(0, Math.max(0, nx.getBoundingClientRect().top + window.scrollY - 70));
+    }
+    S.lastView = S.view;
     tell("render");
   }
 
@@ -1574,6 +1580,8 @@
         var look = i === fi ? "firm" : passedLv ? "known" : "white"; // čo trať práve ukazuje: žltý, zelený alebo biely level
         
         var rides = empty || !n ? "" : '<span class="rides">' + esc(t("ridesN", { n: n })) + "</span>";
+        var half = empty ? null : openRide(lv.id); // rozrobená jazda: nenápadná sivá značka (rozhodol rodič 19. 12. 2026)
+        if (half) rides += '<span class="rides half">' + esc(t("halfRide", { a: half.a, b: half.b })) + "</span>";
         // ⋯ je pri každom leveli rovnaké (aj pri hotovom), kvačka je len značka v riadku
         var check = done1 ? '<span class="done-ok" aria-hidden="true">✓</span>' : "";
         var menu = empty ? "" : '<button type="button" class="lv-mark" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">⋯</button>' +
@@ -1609,7 +1617,10 @@
       if (big && type !== "compare" && /(^|[^0-9])0([^0-9]|$)/.test(key)) focus = false;
       out.push([key, null, { temy: ["zaklad"], narocnost: focus ? 2 : 1, q: q, type: type, focus: !!focus }]);
     }
-    var has = function (t) { return lv.types.indexOf(t) >= 0; }, a, b, c;
+    var from = {};
+    window.CONTENT[store.lang].math.levels.forEach(function (x) { if (x.types.length <= 2) x.types.forEach(function (ty) { if (!(ty in from)) from[ty] = x.from; }); });
+    var has = function (t) { return lv.types.indexOf(t) >= 0 && (!(t in from) || mathTaught(from[t])); }, a, b, c;
+    var minusOk = mathTaught(from.minus != null ? from.minus : 4); // mínus až keď ho kniha brala (u Matýska od štvorky)
     for (a = 0; a <= n; a++) {
       if (has("count") && a >= 1 && ok(a)) add("k" + a, "count", { n: a, ans: a }, a === n);
       if (has("load") && a >= 1 && ok(a)) add("l" + a, "load", { n: a, ans: a }, a === n);
@@ -1622,7 +1633,7 @@
           add(a + "-" + b, "minus", { a: a, b: b, ans: a - b }, !big || a >= n - 1);
         if (has("missing") && a >= 1 && b >= lo && ok(a + b) && a + b >= 2) {
           add(a + "+?=" + (a + b), "missing", { a: a, s: "+", c: a + b, ans: b }, !big || a + b === n);
-          if (b >= 1 && a + b >= 3) add((a + b) + "-?=" + a, "missing", { a: a + b, s: "−", c: a, ans: b }, !big || a + b === n);
+          if (minusOk && b >= 1 && a + b >= 3) add((a + b) + "-?=" + a, "missing", { a: a + b, s: "−", c: a, ans: b }, !big || a + b === n);
         }
         if (has("split") && a >= 1 && b >= (zero ? 0 : 1) && ok(a + b) && a + b >= 2)
           add((a + b) + "=" + a + "+?", "split", { n: a + b, a: a, ans: b }, !big || a + b === n);
@@ -1630,8 +1641,8 @@
           var z = (a === 0) + (b === 0) + (c === 0);
           if (z > (zero ? 1 : 0)) continue;
           if (ok(a + b + c)) add(a + "+" + b + "+" + c, "three", { t: [a, "+", b, "+", c], ans: a + b + c }, !big || a + b + c >= n - 1);
-          if (n >= 8 && c >= 1 && ok(a + b) && ok(a + b - c) && a + b - c >= 0) add(a + "+" + b + "-" + c, "three", { t: [a, "+", b, "−", c], ans: a + b - c }, a + b >= n - 1);
-          if (n >= 8 && b >= 1 && a - b >= 0 && ok(a) && ok(a - b + c)) add(a + "-" + b + "+" + c, "three", { t: [a, "−", b, "+", c], ans: a - b + c }, a >= n - 1);
+          if (minusOk && n >= 8 && c >= 1 && ok(a + b) && ok(a + b - c) && a + b - c >= 0) add(a + "+" + b + "-" + c, "three", { t: [a, "+", b, "−", c], ans: a + b - c }, a + b >= n - 1);
+          if (minusOk && n >= 8 && b >= 1 && a - b >= 0 && ok(a) && ok(a - b + c)) add(a + "-" + b + "+" + c, "three", { t: [a, "−", b, "+", c], ans: a - b + c }, a >= n - 1);
         }
       }
     }
@@ -2152,6 +2163,18 @@
   }
   // Rozrobená jazda: kto odskočí na trať a vráti sa na ten istý level, pokračuje tam, kde prestal
   // (čítanie aj počítanie). Nová jazda len cez „Začít znovu“ dolu pod jazdou. Platí najviac 3 dni.
+  function openRide(id) {
+    var open = store.open || {}, pre = (isMath() ? "m" : "r") + "/" + store.lang + "/";
+    for (var k in open) {
+      if (k.indexOf(pre) !== 0) continue;
+      var parts = k.split("/"), o = open[k];
+      if (parts[2] === id && o && o.order && o.day && daysBetween(o.day, today()) <= 3) {
+        var a = Object.keys(o.done || {}).filter(function (x) { return o.done[x]; }).length;
+        if (a > 0 && a < o.order.length) return { a: a, b: o.order.length };
+      }
+    }
+    return null;
+  }
   function rideKey(lv, f) { return (isMath() ? "m" : "r") + "/" + store.lang + "/" + lv.id + "/" + (f >= 0 ? L().levels[f].id : ""); }
   function openLevel(i, fresh) {
     var p = pair(), f = -1;
