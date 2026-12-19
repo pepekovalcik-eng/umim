@@ -1449,14 +1449,32 @@
     if (!r || r.scrollWidth <= r.clientWidth + 2) return;
     r.scrollLeft = ((+r.dataset.x + 50) / 1100) * svg.clientWidth - r.clientWidth / 2;
   }
+  var winScroll = 0;
   function moveVan() { // po vykreslení víťaznej obrazovky dodávka prejde na novú zastávku
     var v = document.querySelector(".route .van");
     if (!v) return;
     var look = routeT().look;
-    setTimeout(function () {
+    function go() {
+      if (!v.isConnected) return;
       v.style.transform = "translate(" + v.dataset.x + "px," + v.dataset.y + "px)";
       sfx(look === "trail" ? hooves(0, 1.5, 0.55) : look === "magic" ? sparkle(0) : look === "air" ? [["noise", 0, 1.6, 500, 1500, 0.5]] : look === "rail" ? [["horn", 0, 0.5, [622, 740, 932], 0.4]] : [["horn", 0, 0.18, [392, 494], 0.4]]);
-    }, 700);
+    }
+    // Rodič 19. 12. 2026: po „Super!“ sa obrazovka sama posunie k trase a až tam vozidlo popojde,
+    // aby to bolo vidieť bez posúvania prstom.
+    var userMoved = false, mark = function () { userMoved = true; };
+    addEventListener("touchmove", mark, { once: true, passive: true }); addEventListener("wheel", mark, { once: true, passive: true });
+    setTimeout(function () {
+      removeEventListener("touchmove", mark); removeEventListener("wheel", mark);
+      if (S.view !== "win" || !v.isConnected) return;
+      var route = v.closest(".route"), aim = route.querySelector(".stopg.cur") || v, r = aim.getBoundingClientRect();
+      if (userMoved || (r.top >= innerHeight * 0.15 && r.bottom <= innerHeight * 0.7)) return go(); // rodič posúva sám, alebo je zastávka už na očiach
+      if (route.getBoundingClientRect().height <= innerHeight - 20) aim = route; // celá trasa sa zmestí: ukáž ju celú
+      var done = false, once = function () { if (done) return; done = true; winScroll = 0; removeEventListener("scrollend", once); if (S.view === "win") setTimeout(go, 150); };
+      winScroll = 1;
+      addEventListener("scrollend", once); // vozidlo sa pohne, až keď posun dobehne
+      aim.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+      setTimeout(once, calm ? 100 : 1100);
+    }, 1800);
   }
   function canDoHtml(lv) {
     var line = (L().ui.canDo || {})[lv.base || lv.id];
@@ -1500,6 +1518,12 @@
     else if (S.view === "map") renderMap();
     else if (S.view === "play") renderPlay();
     else { renderWin(); moveVan(); }
+    // Rozbehnutý posun víťaznej obrazovky nesmie dobehnúť na ďalšej obrazovke.
+    if (S.view !== "win" && (winScroll || S.lastView === "win")) { // z víťaznej obrazovky vždy začať hore
+      winScroll = 0;
+      var top = function () { window.scrollTo({ top: 0, behavior: "instant" }); };
+      top(); setTimeout(top, 60); setTimeout(top, 250); // plynulý posun v prehliadači môže ešte chvíľu dobiehať
+    }
     scrollRoute();
     fitMath();
     // na šírku: pri príchode na trať posunúť tak, aby bolo vidno level „Jedeme sem“ (rozhodol rodič 19. 12. 2026)
@@ -2032,6 +2056,10 @@
       (isB() ? collHtml(true) : "") +
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(trip(), st.length).i] || ""; })() })) + "</p>" +
       routeHtml(trip() - 1, true) +
+      // po posune k trase sú horné tlačidlá mimo obrazovky: hlavné tlačidlo ešte raz pod trasou
+      '<div class="actions after-route">' + (stay || last ? '<button class="btn primary" data-act="again">' + esc(t("againRide")) + " →</button>"
+        : '<button class="btn primary" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
+      '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button></div>" +
       (R.on && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) : "") +
       (R.on ? (S.newSticker >= 0 ? "" :
         S.grewFrom >= 0 ? '<p class="new-sticker">' + esc(t("stickerGrew")) + "</p>" : "") + boardHtml(S.newSticker) : "") +
