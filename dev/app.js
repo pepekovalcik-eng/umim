@@ -22,7 +22,7 @@
   (function () { // doplň chýbajúce polia režimu odmien zo staršej uloženej verzie
     var d = { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0 };
     for (var k in d) if (store.rewards[k] === undefined) store.rewards[k] = d[k];
-    if (store.rewards.v !== 2) { store.rewards.v = 2; store.rewards.per = 10; store.rewards.partial = 0; save(); } // nová predvolená hodnota: 10 jázd na nálepku
+    if (store.rewards.v !== 2) { store.rewards.v = 2; store.rewards.per = 10; store.rewards.partial = 0; if (!isNew) save(); } // nová predvolená hodnota: 10 jázd na nálepku
   })();
 
   function save() {
@@ -2046,6 +2046,7 @@
   });
 
   migrateMemory();
-  if (isNew) S.view = "welcome";
+  // Bez mena (nový prehliadač, alebo staršia chyba uložila prázdne meno): najprv uvítanie, postup ostane.
+  if (isNew || !store.name) S.view = "welcome";
   render();
 })();
