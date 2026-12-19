@@ -1478,7 +1478,7 @@
   var TAGS = { learning: "", good: "stGood", check: "stCheck", star: "stStar", again: "stAgain" };
   // Ručné nastavenie levelu rodičom: na trati (⋯ pri leveli) aj v nastaveniach.
   // Ponuka ⋯ pri leveli: tri farby ako na trati. Biely = ešte nehotový, žltý = utvrdzujeme, zelený = umí.
-  var LV_COLORS = [["white", "sPractice", ""], ["firm", "sFirm", "↻"], ["known", "sKnown", "✓"]];
+  var LV_COLORS = [["white", "sLearn", ""], ["firm", "sFirm", "↻"], ["known", "sKnown", "✓"]];
   var TRY_NEXT = 10; // po toľkých jazdách levelu trať navrhne pridať ďalší level
   function setLevel(id, v) {
     // Utvrdzuje sa vždy len jeden level: nové „Utvrzujeme“ zruší to staré.
@@ -1529,7 +1529,7 @@
         var check = done1 ? '<span class="done-ok" aria-hidden="true">✓</span>' : "";
         var menu = empty ? "" : '<button type="button" class="lv-mark" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">⋯</button>' +
           (S.lvMenu === i ? '<div class="lv-pick" data-lv="' + esc(lv.id) + '">' + LV_COLORS.map(function (o) {
-            return '<button type="button" class="sw sw-' + o[0] + '" data-act="lvPick" data-v="' + o[0] + '" aria-label="' + esc(t(o[1])) + '" aria-pressed="' + (o[0] === look) + '">' + o[2] + "</button>";
+            return '<button type="button" class="sw sw-' + o[0] + '" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === look) + '"><span class="dot" aria-hidden="true">' + o[2] + '</span><span class="sw-l">' + esc(t(o[1])) + "</span></button>";
           }).join("") + "</div>" : "");
         return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + ((passedLv || empty) && i !== nextIdx && i !== fi && i !== li ? " compact" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +
           '<span class="num">' + (i + 1) + "</span>" +

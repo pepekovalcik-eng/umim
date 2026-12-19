@@ -624,3 +624,16 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 @media (max-width: 420px) { .lv-pick { margin-left: auto; } }
 /* kvôli otvorenej ponuke: ⋯ pri nízkom riadku stojí pri riadku, nie v strede celej položky */
 .st-li:has(.station.compact) .lv-mark { top: 10px; transform: none; }
+
+/* ponuka ⋯: menšie farebné krúžky a pod každým krátky popis, aby bolo jasné, čo znamená */
+.lv-pick { gap: 4px; padding: 8px 8px; border-radius: 20px; }
+.lv-pick .sw { width: auto; min-width: 84px; height: auto; border: 0; border-radius: 14px; background: transparent; padding: 6px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 1rem; outline: 0; }
+.lv-pick .sw[aria-pressed="true"] { background: var(--sky); outline: 0; }
+.lv-pick .sw .dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; font-weight: 800; border: 3px solid var(--line); background: #fff; }
+.lv-pick .sw-firm .dot { background: #fff3c9; border-color: #e6c75a; color: #9a7a12; }
+.lv-pick .sw-known .dot { background: #e3f4ea; border-color: var(--green); color: var(--green); }
+.lv-pick .sw[aria-pressed="true"] .dot { box-shadow: 0 0 0 3px var(--blue); }
+.lv-pick .sw-l { font-size: .72rem; font-weight: 800; color: var(--muted); line-height: 1.1; white-space: nowrap; }
+.lv-pick .sw[aria-pressed="true"] .sw-l { color: var(--blue); }
+.lv-pick .sw-firm, .lv-pick .sw-known, .lv-pick .sw-white { background: transparent; }
+.lv-pick .sw-firm[aria-pressed="true"], .lv-pick .sw-known[aria-pressed="true"], .lv-pick .sw-white[aria-pressed="true"] { background: var(--sky); }
