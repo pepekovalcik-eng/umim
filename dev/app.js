@@ -1576,7 +1576,7 @@
         // ⋯ je pri každom leveli rovnaké (aj pri hotovom), kvačka je len značka v riadku
         var check = done1 ? '<span class="done-ok" aria-hidden="true">✓</span>' : "";
         var menu = empty ? "" : '<button type="button" class="lv-mark" data-act="lvMenu" data-i="' + i + '" aria-label="' + esc(t("sLevels")) + '" aria-expanded="' + (S.lvMenu === i) + '">⋯</button>' +
-          (S.lvMenu === i ? '<div class="lv-pick" data-lv="' + esc(lv.id) + '">' + LV_COLORS.map(function (o) {
+          (S.lvMenu === i ? '<div class="lv-pick" data-lv="' + esc(lv.id) + '"><span class="lv-pick-t">' + esc(t("lvAsk")) + "</span>" + LV_COLORS.map(function (o) {
             return '<button type="button" class="sw sw-' + o[0] + '" data-act="lvPick" data-v="' + o[0] + '" aria-pressed="' + (o[0] === look) + '"><span class="dot" aria-hidden="true">' + o[2] + '</span><span class="sw-l">' + esc(t(o[1])) + "</span></button>";
           }).join("") + "</div>" : "");
         return '<li class="st-li"><button class="station' + (star ? " done" : "") + (passedLv ? " passed" : "") + ((passedLv || empty) && i !== nextIdx && i !== fi && i !== li ? " compact" : "") + (empty ? " empty" : "") + (i === nextIdx ? " next" : "") + (i === fi ? " firm" : "") + '" data-act="open" data-i="' + i + '"' + (empty ? " disabled" : "") + ">" +

@@ -748,3 +748,24 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .mquick-list button { min-height: 44px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--ink); }
 .mquick-list button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .mquick-list button.wide { grid-column: span 2; font-size: 1rem; }
+
+/* ---------- ponuka ⋯ pri leveli (v3): bublina presne pod kartou, tri rovnaké farebné voľby ---------- */
+.st-li .lv-pick { position: relative; margin: 10px 0 2px; width: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding: 10px; border-radius: 22px; background: var(--paper); box-shadow: 0 4px 0 var(--line), 0 0 0 2px var(--line) inset; }
+.st-li .lv-pick::before { content: ""; position: absolute; top: -9px; right: 30px; width: 16px; height: 16px; background: var(--paper);
+  transform: rotate(45deg); border-radius: 3px; box-shadow: -2px -2px 0 0 var(--line); }
+.st-li .lv-pick-t { grid-column: 1 / -1; font-size: .78rem; font-weight: 800; color: var(--muted); letter-spacing: .06em; text-align: center; }
+.st-li .lv-pick .sw { min-width: 0; min-height: 76px; padding: 10px 4px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: 3px solid transparent; outline: 0; box-shadow: none; }
+.st-li .lv-pick .sw-white, .st-li .lv-pick .sw-white[aria-pressed="true"] { background: #f2f5fb; }
+.st-li .lv-pick .sw-firm, .st-li .lv-pick .sw-firm[aria-pressed="true"] { background: #fff6d6; }
+.st-li .lv-pick .sw-known, .st-li .lv-pick .sw-known[aria-pressed="true"] { background: #e6f5ec; }
+.st-li .lv-pick .sw .dot { width: 30px; height: 30px; font-size: .95rem; box-shadow: none; }
+.st-li .lv-pick .sw-white .dot { border-color: #b9c3d6; }
+.st-li .lv-pick .sw-l { font-size: .74rem; color: var(--ink); white-space: normal; text-align: center; }
+.st-li .lv-pick .sw[aria-pressed="true"] .dot { box-shadow: none; }
+.st-li .lv-pick .sw-white[aria-pressed="true"] { border-color: var(--blue); }
+.st-li .lv-pick .sw-firm[aria-pressed="true"] { border-color: #d9a91a; }
+.st-li .lv-pick .sw-known[aria-pressed="true"] { border-color: var(--green); }
+.st-li .lv-pick .sw[aria-pressed="true"] .sw-l { color: var(--ink); }
+.st-li .lv-pick .sw:active { transform: translateY(2px); }
