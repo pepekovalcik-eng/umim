@@ -43,6 +43,13 @@
   var me = {}, user = null, fb = null, timer = 0, busy = false, asking = false, checked = false;
   try { me = JSON.parse(read(MINE) || "{}") || {}; } catch (e) { /* nic */ }
   function keep() { write(MINE, JSON.stringify(me)); }
+  // Prihlásenie Firebase je spoločné pre celú adresu skolajede.cz (hlavná aj /dev/), záznam o ňom má každá zvlášť.
+  function signedHere() {
+    if (me.uid || me.signed) return true;
+    return ["vlacek-v1-ucet", "skolajede-dev-ucet"].some(function (k) {
+      try { var o = JSON.parse(read(k) || "{}") || {}; return !!(o.uid || o.signed); } catch (e) { return false; }
+    });
+  }
 
   function load() {
     if (!fb) fb = Promise.all([import(SDK + "app.js"), import(SDK + "auth.js"), import(SDK + "firestore-lite.js")]).then(function (m) {
@@ -139,7 +146,7 @@
   }
   function account() {
     // ťuknutie skôr, než Firebase potvrdí prihlásenie: počká sa naň (inak by sa ukázalo prihlásenie hosťa)
-    if (!user && !checked && me.uid) return load().then(function (f) { return f.auth.authStateReady().then(function () { user = f.auth.currentUser; checked = true; place(); account(); }); }).catch(signInForm);
+    if (!user && !checked && signedHere()) return load().then(function (f) { return f.auth.authStateReady().then(function () { user = f.auth.currentUser; checked = true; place(); account(); }); }).catch(signInForm);
     if (!user) return signInForm();
     open(function (b) {
       b.appendChild(el("p", "ucet-plain", t("on", { m: user.email || "" })));
@@ -188,7 +195,8 @@
     var bar = document.querySelector("#app.view-home .topbar");
     if (!bar || bar.querySelector(".ucet-badge")) return;
     // Kým Firebase neodpovie, ukáže sa rovno posledný prihlásený e-mail z tohto prehliadača (nečaká sa na sieť).
-    var mail = user ? user.email : !checked && me.uid && me.mail ? me.mail : "";
+    var was = me.signed === undefined ? me.uid : me.signed; // "" = naposledy odhlásený
+    var mail = user ? user.email : !checked && was && me.mail ? me.mail : "";
     var b = el("button", "icon-btn ucet-badge" + (mail || user ? " on" : "")); b.type = "button";
     b.setAttribute("aria-label", mail || user ? t("on", { m: mail || "" }) : t("guest"));
     if (mail || user) b.textContent = (mail || "?").charAt(0).toUpperCase();
@@ -211,7 +219,10 @@
   function later() { if (user) { clearTimeout(timer); timer = setTimeout(sync, 3000); } }
   document.addEventListener("visibilitychange", function () { if (user && (!document.hidden || read(KEY) !== me.copy)) sync(); });
 
-  function watch() { load().then(function (f) { f.a.onAuthStateChanged(f.auth, function (u) { user = u; checked = true; place(); if (u) sync(); }); }).catch(function () { /* offline */ }); }
+  function watch() { load().then(function (f) { f.a.onAuthStateChanged(f.auth, function (u) {
+    // me.signed = kto je v tomto prehliadači prihlásený, aj keď sa postup ešte nezladil (napr. čaká sa na voľbu rodiča)
+    user = u; checked = true; if (u) { me.signed = u.uid; me.mail = u.email; } else me.signed = ""; keep(); place(); if (u) sync();
+  }); }).catch(function () { /* offline */ }); }
   place();
   var href = location.href;
   if (/[?&]mode=signIn/.test(href) && /[?&]oobCode=/.test(href)) { // príchod z odkazu v e-maile
@@ -223,6 +234,6 @@
       open(function (b) { b.appendChild(el("p", "", t("working"))); });
       enter(me.mail).catch(function (e) { open(function (b) { b.appendChild(el("p", "", fail(e))); button(t("send"), "primary", signInForm); closer(); }); });
     } else mailForm(t("again"), t("confirm"), enter);
-  } else if (me.uid) watch();
+  } else if (signedHere()) watch();
   else if (!me.seen && document.querySelector("#app.view-welcome")) firstVisit();
 })();
