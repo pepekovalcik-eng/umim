@@ -244,7 +244,7 @@
   }
   function passed(st) { return st === "good" || st === "check" || st === "star" || st === "again"; }
   // Kam ďalej: najprv kontrola alebo zopakovanie (raz za deň), potom prvý level, ktorý sa ešte učí.
-  // Utvrdzovaný level sa necvičí zvlášť: je primiešaný do jázd nového levelu.
+  // Utvrdzovaný level sa jazdí ťuknutím naň: k jeho položkám sa primieša vyšší level.
   function nextLevelIdx() {
     var levels = L().levels, due = -1, p = pair(), learn = p ? p.n : -1, firm = p ? p.f : -1;
     if (!p) levels.forEach(function (lv, i) { if (learn < 0 && levelInfo(lv).state === "learning") learn = i; });
@@ -340,7 +340,7 @@
   }
 
   // ---------- zvuk ----------
-  var actx = null;
+  var actx = null, audioStale = false;
   function tone(freq, start, dur, type, to) {
     var o = actx.createOscillator(), g = actx.createGain();
     o.type = type || "triangle";
@@ -360,15 +360,34 @@
     } catch (e) { /* zvuk není k dispozici */ }
   }
   var master = null, noiseBuf = null;
-  function wakeAudio() {
-    if (!actx) {
-      // iPhone: zvuk appky hrá aj pri stlmenom zvonení (vypína sa v nastaveniach appky)
-      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* nic */ }
-      actx = new (window.AudioContext || window.webkitAudioContext)();
-      setupAudio(actx);
-    }
-    if (actx.state !== "running") actx.resume();
+  // iPhone občas zvuk „uspí“ (zamknutie, hovor, iná appka, dlhé ticho) a stav ostane prerušený.
+  // Pri každom ťuknutí ho preto zobudíme; keď sa nezobudí, vytvoríme zvuk nanovo, aby netrebalo obnoviť stránku.
+  function newAudio() {
+    try { if (actx && actx.state !== "closed") actx.close(); } catch (e) { /* nic */ }
+    // iPhone: zvuk appky hrá aj pri stlmenom zvonení (vypína sa v nastaveniach appky)
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* nic */ }
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    setupAudio(actx);
+    try { // krátke ticho počas ťuknutia odomkne zvuk na iPhone
+      var b = actx.createBufferSource(); b.buffer = actx.createBuffer(1, 1, 22050); b.connect(actx.destination); b.start(0);
+    } catch (e) { /* nic */ }
   }
+  function wakeAudio() {
+    // Nový zvuk sa dá vytvoriť len počas ťuknutia, preto zaseknutý sa vymení až pri ďalšom ťuknutí.
+    if (!actx || actx.state === "closed" || audioStale) { audioStale = false; newAudio(); }
+    if (actx.state === "running") return;
+    var c = actx, p = null;
+    try { p = c.resume(); } catch (e) { /* nic */ }
+    if (p && p.catch) p.catch(function () { if (actx === c) audioStale = true; });
+    setTimeout(function () { if (actx === c && c.state !== "running") audioStale = true; }, 400);
+  }
+  function unlockAudio() {
+    if (!store.sound) return;
+    try { wakeAudio(); } catch (e) { /* nic */ }
+    try { if (canSpeak && speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { /* nic */ }
+  }
+  document.addEventListener("touchend", unlockAudio, true);
+  document.addEventListener("pointerdown", unlockAudio, true);
   function setupAudio(c) { // kompresor drží hlasné zvuky pokope, aby nepraskali
     master = c.createDynamicsCompressor();
     master.threshold.value = -14; master.ratio.value = 8;
@@ -488,7 +507,7 @@
     try {
       var u = new SpeechSynthesisUtterance(text);
       u.lang = L().speech; u.rate = 0.75;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      speechSynthesis.cancel(); if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u);
     } catch (e) { /* nic */ }
   }
 
@@ -1881,7 +1900,7 @@
     app.innerHTML =
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
-      "<h1>" + (S.level + 1) + ". " + esc(lv.title) + "</h1>" +
+      "<h1>" + rideTitle(lv) + "</h1>" +
       '<span class="count">' + (R.on && !isB() && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
@@ -1965,7 +1984,7 @@
     app.innerHTML =
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
-      "<h1>" + (S.level + 1) + ". " + esc(lv.title) + "</h1>" +
+      "<h1>" + rideTitle(lv) + "</h1>" +
       '<span class="count">' + (R.on && !isB() && R.stickers < R.goal ? stickerHtml(stickerAt(R.stickers), rideFraction(), "mini") : "") + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
@@ -2077,23 +2096,9 @@
   // Na zopakovanie: pár slov zo starších zvládnutých Levelov, najdlhšie nevidené ako prvé.
   var REVIEW = 3;
   function reviewN() { return isMath() ? 2 : REVIEW; }
-  function reviewWords(i) {
-    var out = [], d = today();
-    // Počítanie opakuje len predchádzajúce číslo a jeho hlavné príklady, nie najľahšie z úplného začiatku.
-    L().levels.slice(isMath() ? Math.max(0, i - 1) : 0, i).forEach(function (lv) {
-      if (!usesDict(lv) || !passed(levelInfo(lv).state)) return;
-      levelItems(lv).forEach(function (it) {
-        if (lv.gen === "math" && !it[2].focus) return;
-        var r = itemRec(lv.id, it[0]);
-        if (r && r[0][r[0].length - 1] === d) return;
-        var meta = {}; for (var k in it[2]) meta[k] = it[2][k];
-        meta.review = true; meta.lvl = lv.id;
-        out.push([r ? (r[1] ? "0" : r[0][r[0].length - 1] || "0") : "9", [it[0], it[1], meta]]);
-      });
-    });
-    return shuffle(out).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; })
-      .slice(0, reviewN()).map(function (x) { return x[1]; });
-  }
+  // Rodič 19. 12. 2026: do jazdy nepatrí nič z nižšieho levelu; staršie levely opakuje kontrola cez „Pokračovat“.
+  function reviewWords() { return []; }
+
   // Ochutnávky až keď posledná jazda Levelu dopadla aspoň na 85 % na prvý pokus.
   function rideStats(levelId) {
     var r = store.rides[store.lang] || (store.rides[store.lang] = {});
@@ -2189,7 +2194,7 @@
     for (var k in open) {
       if (k.indexOf(pre) !== 0) continue;
       var parts = k.split("/"), o = open[k];
-      if (parts[2] === id && o && o.order && o.day && daysBetween(o.day, today()) <= 3) {
+      if ((parts[3] || parts[2]) === id && o && o.order && o.day && daysBetween(o.day, today()) <= 3) {
         var a = Object.keys(o.done || {}).filter(function (x) { return o.done[x]; }).length;
         if (a > 0 && a < o.order.length) return { a: a, b: o.order.length };
       }
@@ -2198,15 +2203,14 @@
   }
   function rideKey(lv, f) { return (isMath() ? "m" : "r") + "/" + store.lang + "/" + lv.id + "/" + (f >= 0 ? L().levels[f].id : ""); }
   function openLevel(i, fresh) {
-    var p = pair(), f = -1;
-    // Utvrdzovaný aj nový level spustia tú istú zmiešanú jazdu.
-    if (p && (i === p.f || i === p.n)) { i = p.n; f = p.f; }
-    // Level, ktorý už ide, sa opakuje so slovami z najbližšieho vyššieho levelu, v pomere z nastavení.
-    else if (passed(levelInfo(L().levels[i]).state)) {
+    var f = -1, tapped = i;
+    // Jazda levelu má len jeho položky (rozhodol rodič 19. 12. 2026: nikdy sa nemieša s nižším levelom).
+    // Keď level už ide (sám alebo „Utvrzujeme“), primieša sa k nemu najbližší vyšší level v pomere z nastavení.
+    if (passed(levelInfo(L().levels[i]).state)) {
       for (var j = i + 1; j < L().levels.length; j++) if (levelItems(L().levels[j]).length) { f = i; i = j; break; }
     }
     var lv = L().levels[i];
-    S.level = i; S.retry = {}; S.done = {}; S.missed = {}; S.tries = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
+    S.level = i; S.from = tapped; S.mixOf = f; S.retry = {}; S.done = {}; S.missed = {}; S.tries = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
     var key = rideKey(lv, f), open = store.open || (store.open = {}), was = open[key];
     function old(o) { return !o || !o.day || daysBetween(o.day, today()) > 3; }
     for (var k in open) if (old(open[k])) delete open[k];
@@ -2227,8 +2231,13 @@
     S.rideKey = key; open[key] = { day: today(), order: S.order, done: S.done, missed: S.missed, retry: S.retry, tries: S.tries, pos: 0, ok: 0 };
     goTo(0);
   }
+  // Názov jazdy: zmiešaná jazda nesie názov levelu, na ktorý sa ťuklo, a číslo primiešaného („2. Slabiky + 3.“).
+  function rideTitle(lv) {
+    var f = S.mixOf;
+    return f >= 0 ? (f + 1) + ". " + esc(L().levels[f].title) + " + " + (S.level + 1) + "." : (S.level + 1) + ". " + esc(lv.title);
+  }
   function itemLevel(item) { return (item[2] && item[2].lvl) || L().levels[S.level].id; }
-  function resetLevel() { if (store.open) delete store.open[S.rideKey]; openLevel(S.level, true); } // „Začít znovu“: nová jazda, nič sa nemaže
+  function resetLevel() { if (store.open) delete store.open[S.rideKey]; openLevel(S.from != null ? S.from : S.level, true); } // „Začít znovu“: nová jazda, nič sa nemaže
   function advance() {
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
     if (nxt < 0) {
