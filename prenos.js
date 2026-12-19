@@ -5,6 +5,7 @@
   "use strict";
   var KEY = "vlacek-v1", MARK = "#prenos=";
   if (location.hostname === "skolajede.cz") window.PRENOS_URL = "https://pepekovalcik-eng.github.io/vlacek/";
+  fromDev();
   if (location.hash.indexOf(MARK) !== 0) return;
   var raw = location.hash.slice(MARK.length);
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* nic */ }
@@ -24,9 +25,20 @@
   function hasProgress(s) { // dokončené jazdy alebo zvládnuté slová
     if (!s) return false;
     if (s.days && s.days.length) return true;
+    if (Object.keys(s.log || {}).some(function (l) { return Object.keys(s.log[l] || {}).some(function (k) { return ((s.log[l][k] || {}).days || []).length > 0; }); })) return true;
     return Object.keys(s.progress || {}).some(function (l) {
       return Object.keys(s.progress[l] || {}).some(function (k) { return (s.progress[l][k] || []).length > 0; });
     });
+  }
+  // Jednorazovo: kto čítal na skúšobnej verzii /dev/ (rovnaká adresa, iné úložisko), dostane ten postup aj sem,
+  // ak tu ešte nič neprečítal (rodič 19. 12. 2026: všetko sa robí na hlavnej adrese). Hotový postup sa neprepíše.
+  function fromDev() {
+    try {
+      if (localStorage.getItem(KEY + "-zdev")) return;
+      var dev = localStorage.getItem("skolajede-dev"), here = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (!dev || !hasProgress(JSON.parse(dev)) || hasProgress(here)) return;
+      localStorage.setItem(KEY, dev); localStorage.setItem(KEY + "-zdev", "1");
+    } catch (e) { /* nic */ }
   }
   try {
     if (hasProgress(JSON.parse(localStorage.getItem(KEY) || "null"))) return; // hotový postup nikdy neprepísať
