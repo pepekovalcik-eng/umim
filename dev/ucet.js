@@ -230,10 +230,15 @@
     var enter = function (m) {
       return load().then(function (f) { return f.a.signInWithEmailLink(f.auth, m, href); }).then(function () { me.mail = m; keep(); ev("ucet-prihlasen"); if (dlg.open) dlg.close(); watch(); });
     };
-    if (me.mail) {
-      open(function (b) { b.appendChild(el("p", "", t("working"))); });
-      enter(me.mail).catch(function (e) { open(function (b) { b.appendChild(el("p", "", fail(e))); button(t("send"), "primary", signInForm); closer(); }); });
-    } else mailForm(t("again"), t("confirm"), enter);
+    // Rodič často otvára appku znova tým istým odkazom z e-mailu. Kto je už prihlásený, okno nevidí:
+    // starý odkaz sa ticho ignoruje (inak by hlásil „odkaz už neplatí“ a ponúkal prihlásenie).
+    load().then(function (f) { return f.auth.authStateReady().then(function () { return f.auth.currentUser; }); }).catch(function () { return null; }).then(function (u) {
+      if (u) return watch();
+      if (me.mail) {
+        open(function (b) { b.appendChild(el("p", "", t("working"))); });
+        enter(me.mail).catch(function (e) { open(function (b) { b.appendChild(el("p", "", fail(e))); button(t("send"), "primary", signInForm); closer(); }); });
+      } else mailForm(t("again"), t("confirm"), enter);
+    });
   } else if (signedHere()) watch();
   else if (!me.seen && document.querySelector("#app.view-welcome")) firstVisit();
 })();
