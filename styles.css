@@ -603,7 +603,7 @@ dialog :focus-visible { outline-offset: -3px; }
   .view-play .word { font-size: clamp(2.2rem, min(calc(min(100vw, 760px) * 1.12 / var(--n)), 19svh), 10.5rem); }
   .view-play .controls button { min-height: 76px; }
 }
-.ucet-form p.ucet-rules { margin: -8px 0 0; font-size: .72rem; font-weight: 600; color: var(--muted); opacity: .8; }
+.ucet-form p.ucet-rules { margin: -8px 0 0; font-size: .72rem; font-weight: 600; color: var(--muted); }
 .ucet-rules a { color: inherit; }
 html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu číta rodič */
 
@@ -637,3 +637,18 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .lv-pick .sw[aria-pressed="true"] .sw-l { color: var(--blue); }
 .lv-pick .sw-firm, .lv-pick .sw-known, .lv-pick .sw-white { background: transparent; }
 .lv-pick .sw-firm[aria-pressed="true"], .lv-pick .sw-known[aria-pressed="true"], .lv-pick .sw-white[aria-pressed="true"] { background: var(--sky); }
+
+/* ---------- UX kánon (docs/ux-kanon.md) ---------- */
+/* R1: plocha na ťuknutie aspoň 44 × 44 bodov, aj keď je krúžok na pohľad menší */
+.icon-btn, .lv-mark { position: relative; }
+.lv-mark { position: absolute; }
+.icon-btn::after, .lv-mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; }
+/* R6: obsah mimo výrezu displeja a domovskej lišty (index.html má viewport-fit=cover) */
+#app {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-bottom: max(40px, calc(env(safe-area-inset-bottom) + 16px));
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #app { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+}
