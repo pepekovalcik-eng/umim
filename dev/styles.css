@@ -769,3 +769,10 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .st-li .lv-pick .sw-known[aria-pressed="true"] { border-color: var(--green); }
 .st-li .lv-pick .sw[aria-pressed="true"] .sw-l { color: var(--ink); }
 .st-li .lv-pick .sw:active { transform: translateY(2px); }
+/* ponuka ⋯ nižšia: krúžok a popis vedľa seba */
+.st-li .lv-pick { padding: 8px; gap: 6px; border-radius: 18px; }
+.st-li .lv-pick-t { font-size: .7rem; }
+.st-li .lv-pick .sw { min-height: 48px; padding: 6px 4px; flex-direction: row; gap: 5px; border-radius: 14px; }
+.st-li .lv-pick .sw .dot { width: 24px; height: 24px; font-size: .8rem; border-width: 2.5px; flex: none; }
+.st-li .lv-pick .sw-l { font-size: .7rem; text-align: left; }
+.st-li .lv-pick { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); }
