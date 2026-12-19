@@ -1407,7 +1407,7 @@
     var picks = [];
     S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !(it[2] && it[2].taste) && picks.length < 3) picks.push(it); });
     return '<section class="cando"><span class="cando-title">' + esc(t("canDoTitle")) + "</span><strong>" + esc(line) + "</strong>" +
-      (picks.length ? '<span class="cando-words">' + picks.map(function (it) { return "<span>" + esc(cased(it[0])) + "</span>"; }).join("") + "</span>" : "") +
+      (picks.length ? '<span class="cando-words">' + picks.map(function (it) { return "<span>" + esc(it[2] && it[2].q ? mathText(it[2].q) : cased(it[0])) + "</span>"; }).join("") + "</span>" : "") +
       "</section>";
   }
   function certHtml(full) { // gratulácia, ktorá sa dá vytlačiť a nalepiť vedľa papierovej tabuľky
@@ -1555,77 +1555,135 @@
 
   // ---------- počítanie ----------
   // Poradie čísel podľa učebnice Matýskova matematika: 1 až 5, potom 0, potom 6 až 10.
-  // Rodič zvolí posledné prebrané číslo; všetky príklady (aj výsledky) sú len z čísel do neho.
+  // Level = číslo z učebnice; v jazde sa ako v knihe miešajú všetky druhy úloh (lv.types),
+  // a pri čísle 6 a vyššie má väčšina príkladov výsledok alebo začiatok práve toto číslo.
   var MATH_ORDER = [1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10], MATH_RIDE = 10;
-  function mathUpTo() { var v = +store.mschool; return MATH_ORDER.indexOf(v) >= 0 && store.mschool !== "" && store.mschool != null ? v : 10; }
+  function mathUpTo() { var v = store.mschool; return v !== "" && v != null && MATH_ORDER.indexOf(+v) >= 0 ? +v : 10; }
   function mathNums() { return MATH_ORDER.slice(0, MATH_ORDER.indexOf(mathUpTo()) + 1); }
   function mathMax() { return Math.max.apply(null, mathNums()); }
+  function mathTaught(x) { return mathNums().indexOf(x) >= 0; }
   function mathItems(lv) {
-    var nums = mathNums(), has = function (x) { return nums.indexOf(x) >= 0; }, zero = has(0), out = [];
-    if (!has(lv.from)) return out;
-    function add(key, q, hard) { out.push([key, null, { temy: ["zaklad"], narocnost: hard, q: q }]); }
-    nums.forEach(function (a) {
-      if (lv.op === "count" && a >= 1) add(String(a), { op: "count", n: a, ans: a }, a);
-      if (lv.op === "load" && a >= 1) add(String(a), { op: "load", n: a, ans: a }, a);
-      nums.forEach(function (b) {
-        if (lv.op === "compare") {
-          var sign = a > b ? ">" : a < b ? "<" : "=";
-          if (a === b && a > 5 && (a + b) % 4) return; // rovnosti stačí menej
-          add(a + " " + sign + " " + b, { op: "compare", a: a, b: b, ans: sign }, 10 - Math.abs(a - b));
+    var out = [], n = lv.n, zero = mathTaught(0) && (lv.from === 0 || n >= 6), lo = zero ? 0 : 1;
+    if (!mathTaught(lv.from)) return out;
+    var big = n >= 6, seen = {};
+    function ok(x) { return x >= 0 && x <= n && mathTaught(x); }
+    function add(key, type, q, focus) {
+      if (seen[key]) return; seen[key] = 1;
+      q.op = type;
+      // pri vyšších číslach sú príklady s nulou len na doplnenie, nie hlavná náplň
+      if (big && type !== "compare" && /(^|[^0-9])0([^0-9]|$)/.test(key)) focus = false;
+      out.push([key, null, { temy: ["zaklad"], narocnost: focus ? 2 : 1, q: q, type: type, focus: !!focus }]);
+    }
+    var has = function (t) { return lv.types.indexOf(t) >= 0; }, a, b, c;
+    for (a = 0; a <= n; a++) {
+      if (has("count") && a >= 1 && ok(a)) add("k" + a, "count", { n: a, ans: a }, a === n);
+      if (has("load") && a >= 1 && ok(a)) add("l" + a, "load", { n: a, ans: a }, a === n);
+      for (b = 0; b <= n; b++) {
+        if (has("compare") && ok(a) && ok(b) && (a !== b || a === n) && (a >= 1 || b >= 1))
+          add(a + "?" + b, "compare", { a: a, b: b, ans: a > b ? ">" : a < b ? "<" : "=" }, a === n || b === n || !big);
+        if (has("plus") && a >= lo && b >= lo && ok(a) && ok(b) && ok(a + b) && a + b >= 1 && !(a === 0 && b === 0))
+          add(a + "+" + b, "plus", { a: a, b: b, ans: a + b }, !big || a + b >= n - 1);
+        if (has("minus") && a >= 1 && b >= lo && b <= a && (zero || a - b >= 1) && ok(a) && ok(b) && ok(a - b))
+          add(a + "-" + b, "minus", { a: a, b: b, ans: a - b }, !big || a >= n - 1);
+        if (has("missing") && a >= 1 && b >= lo && ok(a + b) && a + b >= 2) {
+          add(a + "+?=" + (a + b), "missing", { a: a, s: "+", c: a + b, ans: b }, !big || a + b === n);
+          if (b >= 1 && a + b >= 3) add((a + b) + "-?=" + a, "missing", { a: a + b, s: "−", c: a, ans: b }, !big || a + b === n);
         }
-        if (lv.op === "plus" && has(a + b) && a + b >= 1 && (zero || (a >= 1 && b >= 1)))
-          add(a + " + " + b, { op: "plus", a: a, b: b, ans: a + b }, a + b);
-        if (lv.op === "minus" && a >= 1 && b <= a && has(a - b) && (zero || (b >= 1 && a - b >= 1)))
-          add(a + " − " + b, { op: "minus", a: a, b: b, ans: a - b }, a);
-        if (lv.op === "split" && a >= 2 && b >= 1 && b < a && has(a - b)) // ako v knihe: obe časti aspoň 1
-          add(a + " = " + b + " + " + (a - b), { op: "split", n: a, a: b, ans: a - b }, a);
-      });
-    });
+        if (has("split") && a >= 1 && b >= (zero ? 0 : 1) && ok(a + b) && a + b >= 2)
+          add((a + b) + "=" + a + "+?", "split", { n: a + b, a: a, ans: b }, !big || a + b === n);
+        if (has("three")) for (c = 0; c <= n; c++) {
+          var z = (a === 0) + (b === 0) + (c === 0);
+          if (z > (zero ? 1 : 0)) continue;
+          if (ok(a + b + c)) add(a + "+" + b + "+" + c, "three", { t: [a, "+", b, "+", c], ans: a + b + c }, !big || a + b + c >= n - 1);
+          if (n >= 8 && c >= 1 && ok(a + b) && ok(a + b - c) && a + b - c >= 0) add(a + "+" + b + "-" + c, "three", { t: [a, "+", b, "−", c], ans: a + b - c }, a + b >= n - 1);
+          if (n >= 8 && b >= 1 && a - b >= 0 && ok(a) && ok(a - b + c)) add(a + "-" + b + "+" + c, "three", { t: [a, "−", b, "+", c], ans: a - b + c }, a >= n - 1);
+        }
+      }
+    }
     return out;
   }
+  // Jazda počítania: chyby najprv, potom striedavo všetky druhy úloh (nie najľahšie ako prvé),
+  // pri vyššom čísle prednostne príklady s tým číslom.
+  function pickMath(level, count) {
+    var d = today(), all = levelItems(level), missed = [], pools = {};
+    all.forEach(function (it) {
+      var r = itemRec(level.id, it[0]);
+      if (r && r[1]) { missed.push(it); return; }
+      var done = itemKnown(r) || (r && r[0][r[0].length - 1] === d);
+      var t = it[2].type, p = pools[t] || (pools[t] = { focus: [], other: [], rest: [] });
+      (done ? p.rest : it[2].focus ? p.focus : p.other).push(it);
+    });
+    var out = shuffle(missed).slice(0, Math.ceil(count / 4)), types = shuffle(Object.keys(pools));
+    // porovnanie je pri vyšších číslach už ľahké: najviac jedno za jazdu
+    var queues = types.map(function (t) { var p = pools[t], q = shuffle(p.focus).concat(shuffle(p.other), shuffle(p.rest)); return t === "compare" && level.n >= 6 ? q.slice(0, 1) : q; });
+    for (var guard = 0; out.length < count && guard < 200; guard++) {
+      var q = queues[guard % queues.length];
+      if (q && q.length) out.push(q.shift());
+      if (queues.every(function (x) { return !x.length; })) break;
+    }
+    return out.slice(0, count);
+  }
   function mThing() { return { doprava: "📦", zvirata: "🐞", pohadka: "💎" }[store.world] || "📦"; }
-  // Krúžky ako v učebnici: po päť v rade. kind: "full", "empty" (pridané), "out" (preškrtnuté).
-  function dots(list, numbered) {
-    var rows = [], k = 0;
-    for (var i = 0; i < list.length; i += 5) rows.push(list.slice(i, i + 5));
-    return '<span class="mdots">' + rows.map(function (r) {
-      return '<span class="mrow">' + r.map(function (c) { k++; return '<span class="md ' + c + '">' + (numbered ? k : "") + "</span>"; }).join("") + "</span>";
+  function rep(c, n) { var a = []; for (var i = 0; i < n; i++) a.push(c); return a; }
+  // Skupina vecí po päť v rade, ako obrázky v učebnici. cls: "" (veci), "out" (preškrtnuté), "gap" (chýba).
+  function group(cells, numbered, start) {
+    var rows = [], k = start || 0;
+    for (var i = 0; i < cells.length; i += 5) rows.push(cells.slice(i, i + 5));
+    if (!rows.length) return '<span class="mgrp empty">0</span>';
+    return '<span class="mgrp">' + rows.map(function (r) {
+      return '<span class="mrow">' + r.map(function (c) {
+        k++;
+        return '<span class="mt ' + c + '">' + (c === "gap" ? "" : mThing()) + (numbered ? "<i>" + k + "</i>" : "") + "</span>";
+      }).join("") + "</span>";
     }).join("") + "</span>";
   }
-  function rep(c, n) { var a = []; for (var i = 0; i < n; i++) a.push(c); return a; }
-  function things(n) {
-    var rows = [], e = mThing();
-    for (var i = 0; i < n; i += 5) rows.push('<span class="mrow">' + rep('<span class="mt">' + e + "</span>", Math.min(5, n - i)).join("") + "</span>");
-    return '<span class="mthings">' + (rows.join("") || '<span class="mrow"><span class="mt none">∅</span></span>') + "</span>";
+  function sign(x) { return '<span class="msign">' + x + "</span>"; }
+  // Obrázková pomoc: tie isté čísla ako veci v skupinách (pribudne, ubudne, chýba).
+  function mathPicture(q, numbered) {
+    if (q.op === "count") return group(rep("", q.n), numbered);
+    if (q.op === "compare") return group(rep("", q.a), numbered) + sign("&nbsp;") + group(rep("", q.b), numbered);
+    if (q.op === "plus") return group(rep("", q.a), numbered) + sign("+") + group(rep("", q.b), numbered, q.a);
+    if (q.op === "minus") return group(rep("", q.a - q.b).concat(rep("out", q.b)), numbered);
+    if (q.op === "three") {
+      var html = "", at = 0;
+      for (var i = 0; i < q.t.length; i += 2) {
+        if (i) html += sign(q.t[i - 1]);
+        html += group(rep(q.t[i - 1] === "−" ? "out" : "", q.t[i]), numbered, at); at += q.t[i];
+      }
+      return html;
+    }
+    if (q.op === "missing") return q.s === "+" ? group(rep("", q.a), numbered) + sign("+") + group(rep("gap", q.c - q.a), numbered, q.a)
+      : group(rep("", q.c).concat(rep("gap", q.a - q.c)), numbered);
+    if (q.op === "split") return group(rep("", q.a), numbered) + sign("+") + group(rep("gap", q.n - q.a), numbered, q.a);
+    return "";
   }
-  // Pomoc (krúžky, veci) sa ukazuje, kým príklad ešte nevyšiel na prvý pokus, a vždy po chybe.
+  // Pomoc je pri prvých číslach vždy (kniha tam stojí na obrázkoch), inde až po chybe.
   function mathHelp(item) {
-    var r = itemRec(itemLevel(item), item[0]);
-    return !r || !r[0].length || (S.tries[S.pos] || 0) > 0 || !!S.missed[S.pos];
+    var q = item[2].q, lv = L().levels.filter(function (x) { return x.id === itemLevel(item); })[0] || {};
+    return q.op === "count" || (S.tries[S.pos] || 0) > 0 || (lv.n <= 4 && q.op !== "load");
   }
   function mathQuestion(item) {
-    var q = item[2].q, help = mathHelp(item), tries = S.tries[S.pos] || 0, num = tries >= 2;
-    var shown = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
-    if (q.op === "count") return '<div class="mpic">' + things(q.n) + "</div>" + '<div class="meq">' + shown + "</div>";
+    var q = item[2].q, tries = S.tries[S.pos] || 0;
+    var box = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
+    var pic = mathHelp(item) && q.op !== "load" ? '<div class="mpic">' + mathPicture(q, tries >= 2) + "</div>" : '<div class="mpic"></div>';
+    function num(x) { return '<span class="mbig">' + x + "</span>"; }
+    if (q.op === "count") return pic + '<div class="meq">' + box + "</div>";
     if (q.op === "load") {
       var sel = S.load || [], max = mathMax(), cells = "";
       for (var i = 0; i < 10; i++) cells += '<button type="button" class="mslot' + (sel[i] ? " on" : "") + (i >= max ? " off" : "") + '" data-act="mslot" data-i="' + i + '"' + (i >= max ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + (sel[i] ? mThing() : "") + "</button>";
-      return '<div class="meq"><span class="mbig">' + q.n + "</span></div>" + '<div class="mslots">' + cells + "</div>";
+      return '<div class="meq">' + num(q.n) + "</div>" + '<div class="mslots">' + cells + "</div>";
     }
-    if (q.op === "compare") {
-      var box = S.showAns ? '<span class="mans">' + esc(q.ans) + "</span>" : '<span class="mbox">?</span>';
-      return '<div class="meq mcmp"><span class="mside">' + (help ? things(q.a) : "") + '<span class="mbig">' + q.a + "</span></span>" + box +
-        '<span class="mside">' + (help ? things(q.b) : "") + '<span class="mbig">' + q.b + "</span></span></div>";
-    }
-    if (q.op === "plus" || q.op === "minus") {
-      var pic = !help ? "" : q.op === "plus" ? dots(rep("full", q.a).concat(rep("empty", q.b)), num) : dots(rep("full", q.a - q.b).concat(rep("out", q.b)), num);
-      return '<div class="mpic">' + pic + "</div>" + '<div class="meq"><span class="mbig">' + q.a + " " + (q.op === "plus" ? "+" : "−") + " " + q.b + " =</span>" + shown + "</div>";
-    }
-    if (q.op === "split") {
-      var pic2 = help ? dots(rep("full", q.a).concat(rep("empty", q.n - q.a)), num) : "";
-      return '<div class="mpic">' + pic2 + "</div>" + '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + (S.showAns ? '<span class="mans">' + q.ans + "</span>" : '<span class="mbox">?</span>') + "</span></div>";
-    }
+    if (q.op === "compare") return pic + '<div class="meq">' + num(q.a) + box + num(q.b) + "</div>";
+    if (q.op === "plus" || q.op === "minus") return pic + '<div class="meq">' + num(q.a + " " + (q.op === "plus" ? "+" : "−") + " " + q.b + " =") + box + "</div>";
+    if (q.op === "three") return pic + '<div class="meq">' + num(q.t.join(" ") + " =") + box + "</div>";
+    if (q.op === "missing") return pic + '<div class="meq">' + num(q.a + " " + q.s) + box + num("= " + q.c) + "</div>";
+    if (q.op === "split") return pic + '<div class="mtree"><span class="mtop">' + q.n + '</span><span class="mlegs"><span class="mpart">' + q.a + "</span>" + box + "</span></div>";
     return "";
+  }
+  function mathHint(item) {
+    var q = item[2].q, u = L().ui, lv = L().levels[S.level];
+    return q.op === "count" ? u.hCount : q.op === "load" ? fill(u.hLoad, { n: q.n }) : q.op === "compare" ? u.hCompare
+      : q.op === "missing" ? u.hMissing : q.op === "split" ? u.hSplit : lv.hint;
   }
   function mathPad(item) {
     var q = item[2].q, nums = mathNums(), want = S.showAns ? String(q.ans) : "";
@@ -1633,18 +1691,33 @@
       return '<button type="button" class="mkey' + (want && want !== v ? " dim" : "") + '" data-act="ans" data-v="' + esc(v) + '">' + esc(label) + "</button>";
     }
     if (q.op === "compare") return '<div class="controls mpad mcmp3">' + key("<", "<") + key("=", "=") + key(">", ">") + "</div>";
-    if (q.op === "load") return '<div class="controls mpad mone"><button type="button" class="ok" data-act="mload" aria-label="' + esc(t("loadDone")) + '">' + IC.yes + "</button></div>";
+    if (q.op === "load") return '<div class="controls mpad mone"><button type="button" class="ok" data-act="mload" aria-label="' + esc(t("ok")) + '">' + IC.yes + "</button></div>";
     // číselník 0 až 10 vždy na tom istom mieste; neprebrané čísla sú prázdne miesta
     var keys = "";
     for (var v = 0; v <= 10; v++) keys += nums.indexOf(v) >= 0 ? key(String(v), String(v)) : '<span class="mkey gap" aria-hidden="true"></span>';
     return '<div class="controls mpad">' + keys + "</div>";
   }
   function mathSay(item) {
-    var q = item[2].q, w = L().ui.say, lv = L().levels[S.level];
+    var q = item[2].q, w = L().ui.say;
+    function sp(x) { return String(x).replace("+", w.plus).replace("−", w.minus); }
     if (q.op === "plus") return q.a + " " + w.plus + " " + q.b + " " + w.is + " " + w.what + "?";
     if (q.op === "minus") return q.a + " " + w.minus + " " + q.b + " " + w.is + " " + w.what + "?";
+    if (q.op === "three") return q.t.map(sp).join(" ") + " " + w.is + " " + w.what + "?";
     if (q.op === "split") return q.n + " " + w.is + " " + q.a + " " + w.plus + " " + w.what + "?";
-    return fill(lv.hint, { n: q.n });
+    if (q.op === "missing") return q.a + " " + sp(q.s) + " " + w.what + " " + w.is + " " + q.c + "?";
+    return mathHint(item);
+  }
+  function mathText(q) { // príklad s výsledkom, na víťaznú obrazovku
+    if (q.op === "plus") return q.a + " + " + q.b + " = " + q.ans;
+    if (q.op === "minus") return q.a + " − " + q.b + " = " + q.ans;
+    if (q.op === "three") return q.t.join(" ") + " = " + q.ans;
+    if (q.op === "missing") return q.a + " " + q.s + " " + q.ans + " = " + q.c;
+    if (q.op === "split") return q.n + " = " + q.a + " + " + q.ans;
+    if (q.op === "compare") return q.a + " " + q.ans + " " + q.b;
+    return String(q.ans);
+  }
+  function fbHtml() {
+    return S.fb === "ok" ? '<span class="mfb ok" aria-hidden="true">✓</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : "";
   }
   function renderMathPlay() {
     var lv = L().levels[S.level], n = S.order.length, item = S.order[S.pos], meta = item[2] || {};
@@ -1663,8 +1736,8 @@
       '<section class="card mcard">' +
       '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
       '<div class="note' + (S.say ? " say" : "") + '">' + esc(note) + "</div>" +
-      '<div class="mq" id="word">' + mathQuestion(item) + "</div>" +
-      '<p class="hint mhint">' + (canSpeak ? '<button class="chip-btn" data-act="mspeak" aria-label="' + esc(t("listen")) + '">🔊</button> ' : "") + esc(fill(ilv.hint, { n: item[2].q.n })) + "</p>" +
+      '<div class="mq" id="word"><span class="mfb-slot" id="mfb" aria-live="polite">' + fbHtml() + "</span>" + mathQuestion(item) + "</div>" +
+      '<p class="hint mhint">' + (canSpeak ? '<button class="chip-btn" data-act="mspeak" aria-label="' + esc(t("listen")) + '">🔊</button> ' : "") + esc(mathHint(item)) + "</p>" +
       "</section>" +
       mathPad(item) +
       '<div class="grid">' +
@@ -1676,21 +1749,37 @@
       '<details class="tip"><summary>' + esc(t("tipTitle")) + "</summary><p>" + esc(ilv.tip) + "</p></details>" +
       '<div class="foot"><button class="btn link" data-act="restart">↺ ' + esc(t("restart")) + "</button></div>";
   }
-  // Odpoveď dieťaťa. Správne: ako ✓ pri čítaní. Zle: 1. chyba druhý pokus s krúžkami,
-  // 2. chyba krúžky s číslami, 3. chyba appka ukáže výsledok a dieťa naň ťukne. Príklad sa neskôr vráti.
+  // Odpoveď dieťaťa. Správne: zelená ✓ vpravo hore a ďalej ako ✓ pri čítaní. Zle: žlté „Zkus to znovu“
+  // a obrázok s vecami; 2. chyba veci s číslami; 3. chyba appka ukáže výsledok a dieťa naň ťukne.
   function mathAnswer(v) {
     if (S.busy) return;
     var item = S.order[S.pos], q = item[2].q;
-    if (String(q.ans) === String(v)) { S.say = ""; S.showAns = false; ok(); return; }
+    if (String(q.ans) === String(v)) {
+      S.say = ""; S.fb = "ok";
+      var slot = document.getElementById("mfb"); if (slot) slot.innerHTML = fbHtml();
+      var nt = document.querySelector(".note"); if (nt) { nt.textContent = ""; nt.classList.remove("say"); }
+      var box = document.querySelector(".mbox"); if (box) { box.className = "mans"; box.textContent = String(q.ans); }
+      ok(); return;
+    }
     if (S.showAns) return;
     if (!(item[2].taste) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
-    S.missed[S.pos] = true; S.retry[S.pos] = true;
+    S.missed[S.pos] = true; S.retry[S.pos] = true; S.fb = "no";
     var n = S.tries[S.pos] = (S.tries[S.pos] || 0) + 1;
-    S.say = n >= 3 ? fill(t("showAnswer"), { x: q.ans }) : n === 2 ? t("tryLook") : t("tryAgain");
+    S.say = n >= 3 ? fill(t("showAnswer"), { x: q.ans }) : n === 2 ? t("tryLook") : "";
     if (n >= 3) { S.showAns = true; if (q.op === "load") S.load = rep(true, q.n); speak(String(q.ans)); }
     play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
     render();
     var el = document.getElementById("word"); if (el) el.classList.add("wobble");
+  }
+  // Rodič zvolí číslo zo školy: levely s menšími číslami sa (ak ešte nemajú jazdy) označia „Umí“.
+  function mathSchoolSet(v) {
+    store.mschool = +v;
+    var lv = (window.CONTENT[store.lang].math || {}).levels || [], target = -1;
+    lv.forEach(function (x, i) { if (mathTaught(x.from)) target = i; });
+    lv.forEach(function (x, i) {
+      var g = levelLog(x.id);
+      if (i < target && !g.days.length && !g.set) { g.set = "known"; g.setAt = today(); }
+    });
   }
   function renderPlay() {
     if (L().levels[S.level].gen === "math") return renderMathPlay();
@@ -1792,7 +1881,7 @@
   }
   function goTo(pos) {
     var lv = L().levels[S.level];
-    S.pos = pos; S.revealed = false; S.busy = false; S.say = ""; S.showAns = false; S.load = [];
+    S.pos = pos; S.revealed = false; S.busy = false; S.say = ""; S.fb = ""; S.showAns = false; S.load = [];
     clearFx(); // na pomalom zariadení nesmie zvyšok oslavy zakryť ďalšie slovo
     S.split = lv.kind !== "sentence";
     S.view = "play"; render();
@@ -1805,6 +1894,7 @@
   function byEase(a, b) { return a[2].narocnost - b[2].narocnost || Math.random() - 0.5; }
   // Poradie: slová s chybou, rozpracované (nie dnes), nové (Témy majú prednosť), potom zvyšok.
   function pickWords(level, count) {
+    if (level.gen === "math") return pickMath(level, count);
     var seen = masteredList(level.id), d = today(), all = levelItems(level);
     var missed = [], growing = [], fresh = [], rest = [];
     all.forEach(function (it) {
@@ -1831,9 +1921,11 @@
   function reviewN() { return isMath() ? 2 : REVIEW; }
   function reviewWords(i) {
     var out = [], d = today();
-    L().levels.slice(0, i).forEach(function (lv) {
+    // Počítanie opakuje len predchádzajúce číslo a jeho hlavné príklady, nie najľahšie z úplného začiatku.
+    L().levels.slice(isMath() ? Math.max(0, i - 1) : 0, i).forEach(function (lv) {
       if (!usesDict(lv) || !passed(levelInfo(lv).state)) return;
       levelItems(lv).forEach(function (it) {
+        if (lv.gen === "math" && !it[2].focus) return;
         var r = itemRec(lv.id, it[0]);
         if (r && r[0][r[0].length - 1] === d) return;
         var meta = {}; for (var k in it[2]) meta[k] = it[2][k];
@@ -2128,7 +2220,7 @@
     }
     $("s-mschool-label").textContent = t("sMSchool");
     $("s-mschool-help").textContent = t("sMSchoolHelp");
-    seg("s-mschool", MATH_ORDER.map(function (v) { return [String(v), String(v)]; }), String(mathUpTo()), function (v) { store.mschool = +v; });
+    seg("s-mschool", MATH_ORDER.map(function (v) { return [String(v), String(v)]; }), String(mathUpTo()), mathSchoolSet);
     $("s-mix-label").textContent = t("sMix");
     $("s-mix-help").textContent = t("sMixHelp");
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
