@@ -959,3 +959,13 @@ html.caps #settings .help, html.caps #settings .help * { text-transform: none; }
 /* rozrobená jazda na trati: nenápadná sivá značka */
 .station .rides.half { color: var(--muted); font-weight: 700; font-size: .78rem; text-transform: none; }
 html.caps .station .rides.half { text-transform: uppercase; }
+/* UX review 19. 12. 2026 (rozhodnutia): tlačidlá pod slovom tri tretiny na celom mobile na výšku */
+@media (max-width: 460px) and (orientation: portrait) {
+  .extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .extras .slot { min-width: 0; width: 100%; }
+  .extras .slot .chip-btn, .extras [data-act="toggle"] { width: 100%; min-width: 0; padding: 4px 3px; white-space: normal; line-height: 1.05; }
+}
+@media (max-width: 360px) { .extras .slot .chip-btn, .extras [data-act="toggle"] { font-size: .7rem; } }
+@media (max-width: 380px) { .mhead .mfb { font-size: .7rem; } }
+/* na šírku ostáva v jazde tenký rad bodiek */
+@media (orientation: landscape) and (max-height: 540px) { .view-play .grid button { min-height: 0; } }

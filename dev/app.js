@@ -55,10 +55,17 @@
     // rozcvička (Kolik jich je) len pri prvých číslach, potom by bola zbytočne ľahká
     m.levels = c.math.levels.filter(function (x) { return !x.upTo || N <= x.upTo; }).map(function (x) {
       var o = {}; for (var j in x) o[j] = x[j];
-      o.base = x.id; o.id = x.id + "-" + N; o.n = N; o.sample = mathSample(x.types.length > 2 ? ["all"] : x.types, N);
+      o.base = x.id; o.id = x.id + "-" + N; o.n = N; o.sample = x.types.length > 2 ? mathSampleAll(x.types, c.math.levels, N) : mathSample(x.types, N);
       return o;
     });
     return (mathCtx[ck] = m);
+  }
+  function mathSampleAll(types, levels, N) { // ukážka zmiešanej stanice len z druhov úloh, ktoré kniha už brala
+    var nums = MATH_ORDER.slice(0, MATH_ORDER.indexOf(N) + 1), open = types.filter(function (ty) {
+      var lv = levels.filter(function (l) { return l.types.length <= 2 && l.types.indexOf(ty) >= 0; })[0];
+      return !lv || nums.indexOf(lv.from) >= 0;
+    });
+    return open.slice(-2).reverse().map(function (ty) { return mathSample([ty], N); }).join(" · ");
   }
   function mathSample(types, N) { // ukážka na trati podľa čísla zo školy
     var a = Math.max(1, Math.ceil(N / 2)), b = N - a;
