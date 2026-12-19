@@ -1716,13 +1716,15 @@
       '<div class="mpic">' + (help ? mathPicture(q, nb) : "") + "</div>";
     if (q.op === "compare") row = col(num(q.a), g(rep("", q.a))) + col(box) + col(num(q.b), g(rep("", q.b)));
     else if (q.op === "plus") row = col(num(q.a), g(rep("", q.a))) + sg("+") + col(num(q.b), g(rep("", q.b), q.a)) + sg("=") + col(box);
-    else if (q.op === "minus") row = col(num(q.a), g(rep("", q.a - q.b).concat(rep("out", q.b)))) + sg("−") + col(num(q.b)) + sg("=") + col(box);
+    // mínus: po prvej chybe veci pod oboma číslami (rozdiel si dieťa nájde samo), po druhej preškrtnuté po lopate
+    else if (q.op === "minus") row = nb ? col(num(q.a), g(rep("", q.a - q.b).concat(rep("out", q.b)))) + sg("−") + col(num(q.b)) + sg("=") + col(box)
+      : col(num(q.a), g(rep("", q.a))) + sg("−") + col(num(q.b), g(rep("", q.b))) + sg("=") + col(box);
     else if (q.op === "three") {
       var at = 0;
       for (var k = 0; k < q.t.length; k += 2) {
         if (k) row += sg(q.t[k - 1]);
         var minus = q.t[k - 1] === "−";
-        row += col(num(q.t[k]), g(rep(minus ? "out" : "", q.t[k]), minus ? 0 : at));
+        row += col(num(q.t[k]), g(rep(minus && nb ? "out" : "", q.t[k]), minus ? 0 : at));
         at = minus ? at - q.t[k] : at + q.t[k]; // ďalšia skupina sa dopočítava od toho, čo práve zostalo
       }
       row += sg("=") + col(box);
