@@ -1461,6 +1461,7 @@
     else if (S.view === "play") renderPlay();
     else { renderWin(); moveVan(); }
     scrollRoute();
+    fitMath();
     tell("render");
   }
 
@@ -1697,6 +1698,17 @@
     return q.op === "count" || (S.tries[S.pos] || 0) > 0 || (lv.n <= 4 && q.op !== "load");
   }
   // Príklad je hore číslami ako v knihe; pomoc (veci) stojí pod každým číslom, aby bolo vidno, čo k čomu patrí.
+  // Príklad s vecami sa musí zmestiť do karty: ak by pretiekol, zmenší sa celý riadok (čísla aj veci).
+  function fitMath() {
+    var row = app.querySelector(".meq.mrowq"), box = app.querySelector(".mcard .mq");
+    if (!row || !box) return;
+    var ks = [1, .88, .76, .66, .58];
+    for (var i = 0; i < ks.length; i++) {
+      row.style.setProperty("--k", ks[i]);
+      if (row.scrollWidth <= box.clientWidth - 4 && row.scrollHeight <= box.clientHeight) break;
+    }
+  }
+  window.addEventListener("resize", function () { fitMath(); });
   function mathQuestion(item) {
     var q = item[2].q, tries = S.tries[S.pos] || 0, help = mathHelp(item) && q.op !== "load", nb = tries >= 2;
     var box = S.showAns ? '<span class="mans">' + esc(String(q.ans)) + "</span>" : '<span class="mbox">?</span>';
@@ -1717,8 +1729,9 @@
     if (q.op === "compare") row = col(num(q.a), g(rep("", q.a))) + col(box) + col(num(q.b), g(rep("", q.b)));
     else if (q.op === "plus") row = col(num(q.a), g(rep("", q.a))) + sg("+") + col(num(q.b), g(rep("", q.b), q.a)) + sg("=") + col(box);
     // mínus: po prvej chybe veci pod oboma číslami (rozdiel si dieťa nájde samo), po druhej preškrtnuté po lopate
-    else if (q.op === "minus") row = nb ? col(num(q.a), g(rep("", q.a - q.b).concat(rep("out", q.b)))) + sg("−") + col(num(q.b)) + sg("=") + col(box)
-      : col(num(q.a), g(rep("", q.a))) + sg("−") + col(num(q.b), g(rep("", q.b))) + sg("=") + col(box);
+    else if (q.op === "minus" && nb) return '<div class="meq">' + num(q.a + " − " + q.b + " =") + box + "</div>" +
+      '<div class="mpic">' + g(rep("", q.a - q.b).concat(rep("out", q.b))) + "</div>"; // po lopate: jeden obrázok vycentrovaný pod celým príkladom
+    else if (q.op === "minus") row = col(num(q.a), g(rep("", q.a))) + sg("−") + col(num(q.b), g(rep("", q.b))) + sg("=") + col(box);
     else if (q.op === "three") {
       var at = 0;
       for (var k = 0; k < q.t.length; k += 2) {

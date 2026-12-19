@@ -807,3 +807,12 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .meq.mrowq.many { gap: 4px; }
 .meq.mrowq.many.helped .mbig, .meq.mrowq.many.helped .mbox, .meq.mrowq.many.helped .mans { font-size: clamp(1.8rem, 8vw, 3rem); }
 .meq.mrowq.many .mcol .mgrp .mt { font-size: .9rem; width: 1.1rem; height: 1.25rem; }
+/* počítanie: riadok s vecami sa zmenšuje podľa --k (nastaví fitMath), nikdy nepretečie */
+.meq.mrowq { max-width: 100%; --k: 1; }
+.meq.mrowq.helped .mbig, .meq.mrowq.helped .mbox, .meq.mrowq.helped .mans { font-size: calc(clamp(2.2rem, 10vw, 3.6rem) * var(--k)); }
+.meq.mrowq.many.helped .mbig, .meq.mrowq.many.helped .mbox, .meq.mrowq.many.helped .mans { font-size: calc(clamp(1.8rem, 8vw, 3rem) * var(--k)); }
+.meq.mrowq .mcol .mgrp .mt { font-size: calc(1.05rem * var(--k)); width: calc(1.3rem * var(--k)); height: calc(1.45rem * var(--k)); }
+.meq.mrowq.many .mcol .mgrp .mt { font-size: calc(.9rem * var(--k)); width: calc(1.1rem * var(--k)); height: calc(1.25rem * var(--k)); }
+.meq.mrowq .mcol .mgrp .mt.gap { width: calc(1.1rem * var(--k)); height: calc(1.1rem * var(--k)); }
+.meq.mrowq { gap: calc(8px * var(--k)); }
+.mcol .mbox, .mcol .mans { flex: none; }
