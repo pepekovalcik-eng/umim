@@ -54,7 +54,7 @@ window.CONTENT = {
           ["🎁", "Odměny", "Nálepky za jízdy a vaše odměna za plnou tabulku", "s-reward-label"],
           ["📍", "Kde jsme ve škole", "Dítě čte jen probraná písmena", "s-school-label"],
           ["🔢", "Počítání ve škole", "Příklady jen z probraných čísel", "s-mschool-label"],
-          ["✅", "Levely na trati", "Klepněte na ⋯ u levelu: hotový, procvičit, utvrzovat", "map"],
+          ["✅", "Levely na trati", "Klepněte na ⋯ u levelu: Učí se, Utvrzujeme, Umí", "map"],
           ["🔀", "Smíšená jízda", "Utvrzovaný level se míchá do nového", "s-mix-label"],
           ["🎉", "Velká oslava", "Po kolika správných přijde", "s-wow-label"],
           ["🌍", "Svět", "Doprava, Zvířata nebo Pohádka", "s-world-label"],
@@ -66,7 +66,7 @@ window.CONTENT = {
           ["📖", "Čtete spolu", "Dítě čte nahlas, vy klepnete ✓ nebo ✕."],
           ["🔁", "Co nešlo, se vrací", "Slovo s chybou přijde znovu."],
           ["⭐", "Hvězda až po čase", "17 z 20 napoprvé, ve dvou různých dnech, a po týdnu znovu."],
-          ["🧩", "Jízda je 20 slov", "Něco nového, něco starého k zopakování."]
+          ["🧩", "Jízda: 20 slov nebo 10 příkladů", "Něco nového, něco starého k zopakování."]
         ],
         note: "Postup je uložený v prohlížeči tohoto zařízení."
       },
@@ -84,6 +84,7 @@ window.CONTENT = {
       prev: "Předchozí",
       nextItem: "Další",
       restart: "Začít znovu",
+      restartSure: "Opravdu začít znovu? Klepni znovu",
       showPic: "Co to je?",
       listen: "Poslechni",
       join: "Spojit",
@@ -186,8 +187,8 @@ window.CONTENT = {
       print: "Vytisknout",
       week: "Tento týden",
       weekDays: "Po Út St Čt Pá So Ne",
-      weekCount0: "Tento týden se ještě nečetlo.",
-      weekCount: "Tento týden: {n} {dni} čtení",
+      weekCount0: "Tento týden se ještě nejelo.",
+      weekCount: "Tento týden: {n} {dni} s jízdou",
       den1: "den", den2: "dny", den5: "dní",
       sWow: "Velká oslava po kolika správných?",
       sRoute: "Kdo jezdí po trase",
@@ -414,7 +415,7 @@ window.CONTENT = {
           ["🎁", "Odmeny", "Nálepky za jazdy a vaša odmena za plnú tabuľku", "s-reward-label"],
           ["📍", "Kde sme v škole", "Dieťa číta len prebraté písmená", "s-school-label"],
           ["🔢", "Počítanie v škole", "Príklady len z prebratých čísel", "s-mschool-label"],
-          ["✅", "Levely na trati", "Ťuknite na ⋯ pri leveli: hotový, precvičiť, utvrdzovať", "map"],
+          ["✅", "Levely na trati", "Ťuknite na ⋯ pri leveli: Učí sa, Utvrdzujeme, Vie", "map"],
           ["🔀", "Zmiešaná jazda", "Utvrdzovaný level sa mieša do nového", "s-mix-label"],
           ["🎉", "Veľká oslava", "Po koľkých správnych príde", "s-wow-label"],
           ["🌍", "Svet", "Doprava, Zvieratá alebo Rozprávka", "s-world-label"],
@@ -426,7 +427,7 @@ window.CONTENT = {
           ["📖", "Čítate spolu", "Dieťa číta nahlas, vy ťuknete ✓ alebo ✕."],
           ["🔁", "Čo nešlo, sa vracia", "Slovo s chybou príde znova."],
           ["⭐", "Hviezda až po čase", "17 z 20 na prvý pokus, v dvoch rôznych dňoch, a po týždni znova."],
-          ["🧩", "Jazda je 20 slov", "Niečo nové, niečo staré na zopakovanie."]
+          ["🧩", "Jazda: 20 slov alebo 10 príkladov", "Niečo nové, niečo staré na zopakovanie."]
         ],
         note: "Postup je uložený v prehliadači tohto zariadenia."
       },
@@ -480,6 +481,7 @@ window.CONTENT = {
       prev: "Predchádzajúce",
       nextItem: "Ďalšie",
       restart: "Začať odznova",
+      restartSure: "Naozaj začať odznova? Ťukni znova",
       showPic: "Čo to je?",
       listen: "Vypočuj si",
       join: "Spojiť",
@@ -535,8 +537,8 @@ window.CONTENT = {
       print: "Vytlačiť",
       week: "Tento týždeň",
       weekDays: "Po Ut St Št Pi So Ne",
-      weekCount0: "Tento týždeň sa ešte nečítalo.",
-      weekCount: "Tento týždeň: {n} {dni} čítania",
+      weekCount0: "Tento týždeň sa ešte nejazdilo.",
+      weekCount: "Tento týždeň: {n} {dni} s jazdou",
       den1: "deň", den2: "dni", den5: "dní",
       sWow: "Veľká oslava po koľkých správnych?",
       sRoute: "Kto jazdí po trase",

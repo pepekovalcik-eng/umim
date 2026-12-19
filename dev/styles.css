@@ -832,3 +832,124 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .mpic.big .mgrp:has(.mt i), .meq.mrowq .mcol .mgrp:has(.mt i) { padding-bottom: calc(16px * var(--k)); }
 .mfb.x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--red, #d64545); color: #fff; font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
 .mhead .mfb-slot, .mhead .mfb { flex: none; }
+
+/* ===== Počítanie v5 (UX review 19. 12. 2026): plocha príkladu .xq, jedna veľkosť na jazdu, nič nepretečie =====
+   --k  veľkosť vecí (nastaví fitMath), --per koľko vecí v rade, --ke zmenšenie príkladu len v núdzi */
+.mcard .mq.xq { flex: 1 1 0; height: auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; padding: 6px 0 0; --k: 1; --per: 5; --ke: 1; }
+.mcard:has(.xq) { min-height: 0; justify-content: flex-start; gap: 8px; }
+.mcard:has(.xq) .mhint { margin-top: auto; }
+.xwrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: calc(12px * var(--k)); }
+.xeq { display: flex; align-items: flex-start; justify-content: center; gap: 8px; max-width: 100%; font-family: var(--font-display); font-weight: 800; }
+.xcol { display: flex; flex-direction: column; align-items: center; gap: 10px; flex: none; }
+.xn, .xq .mbox, .xq .mans, .xq .mtop, .xq .mpart { font-size: calc(clamp(2.3rem, 11vw, 3.8rem) * var(--ke)); line-height: 1; }
+.xn { color: var(--ink); white-space: nowrap; }
+.xq .mbox, .xq .mans { height: 1.3em; min-width: 1.3em; border-radius: .28em; border-width: 3px; }
+.xg { display: flex; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; gap: calc(3px * var(--k)); padding: calc(6px * var(--k)); border: 2px solid var(--line); border-radius: 14px; background: #fff; box-sizing: border-box;
+  max-width: calc(var(--per) * 2.1rem * var(--k) + (var(--per) - 1) * 3px * var(--k) + 8px + 4px * var(--k) + 4px); }
+.xg.empty { min-width: 44px; min-height: 44px; display: grid; place-items: center; color: var(--muted); font-weight: 800; }
+.xt { width: calc(2.1rem * var(--k)); display: flex; flex-direction: column; align-items: center; }
+.xt b { position: relative; font-weight: 400; font-size: calc(1.7rem * var(--k)); line-height: 1; width: calc(2.1rem * var(--k)); height: calc(2.1rem * var(--k)); display: grid; place-items: center; }
+.xt i { font-style: normal; font-weight: 800; font-family: var(--font-display); font-size: max(12px, calc(.8rem * var(--k))); line-height: 1.15; color: var(--ink); }
+.xt.out b { opacity: .45; }
+.xt.out b::after { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: max(3px, calc(4px * var(--k))); background: var(--coral); transform: rotate(-35deg); border-radius: 2px; }
+.xt.out i { color: var(--muted); }
+.xt.gap b { box-sizing: border-box; border: 3px dashed var(--line); border-radius: 10px; width: calc(1.8rem * var(--k)); height: calc(1.8rem * var(--k)); margin: calc(.15rem * var(--k)); }
+.xt.add b { box-sizing: border-box; border: 3px solid var(--green); border-radius: 10px; background: #e3f4ea; }
+.xpic { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; }
+.xplus { font-family: var(--font-display); font-weight: 800; font-size: calc(1.8rem * var(--k)); color: var(--ink); }
+.xq .mtree { gap: 6px; }
+/* číselník: na nízkom telefóne nižšie klávesy, do päť jeden vycentrovaný rad */
+.controls.mpad { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); }
+.controls.mpad.mfew { grid-template-columns: repeat(var(--cols), minmax(0, 72px)); justify-content: center; }
+@media (max-height: 700px) and (orientation: portrait) {
+  .mpad .mkey { min-height: 52px; font-size: 1.75rem; }
+  .mcmp3 .mkey { min-height: 60px; font-size: 2.4rem; }
+  .mcard:has(.xq) { padding-top: 12px; padding-bottom: 10px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .xn, .xq .mbox, .xq .mans, .xq .mtop, .xq .mpart { font-size: calc(clamp(1.8rem, 12vh, 3rem) * var(--ke)); }
+  .view-play .controls.mpad .mkey { min-height: 44px; }
+  .controls.mpad, .controls.mpad.mfew { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-content: stretch; }
+  .controls.mpad.mcmp3 { grid-template-columns: 1fr; }
+  .mcard:has(.xq) .mhint { display: none; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .view-play .controls.mpad .mkey { min-height: 52px; }
+  .view-play .controls.mpad.mcmp3 .mkey { min-height: 60px; }
+  .mcard:has(.xq) .mhint { min-height: 44px; padding: 0; font-size: .85rem; }
+}
+.xcol { gap: calc(6px + 4px * var(--k)); }
+@media (max-height: 700px) and (orientation: portrait) {
+  #app.view-play:has(.xq) { padding-top: 8px; gap: 10px; }
+  .view-play:has(.xq) .rail { margin: 0; }
+  .mcard:has(.xq) { gap: 4px; }
+}
+.xeq { gap: 5px; }
+.xs .xn { font-size: calc(clamp(1.9rem, 9vw, 3.1rem) * var(--ke)); padding-top: .1em; }
+.xg { padding: calc(4px + 2px * var(--k)); }
+
+/* ===== UX review 19. 12. 2026: trať, čítanie, nastavenia, okná ===== */
+/* D8 nadpis Nastavení dostane fokus bez rámika */
+#s-title:focus { outline: none; }
+/* D9 ciele v Nastaveniach ako na trati: aspoň 44 bodov */
+dialog .seg button { min-height: 44px; }
+dialog .seg-wrap:not(.seg-two):not(#s-world) { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 6px; }
+dialog .seg-wrap:not(.seg-two):not(#s-world) button { min-width: 0; padding: 6px 2px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--line); }
+dialog .seg-wrap:not(.seg-two):not(#s-world) button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+/* d8 svet a trasa v Nastaveniach: dlaždice ako pri prvom spustení */
+#s-world, #s-kind { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; padding: 6px; }
+#s-world button, #s-kind button { min-height: 52px; padding: 8px 6px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 0 var(--line); overflow-wrap: normal; word-break: normal; }
+#s-world button[aria-pressed="true"], #s-kind button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+/* D10 hotový level: zelený krúžok, žltá patrí len „Utvrzujeme“ */
+.station.done .num { background: var(--green); color: #fff; border-color: var(--green); }
+/* D11 ⋯: tri rovnaké dlaždice, krúžok nad krátkym popisom, stále nízke */
+.st-li .lv-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.st-li .lv-pick .sw { flex-direction: column; gap: 3px; min-height: 54px; padding: 5px 2px; }
+.st-li .lv-pick .sw-l { text-align: center; font-size: .66rem; letter-spacing: 0; }
+/* B3 čítanie: prídavné tlačidlá sa zmestia aj na 320, „Rozdělit/Spojit“ má stálu šírku */
+@media (max-width: 360px) {
+  .extras { gap: 4px; flex-wrap: nowrap; max-width: 100%; }
+  .extras .slot { min-width: 0; flex: 0 1 auto; }
+  .slot .chip-btn { padding: 8px 7px; font-size: .78rem; white-space: nowrap; }
+}
+.extras [data-act="toggle"] { min-width: 8.2em; }
+/* D7 víťazná obrazovka na šírku: tlačidlo musí byť vidno */
+@media (orientation: landscape) and (max-height: 540px) {
+  .win { justify-content: flex-start; gap: 8px; padding-top: 0; }
+  .win .trophy { font-size: 3.6rem; }
+  .win h1 { font-size: 1.9rem; margin: 0; }
+  .win h1 span { display: inline; }
+  .win h1 span + span::before { content: " "; }
+  .win p { font-size: 1rem; }
+  .win .actions { margin-top: 4px; }
+}
+/* d1–d4 ťukacie plochy */
+.grid button { min-height: 44px; }
+.dialog-actions .btn, .ucet-form .btn, #guide .btn { min-height: 44px; }
+.ucet-link, .btn.link { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.ucet-link { display: flex; margin: 4px auto 0; }
+.ucet-rules a { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
+/* d10 dlhý nadpis levelu v jazde ostane na jednom riadku */
+.view-play .topbar h1 { font-size: clamp(.95rem, 5.4vw, 1.5rem); }
+/* d6 počítadlo príkladu v strede ako „Slovo 1 z 20“; odozva vpravo nezaberie miesto vľavo */
+.mhead { display: grid; grid-template-columns: 1fr auto 1fr; }
+.mhead .eyebrow { grid-column: 2; text-align: center; }
+.mhead .mfb-slot { grid-column: 3; justify-self: end; }
+@media (max-width: 380px) { .mhead { grid-template-columns: 0 auto 1fr; } .mhead .eyebrow { text-align: left; } }
+.tip summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.view-play .chip-btn { min-height: 44px; }
+.st-li .lv-pick .sw-l { font-size: .72rem; }
+dialog summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+/* oprava po UX review: N1 nízky telefón – pokyn pod príkladom ustúpi pomoci */
+@media (max-height: 700px) and (orientation: portrait) { .mcard:has(.xwrap.helped) .mhint { display: none; } }
+/* N2 čítanie do 360 bodov: tri rovnaké tretiny, nič sa neprekrýva */
+@media (max-width: 360px) {
+  .extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .extras .slot { min-width: 0; width: 100%; }
+  .extras .slot .chip-btn, .extras [data-act="toggle"] { width: 100%; min-width: 0; padding: 6px 3px; font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+}
+/* N6 odozva na úzkom telefóne ostane v karte */
+@media (max-width: 380px) { .mhead .mfb { max-width: 100%; font-size: .68rem; padding-inline: 8px; white-space: normal; text-align: center; line-height: 1.1; } }
+@media (max-width: 360px) {
+  .extras .slot .chip-btn, .extras [data-act="toggle"] { white-space: normal; line-height: 1.05; letter-spacing: 0; overflow: visible; font-size: .68rem; padding: 4px 2px; }
+}
