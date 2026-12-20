@@ -1686,7 +1686,7 @@
   function vanTap(g) { // rodič 20. 12. 2026: ťuknutie na vozidlo na trase niečo urobí (len mimo čítania)
     var b = g.querySelector(".van-bob");
     if (!b) return;
-    vanSound();
+    vanSound(); track("vozidlo", { trasa: routeKind(), kde: S.view });
     b.classList.remove("hop"); void b.getBoundingClientRect(); b.classList.add("hop");
   }
   // Nový obrázok do zbierky najprv vyskočí veľký v strede a potom odletí na svoje miesto (rodič 20. 12. 2026).
@@ -1914,19 +1914,13 @@
     if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a s1">LO</span><i>-</i><span class="b s2">PA</span><i>-</i><span class="a s3">TA</span></div>' +
       '<div class="ia-sum">3 + <b><s>?</s><u>5</u></b> = 8</div>' + // rodič 20. 12. 2026: knihy sa naskladajú, slabiky naskočia, príklad sa doplní
       '<span class="ia-books bl" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span>' +
-      '<span class="ia-books br" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span></div>';
-    if (kind === "demo") { // rodič 20. 12. 2026: ukážka, ako to naozaj ide: príklad, ✓, oslava, obrázok do misie, auto popojde
-      var dots = "", slots = "";
-      for (var d = 0; d < 5; d++) { dots += '<i class="' + (d < 2 ? "on" : d === 2 ? "nx" : "") + '"></i>'; slots += '<i class="' + (d < 2 ? "got" : d === 2 ? "new" : "") + '">' + (d < 2 ? iaSvg(["star", "balloon"][d]) : d === 2 ? iaSvg("rocket") : "") + "</i>"; }
+      '<span class="ia-books br" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span>' +
+      (introSnd.heard ? "" : '<button type="button" class="ia-sound" aria-label="' + (store.lang === "sk" ? "Pustiť so zvukom" : "Pustit se zvukem") + '">' + iaSvg("speaker", "", "span") + "</button>") + "</div>";
+    if (kind === "demo") { // rodič 20. 12. 2026: príklad, ťuk, ✓ a potom skutočná oslava z appky cez celú obrazovku (otras, vozidlo, zvuk)
       return '<div class="ia-demo" aria-hidden="true">' +
         '<div class="dm dmA"><div class="dm-sum"><span>3</span><span>+</span><span>5</span><span>=</span><span class="dm-box"><b>8</b></span></div>' +
-        '<div class="dm-keys"><i>6</i><i>7</i><i class="k8">8<em class="dm-tap"></em></i><i>9</i></div><span class="dm-ok">✓</span></div>' +
-        '<div class="dm dmB">' + iaSvg("van", "dm-van") + iaSvg("sparkle", "dm-s1") + iaSvg("star", "dm-s2") + iaSvg("burst", "dm-s3") + iaSvg("sparkle", "dm-s4") + iaSvg("note", "dm-s5") + "</div>" +
-        '<div class="dm dmC">' + iaSvg("rocket", "dm-pic") + "</div>" +
-        '<div class="dm dmD"><div class="dm-route"><span class="dm-line"></span>' + dots + iaSvg("van", "dm-rv", "span") + '</div><div class="dm-slots">' + slots + "</div></div></div>";
+        '<div class="dm-keys"><i>6</i><i>7</i><i class="k8">8<em class="dm-tap"></em></i><i>9</i></div><span class="dm-ok">✓</span></div></div>';
     }
-    if (kind === "party") return '<div class="ia-party">' + iaSvg("sparkle", "c c1") + iaSvg("rocket", "c c2") + iaSvg("burst", "c c3") + iaSvg("star", "c c4") +
-      iaSvg("note", "c c5") + iaSvg("balloon", "c c6") + iaSvg("city", "ia-city") + '<span class="ia-duo">' + iaSvg("train", "ia-train") + iaSvg("car", "ia-car") + iaSvg("princess", "ia-prc") + "</span></div>";
     if (kind === "goal") { // rodič 20. 12. 2026: živá ukážka ako v appke – auto ide po zastávkach, v cieli nálepka letí na tabuľku, 10 nálepiek = darček
       var names = L().ui.intro.stops || ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], stops = "", cells = "";
       names.forEach(function (x, k) { stops += '<span class="gl-st gl-st' + k + '" style="left:' + (10 + k * 20) + '%"><i></i><em>' + esc(x) + "</em></span>"; });
@@ -1969,6 +1963,12 @@
     var tm = 0; // počas plynulého posunu bodky nepreskakujú: prepočítajú sa až keď posun dobehne
     tr.addEventListener("scroll", function () { clearTimeout(tm); tm = setTimeout(function () { introDots(); }, 90); }, { passive: true });
     introDots(0);
+    tr.addEventListener("click", function (e) {
+      var art = e.target.closest(".intro-art"); if (!art) return;
+      var k = [].indexOf.call(tr.querySelectorAll(".intro-art"), art), dm = art.querySelector(".ia-demo, .ia-live, .ia-read");
+      if (dm) { dm.dataset.on = "0"; introDots(k); }
+      var sb = document.querySelector(".ia-sound"); if (sb) sb.remove(); introSnd.heard = true;
+    });
   }
   function introAt() { var tr = document.getElementById("intro-track"); return tr ? Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)) : 0; }
   function introDots(at) {
@@ -1989,16 +1989,29 @@
   var introSnd = { timers: [], loop: 0 };
   function introSound(kind) {
     introSnd.timers.forEach(clearTimeout); introSnd.timers = []; clearInterval(introSnd.loop); introSnd.loop = 0;
-    if (!kind || !store.sound || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (introSnd.party) { if (raf) cancelAnimationFrame(raf); raf = 0; wipeFx(); var ap = document.getElementById("app"); if (ap) ap.classList.remove.apply(ap.classList, MOVES.shake.concat(MOVES.rumble)); }
+    introSnd.party = kind === "demo";
+    if (!kind || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var pop = function () { play([[660, 0, 0.1], [990, 0.07, 0.22]]); },
       blip = function () { play([[1319, 0, 0.12], [1760, 0.06, 0.16]]); },
       tap = function () { play([[520, 0, 0.06, "square"]]); },
       step = function (f) { return function () { play([[f, 0, 0.12], [f * 1.5, 0.06, 0.16]]); }; };
     var thud = function (f) { return function () { play([[f, 0, 0.12, "triangle", f * 0.6], [f * 2, 0, 0.05, "square"]]); }; };
+    var party = function () { // ako celebrate(): bubny, napätie, potom veľký efekt sveta
+      var sum = document.querySelector(".intro-card .dm-sum"), roll = [];
+      for (var r = 0; r < 9; r++) roll.push([100 + r * 12, r * 0.055, 0.045, "square"]);
+      play(roll); if (sum) { sum.classList.remove("dm-charge"); void sum.offsetWidth; sum.classList.add("dm-charge"); }
+      introSnd.timers.push(setTimeout(function () {
+        if (!document.querySelector(".intro") || introAt() !== 1) return;
+        if (!effectBag.length) { effectBag = shuffle(world().fx.slice()); if (effectBag[0] === lastEffect) effectBag.push(effectBag.shift()); }
+        lastEffect = effectBag.shift();
+        try { EFFECTS[lastEffect](); } catch (e) { wipeFx(); }
+      }, TENSE_MS));
+    };
     var plan = kind === "read"
       ? { len: 8000, at: [[400, thud(220)], [720, thud(196)], [1040, thud(175)], [1280, thud(220)], [1600, thud(196)], [1920, thud(175)], [2400, step(523)], [2880, step(659)], [3360, step(784)], [4480, chime]] }
       : kind === "demo"
-      ? { len: 10500, at: [[1050, tap], [1350, chime], [3500, vanSound], [4200, function () { sfx(sparkle(0)); }], [5750, pop], [7000, blip], [8300, vanSound], [9000, step(1047)]] }
+      ? { len: 8000, at: [[960, tap], [1300, chime], [1700, party]] }
       : { len: 10000, at: [[500, vanSound], [1200, step(523)], [2400, step(587)], [3600, step(659)], [4800, fanfare], [5300, function () { sfx(sparkle(0)); }], [6750, chime]] };
     var run = function () { plan.at.forEach(function (x) { introSnd.timers.push(setTimeout(function () { if (S.view === "intro" || document.querySelector(".intro")) x[1](); }, x[0])); }); };
     run(); introSnd.loop = setInterval(function () { introSnd.timers = []; run(); }, plan.len);
@@ -2781,6 +2794,7 @@
     }
     var lv = L().levels[i];
     S.level = i; S.from = tapped; S.mixOf = f; S.retry = {}; S.done = {}; S.missed = {}; S.tries = {}; S.okCount = 0; S.levelUp = ""; S.upN = i + 1; S.rideShare = 0;
+    S.t0 = S.tLast = Date.now(); S.tAct = 0; // dĺžka jazdy a čas aktívneho ťukania pre analytiku (pauzy nad 1 min sa nerátajú)
     var key = rideKey(lv, f), open = store.open || (store.open = {}), was = open[key];
     function old(o) { return !o || !o.day || daysBetween(o.day, today()) > 3; }
     for (var k in open) if (old(open[k])) delete open[k];
@@ -2797,7 +2811,7 @@
       S.order = shuffle(levelItems(lv).slice());
       if (!S.order.length) { S.view = "map"; render(); return; }
     }
-    track("jazda-zacatek", { level: lv.id, smisena: f >= 0 ? "ano" : "ne", dni: daysBucket() });
+    track("jazda-zacatek", { level: lv.id, smisena: f >= 0 ? "ano" : "ne", dni: daysBucket(), trasa: routeKind() });
     S.rideKey = key; open[key] = { day: today(), order: S.order, done: S.done, missed: S.missed, retry: S.retry, tries: S.tries, pos: 0, ok: 0 };
     goTo(0);
   }
@@ -2819,7 +2833,7 @@
     var lv = L().levels[S.level], nxt = nextOpen(lv, S.pos);
     if (nxt < 0) {
       var firstOk = S.order.filter(function (it, k) { return S.done[k] && !S.missed[k]; }).length;
-      track("jazda-konec", { level: lv.id, prvniPokus: Math.round(100 * firstOk / Math.max(1, S.order.length)), dni: daysBucket() });
+      track("jazda-konec", { level: lv.id, prvniPokus: Math.round(100 * firstOk / Math.max(1, S.order.length)), dni: daysBucket(), sekundy: Math.round((Date.now() - (S.t0 || Date.now())) / 1000), aktivne: Math.round((S.tAct || 0) / 1000) });
       if (store.open) delete store.open[S.rideKey];
       S.winSeed = (store.wins = (store.wins || 0) + 1);
       store.today = store.today && store.today.day === today() ? { day: today(), n: store.today.n + 1 } : { day: today(), n: 1 };
@@ -2888,6 +2902,7 @@
     var b = e.target.closest("[data-act]");
     if (!b) return;
     var act = b.dataset.act;
+    if (S.view === "play" && S.tLast) { var now = Date.now(); S.tAct += Math.min(now - S.tLast, 60000); S.tLast = now; }
     if (act === "home") { S.view = "home"; render(); }
     else if (act === "comics") { S.view = "comics"; render(); window.scrollTo(0, 0); }
     else if (act === "comic") {
@@ -2976,9 +2991,9 @@
     else if (act === "again") openLevel(S.level);
     else if (act === "print") window.print();
     else if (act === "van") vanTap(b);
-    else if (act === "newLine") { var w1 = S.view === "win"; newLine(); track("nova-trasa", {}); if (w1) openLevel(S.level); else redrawRoute(true); }
-    else if (act === "lineBack") { var w2 = S.view === "win"; lineNow().chose = trip(); save(); if (w2) openLevel(S.level); else redrawRoute(false); }
-    else if (act === "collPic") zoomPic(b.dataset.e);
+    else if (act === "newLine") { var w1 = S.view === "win"; newLine(); track("nova-trasa", { trasa: routeKind() }); if (w1) openLevel(S.level); else redrawRoute(true); }
+    else if (act === "lineBack") { var w2 = S.view === "win"; track("jet-zpatky", { trasa: routeKind() }); lineNow().chose = trip(); save(); if (w2) openLevel(S.level); else redrawRoute(false); }
+    else if (act === "collPic") { zoomPic(b.dataset.e); track("zbirka-obrazek"); }
     else if (act === "setPrize") {
       openSettings();
       setTimeout(function () { var f = $("s-prize"); f.scrollIntoView({ block: "center" }); f.focus(); }, 60);
