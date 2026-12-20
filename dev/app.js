@@ -2493,8 +2493,17 @@
     if (act === "home") { S.view = "home"; render(); }
     else if (act === "comics") { S.view = "comics"; render(); window.scrollTo(0, 0); }
     else if (act === "comic") {
-      S.comic = b.dataset.v; store.comics = store.comics || {}; store.comics[S.comic] = today(); save();
-      track("komiks", { komiks: S.comic }); S.view = "comic"; render(); window.scrollTo(0, 0);
+      S.comic = b.dataset.v; track("komiks", { komiks: S.comic }); S.view = "comic"; render(); window.scrollTo(0, 0);
+      // „už jsme četli“ až keď dôjdu na poslednú stranu (tlačidlo ďalej v komikse je vypnuté)
+      clearInterval(S.comicWatch);
+      S.comicWatch = setInterval(function () {
+        var f = document.querySelector(".comic-frame");
+        if (!f || S.view !== "comic") return clearInterval(S.comicWatch);
+        try {
+          var nx = f.contentDocument && f.contentDocument.getElementById("next");
+          if (nx && nx.disabled) { store.comics = store.comics || {}; store.comics[S.comic] = today(); save(); track("komiks-dočítaný", { komiks: S.comic }); clearInterval(S.comicWatch); }
+        } catch (e) { clearInterval(S.comicWatch); }
+      }, 1000);
     }
     else if (act === "wStart") startWelcome();
     else if (act === "wWorld") { // bez nového vykreslenia, aby nezmizlo napísané meno

@@ -1028,9 +1028,9 @@ button.slot-c { padding: 0; margin: 0; font: inherit; font-size: clamp(1.6rem, 7
 .route-end-btns .btn.route-pick { min-width: 150px; min-height: 52px; background: var(--sky); color: var(--ink); border: 2px solid var(--blue); box-shadow: 0 3px 0 var(--line); }
 
 /* ---------- Komiksy (rodič 20. 12. 2026): tretia dlaždica na úvode, zoznam a čítanie v appke ---------- */
-.module.comics { background: #ff8a3d; color: #fff; box-shadow: 0 6px 0 #c95f1a; }
+.module.comics { background: #c2540f; color: #fff; box-shadow: 0 6px 0 #8a3a08; }
 .module.comics span { color: #fff3e6; }
-.module.comics:active { transform: translateY(3px); box-shadow: 0 3px 0 #c95f1a; }
+.module.comics:active { transform: translateY(3px); box-shadow: 0 3px 0 #8a3a08; }
 .topbar-gap { width: 44px; flex: none; }
 .comic-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 14px; }
 .comic-card { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 150px; padding: 16px 10px 14px; border: 0; border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 5px 0 var(--line); font: inherit; cursor: pointer; text-align: center; }
@@ -1049,9 +1049,11 @@ button.slot-c { padding: 0; margin: 0; font: inherit; font-size: clamp(1.6rem, 7
 .module.comics strong { font-size: 1.7rem; display: block; }
 .module.comics .txt { display: flex; flex-direction: column; gap: 4px; }
 /* Na šírku: len plávajúca šípka späť, komiks dostane celú výšku */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (max-height: 540px) {
   .comic-top { inset: env(safe-area-inset-top) auto auto calc(8px + env(safe-area-inset-left)); height: auto; padding: 6px 0 0; background: none; border: 0; }
   .comic-top h1 { display: none; }
   .comic-top .icon-btn { background: #fff; box-shadow: 0 4px 12px #0003; }
   .comic-frame { top: 0; height: 100%; }
 }
+@media (min-width: 520px) { .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html.caps .view-comics .map-sub { text-transform: none; } /* vysvetlivku číta rodič */
