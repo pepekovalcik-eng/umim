@@ -1980,9 +1980,26 @@
       var on = k === i, was = dm.dataset.on === "1";
       dm.dataset.on = on ? "1" : "0";
       dm.getAnimations({ subtree: true }).forEach(function (an) { if (on && !was) { an.currentTime = 0; an.play(); } else if (!on) an.pause(); });
+      if (on && !was) introSound(dm.classList.contains("ia-live") ? "goal" : "demo"); else if (!on && was) introSound(null);
     });
   }
+  // Zvuky k ukážkam na úvodných kartách (rodič 20. 12. 2026), v čase podľa animácie; mimo karty ticho
+  var introSnd = { timers: [], loop: 0 };
+  function introSound(kind) {
+    introSnd.timers.forEach(clearTimeout); introSnd.timers = []; clearInterval(introSnd.loop); introSnd.loop = 0;
+    if (!kind || !store.sound || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var pop = function () { play([[660, 0, 0.1], [990, 0.07, 0.22]]); },
+      blip = function () { play([[1319, 0, 0.12], [1760, 0.06, 0.16]]); },
+      tap = function () { play([[520, 0, 0.06, "square"]]); },
+      step = function (f) { return function () { play([[f, 0, 0.12], [f * 1.5, 0.06, 0.16]]); }; };
+    var plan = kind === "demo"
+      ? { len: 10500, at: [[1050, tap], [1350, chime], [3500, vanSound], [4200, function () { sfx(sparkle(0)); }], [5750, pop], [7000, blip], [8300, vanSound], [9000, step(1047)]] }
+      : { len: 10000, at: [[500, vanSound], [1200, step(523)], [2400, step(587)], [3600, step(659)], [4800, fanfare], [5300, function () { sfx(sparkle(0)); }], [6750, chime]] };
+    var run = function () { plan.at.forEach(function (x) { introSnd.timers.push(setTimeout(function () { if (S.view === "intro" || document.querySelector(".intro")) x[1](); }, x[0])); }); };
+    run(); introSnd.loop = setInterval(function () { introSnd.timers = []; run(); }, plan.len);
+  }
   function introEnd(how) {
+    introSound(null);
     track("uvod", { volba: how, karta: introAt() + 1 });
     S.view = S.introFrom === "home" ? "home" : "welcome"; S.introFrom = "";
     render(); scrollTo(0, 0);
