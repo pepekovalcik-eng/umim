@@ -1414,8 +1414,12 @@
   function endHtml() {
     if (!endChoice()) return "";
     return '<div class="route-end"><strong>' + esc(t("endTitle")) + "</strong>" +
-      '<div class="route-end-btns"><button type="button" class="btn route-pick" data-act="newLine">' + esc(t("endNew")) + "</button>" +
-      '<button type="button" class="btn route-pick" data-act="lineBack">' + esc(t("endBack")) + "</button></div></div>";
+      (S.view === "win" // rodič 20. 12. 2026: na víťaznej obrazovke voľba rovno spustí ďalšiu jazdu; zelená nová trasa, žltá späť, biela trať
+        ? '<div class="route-end-btns"><button type="button" class="btn primary" data-act="newLine">' + esc(t("endNew")) + "</button>" +
+          '<button type="button" class="btn primary firm" data-act="lineBack">' + esc(t("endBack")) + "</button>" +
+          '<button type="button" class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button></div></div>"
+        : '<div class="route-end-btns"><button type="button" class="btn route-pick" data-act="newLine">' + esc(t("endNew")) + "</button>" +
+          '<button type="button" class="btn route-pick" data-act="lineBack">' + esc(t("endBack")) + "</button></div></div>");
   }
   // Po voľbe na konečnej sa prekreslí len trasa, aby sa oslavy na víťaznej obrazovke neprehrali znova.
   function redrawRoute(fresh) {
@@ -2170,9 +2174,9 @@
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(tripPos(), st.length).i] || ""; })() })) + "</p>" +
       routeHtml(tripPos() - 1, true) +
       // po posune k trase sú horné tlačidlá mimo obrazovky: hlavné tlačidlo ešte raz pod trasou
-      '<div class="actions after-route">' + (stay || last ? '<button class="btn primary firm" data-act="again">' + esc(t("againRide")) + " →</button>"
+      (endChoice() ? "" : '<div class="actions after-route">' + (stay || last ? '<button class="btn primary firm" data-act="again">' + esc(t("againRide")) + " →</button>"
         : '<button class="btn primary" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
-      '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button></div>" +
+      '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button></div>") +
       (isB() && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) + askPrizeHtml() : "") +
       (isB() ? boardHtml(S.newSticker) : "") +
       "</section>";
@@ -2515,8 +2519,8 @@
     else if (act === "again") openLevel(S.level);
     else if (act === "print") window.print();
     else if (act === "van") vanTap(b);
-    else if (act === "newLine") { newLine(); track("nova-trasa", {}); redrawRoute(true); }
-    else if (act === "lineBack") { lineNow().chose = trip(); save(); redrawRoute(false); }
+    else if (act === "newLine") { var w1 = S.view === "win"; newLine(); track("nova-trasa", {}); if (w1) openLevel(S.level); else redrawRoute(true); }
+    else if (act === "lineBack") { var w2 = S.view === "win"; lineNow().chose = trip(); save(); if (w2) openLevel(S.level); else redrawRoute(false); }
     else if (act === "collPic") zoomPic(b.dataset.e);
     else if (act === "setPrize") {
       openSettings();
