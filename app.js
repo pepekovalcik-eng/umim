@@ -1428,8 +1428,7 @@
     for (var i = 0; i < R.goal; i++) {
       var got = coll().got.length, drawing = i === R.stickers && got > 0; // ďalšia nálepka sa plní obrázkami zo zbierky
       cells += '<span class="bubble' + (i < R.stickers ? " has" : drawing ? " drawing" : "") + '">' +
-        (i < R.stickers && !setOf(i).length ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") : // nálepka zo starej verzie nemá misiu
-         i < R.stickers ? '<button type="button" class="st-btn" data-act="stickerPics" data-i="' + i + '" aria-label="' + esc(t("stickerPics")) + '">' + stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") + "</button>" :
+        (i < R.stickers ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") :
           drawing ? stickerHtml(stickerAt(i), got / SET, "", -1) : "") + "</span>";
     }
     return '<section class="board' + (full ? " full" : "") + '" aria-label="' + esc(t("board")) + '">' +
@@ -1710,17 +1709,6 @@
     z.focus();
     sfx(sparkle(0));
     setTimeout(function () { if (z.isConnected) z.remove(); }, 2600);
-  }
-  function setOf(i) { var cs = coll().sets; return (R.sets || [])[i] || cs[cs.length - R.stickers + i] || []; } // staršie nálepky: misia z histórie zbierky
-  // Ťuknutie na nálepku na tabuľke: veľká nálepka a pod ňou 5 obrázkov jej misie (rodič 20. 12. 2026).
-  function showSet(i) {
-    var set = setOf(i), z = document.createElement("button");
-    z.type = "button"; z.className = "zoom zoom-set"; z.setAttribute("aria-label", t("close"));
-    z.innerHTML = '<span class="zoom-pic">' + stickerAt(i) + "</span>" +
-      (set.length ? '<span class="zoom-row">' + set.map(function (e, k) { return '<span style="animation-delay:' + (0.25 + k * 0.12) + 's">' + e + "</span>"; }).join("") + "</span>" : "");
-    z.addEventListener("click", function () { z.remove(); });
-    document.body.appendChild(z); z.focus();
-    sfx(sparkle(0).concat(sparkle(0.4)));
   }
   // Nová nálepka = veľká oslava (rodič 20. 12. 2026): nálepka narastie uprostred, fanfáry a výbuchy; aj z komiksu.
   function stickerParty(e) {
@@ -2782,7 +2770,6 @@
       setTimeout(function () { var f = $("s-prize"); f.scrollIntoView({ block: "center" }); f.focus(); }, 60);
     }
     else if (act === "claim") { R.stickers = 0; R.partial = 0; R.claimed++; R.pics = []; R.sets = []; S.newSticker = -1; save(); render(); }
-    else if (act === "stickerPics") showSet(+b.dataset.i);
     else if (act === "themesToggle") { S.themesOpen = !S.themesOpen; render(); }
     else if (act === "theme") {
       var at = store.themes.indexOf(b.dataset.v);
