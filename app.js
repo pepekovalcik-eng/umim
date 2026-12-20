@@ -1829,7 +1829,7 @@
     if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a">LO</span><i>-</i><span class="b">PA</span><i>-</i><span class="a">TA</span></div>' +
       '<div class="ia-sum">3 + <b>?</b> = 8</div></div>';
     if (kind === "party") return '<div class="ia-party"><span class="c c1">✨</span><span class="c c2">🚀</span><span class="c c3">💥</span><span class="c c4">🎉</span>' +
-      '<span class="c c5">🎵</span><span class="c c6">🎈</span><span class="ia-big">' + routeT().e + '</span><span class="ia-cheer">' + esc(t("winCheers")[1] || "") + "</span></div>";
+      '<span class="c c5">🎵</span><span class="c c6">🎈</span><span class="ia-big">' + routeT().e + '</span><span class="ia-cheer">' + esc(L().ui.intro.cheer) + "</span></div>";
     if (kind === "goal") { // 1 jazda = 1 zastávka, 5 zastávok = nálepka, 10 nálepiek = odmena
       var st = introSticker();
       return '<div class="ia-goal"><div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i></i>' +

@@ -1312,3 +1312,8 @@ html.caps .btn.back-ride { text-transform: uppercase; }
 @media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 165px; } .ia-word { font-size: 2.4rem; } .ia-sum { font-size: 1.5rem; margin-top: 4px; } .ia-big { font-size: 3.4rem; } .ia-party .c { font-size: 1.6rem; }
   .ia-goal { gap: 10px; } .ia-goal .ia-route { height: 48px; } .ia-goal .ia-veh { font-size: 1.7rem; } .ia-goal .ia-mis { gap: 14px; } .ia-goal .ia-mis .ia-st { width: 42px; height: 42px; font-size: 1.4rem; } .ia-ten { font-size: 1.5rem; } .ia-goal .ia-gift { font-size: 1.9rem; }
   .ia-route .ia-st.sm { width: 36px; height: 36px; font-size: 1.2rem; } .ia-goal .ia-route i { width: 16px; height: 16px; } }
+/* rodič 20. 12. 2026: „Umíš to!“ čierne, otáznik v rámiku rovnakej farby ako čísla, v strede */
+.ia-cheer { color: var(--ink); text-transform: none; }
+.ia-sum { display: flex; align-items: center; justify-content: center; gap: .3em; line-height: 1; }
+.ia-sum b { width: 1.15em; height: 1.15em; border: 3px solid var(--ink); border-radius: 10px; color: var(--ink); line-height: 1; padding: 0; box-sizing: border-box; }
+@media (max-height: 600px) and (orientation: portrait) { .ia-sum { display: flex; } }
