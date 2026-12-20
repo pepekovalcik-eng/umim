@@ -1911,8 +1911,10 @@
     var five = introFive(); return world().stickers.filter(function (e) { return five.indexOf(e) < 0 && e !== routeT().e; })[0] || "⭐";
   }
   function introArt(kind) {
-    if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a">LO</span><i>-</i><span class="b">PA</span><i>-</i><span class="a">TA</span></div>' +
-      '<div class="ia-sum">3 + <b>?</b> = 8</div></div>';
+    if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a s1">LO</span><i>-</i><span class="b s2">PA</span><i>-</i><span class="a s3">TA</span></div>' +
+      '<div class="ia-sum">3 + <b><s>?</s><u>5</u></b> = 8</div>' + // rodič 20. 12. 2026: knihy sa naskladajú, slabiky naskočia, príklad sa doplní
+      '<span class="ia-books bl" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span>' +
+      '<span class="ia-books br" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span></div>';
     if (kind === "demo") { // rodič 20. 12. 2026: ukážka, ako to naozaj ide: príklad, ✓, oslava, obrázok do misie, auto popojde
       var dots = "", slots = "";
       for (var d = 0; d < 5; d++) { dots += '<i class="' + (d < 2 ? "on" : d === 2 ? "nx" : "") + '"></i>'; slots += '<i class="' + (d < 2 ? "got" : d === 2 ? "new" : "") + '">' + (d < 2 ? iaSvg(["star", "balloon"][d]) : d === 2 ? iaSvg("rocket") : "") + "</i>"; }
@@ -1975,12 +1977,12 @@
     if (b) b.textContent = last ? I.go : I.next + " →";
     // ukážka beží od začiatku, keď na jej kartu rodič príde; mimo nej stojí
     document.querySelectorAll(".intro-card").forEach(function (c, k) {
-      var dm = c.querySelector(".ia-demo, .ia-live");
+      var dm = c.querySelector(".ia-demo, .ia-live, .ia-read");
       if (!dm || !dm.getAnimations) return;
       var on = k === i, was = dm.dataset.on === "1";
       dm.dataset.on = on ? "1" : "0";
       dm.getAnimations({ subtree: true }).forEach(function (an) { if (on && !was) { an.currentTime = 0; an.play(); } else if (!on) an.pause(); });
-      if (on && !was) introSound(dm.classList.contains("ia-live") ? "goal" : "demo"); else if (!on && was) introSound(null);
+      if (on && !was) introSound(dm.classList.contains("ia-live") ? "goal" : dm.classList.contains("ia-read") ? "read" : "demo"); else if (!on && was) introSound(null);
     });
   }
   // Zvuky k ukážkam na úvodných kartách (rodič 20. 12. 2026), v čase podľa animácie; mimo karty ticho
@@ -1992,7 +1994,10 @@
       blip = function () { play([[1319, 0, 0.12], [1760, 0.06, 0.16]]); },
       tap = function () { play([[520, 0, 0.06, "square"]]); },
       step = function (f) { return function () { play([[f, 0, 0.12], [f * 1.5, 0.06, 0.16]]); }; };
-    var plan = kind === "demo"
+    var thud = function (f) { return function () { play([[f, 0, 0.12, "triangle", f * 0.6], [f * 2, 0, 0.05, "square"]]); }; };
+    var plan = kind === "read"
+      ? { len: 8000, at: [[400, thud(220)], [720, thud(196)], [1040, thud(175)], [1280, thud(220)], [1600, thud(196)], [1920, thud(175)], [2400, step(523)], [2880, step(659)], [3360, step(784)], [4480, chime]] }
+      : kind === "demo"
       ? { len: 10500, at: [[1050, tap], [1350, chime], [3500, vanSound], [4200, function () { sfx(sparkle(0)); }], [5750, pop], [7000, blip], [8300, vanSound], [9000, step(1047)]] }
       : { len: 10000, at: [[500, vanSound], [1200, step(523)], [2400, step(587)], [3600, step(659)], [4800, fanfare], [5300, function () { sfx(sparkle(0)); }], [6750, chime]] };
     var run = function () { plan.at.forEach(function (x) { introSnd.timers.push(setTimeout(function () { if (S.view === "intro" || document.querySelector(".intro")) x[1](); }, x[0])); }); };
