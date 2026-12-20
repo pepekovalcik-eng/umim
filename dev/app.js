@@ -2135,9 +2135,9 @@
       "<h1><span>" + esc(t("winLine1", { name: store.name })) + "</span><span>" + esc(winPick(L().ui.winCheers || [t("winLine2")])) + "</span></h1>" +
       "<p>" + esc(msg) + "</p>" +
       '<div class="actions">' +
-      (stay || last ? '<button class="btn primary" data-act="again">' + esc(t("againRide")) + " →</button>" : "") +
+      (stay || last ? '<button class="btn primary firm" data-act="again">' + esc(t("againRide")) + " →</button>" : "") +
       (last ? "" : '<button class="btn ' + (stay ? "ghost" : "primary") + '" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
-      (stay || last ? "" : '<button class="btn ghost" data-act="again">' + esc(t("againRide")) + "</button>") +
+      (stay || last ? "" : '<button class="btn ghost firm" data-act="again">' + esc(t("againRide")) + "</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button>" +
       "</div>" +
       canDoHtml(lv) +
@@ -2145,7 +2145,7 @@
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(tripPos(), st.length).i] || ""; })() })) + "</p>" +
       routeHtml(tripPos() - 1, true) +
       // po posune k trase sú horné tlačidlá mimo obrazovky: hlavné tlačidlo ešte raz pod trasou
-      '<div class="actions after-route">' + (stay || last ? '<button class="btn primary" data-act="again">' + esc(t("againRide")) + " →</button>"
+      '<div class="actions after-route">' + (stay || last ? '<button class="btn primary firm" data-act="again">' + esc(t("againRide")) + " →</button>"
         : '<button class="btn primary" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button></div>" +
       (isB() && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) + askPrizeHtml() : "") +

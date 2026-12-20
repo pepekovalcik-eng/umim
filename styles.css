@@ -994,3 +994,5 @@ button.slot-c { padding: 0; margin: 0; font: inherit; font-size: clamp(1.6rem, 7
 .coll-head span { white-space: nowrap; flex: none; }
 .ask-prize { text-align: left; }
 .board-next { margin: 0; color: var(--muted); font-weight: 800; font-size: .95rem; text-align: center; }
+/* Rodič 20. 12. 2026: „Ještě jednu jízdu“ = utvrdzujeme = žltá ako na trati; ďalší level ostáva zelený */
+.btn.firm { background: #ffd84a; color: #1d2747; border: 0; box-shadow: 0 5px 0 #c9a21a; }
