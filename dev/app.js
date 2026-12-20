@@ -1404,6 +1404,31 @@
     return s;
   }
   function tripPos() { var s = lineNow(); return trip() - (s ? s.start : 0); } // poloha na dnešnej linke
+  // Rodič 20. 12. 2026: na konečnej si dieťa vyberie, či chce novú trasu, alebo ísť späť.
+  function endChoice() {
+    var s = lineNow(), n = routeStops().length;
+    if (!s || n < 2 || s.chose === trip()) return false;
+    var at = tripAt(tripPos(), n);
+    return at.i === n - 1 && !at.back && tripPos() > 0;
+  }
+  function endHtml() {
+    if (!endChoice()) return "";
+    return '<div class="route-end"><strong>' + esc(t("endTitle")) + "</strong>" +
+      '<div class="route-end-btns"><button type="button" class="btn route-pick" data-act="newLine">' + esc(t("endNew")) + "</button>" +
+      '<button type="button" class="btn route-pick" data-act="lineBack">' + esc(t("endBack")) + "</button></div></div>";
+  }
+  // Po voľbe na konečnej sa prekreslí len trasa, aby sa oslavy na víťaznej obrazovke neprehrali znova.
+  function redrawRoute(fresh) {
+    var old = document.querySelector(".route");
+    if (!old) return render();
+    var box = document.createElement("div");
+    box.innerHTML = routeHtml(-1, S.view === "win");
+    var nu = box.firstChild; old.replaceWith(nu);
+    var tl = document.querySelector(".trip-line");
+    if (tl && fresh) tl.textContent = fill(t("endNewLine"), { x: routeStops()[0] || "" });
+    var v = nu.querySelector(".van"); if (v) vanTap(v);
+  }
+  function newLine() { var s = lineNow(), ls = routeLines(); s.i = (s.i + 1) % ls.length; s.start = trip(); s.chose = -1; save(); }
   function moveTrip() { var k = routeKind(); if (k === "kuryr") store.trip = trip() + 1; else store.trips[k] = trip() + 1; }
   function fill(s, vars) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k]; }); }
   function stopLabel(lab, x, y, up) { lab = cased(lab); // dlhý názov na dva riadky, aby sa nebil so susedným
@@ -1469,12 +1494,12 @@
     var right = nx[0] !== cur[0] ? nx[0] > cur[0] : pv && pv[0] !== cur[0] ? cur[0] > pv[0] : !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
     var turn = rt.look === "air" ? "rotate(" + (right ? 45 : -135) + " 0 -24)" : right ? "scale(-1 1)" : "";
     return '<section class="route look-' + rt.look + '" aria-label="' + esc(t("sRoute")) + '">' +
-      (noTitle ? "" : '<p class="route-title">' + esc(fill(now.back ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back ? 0 : n - 1] })) + "</p>") +
+      (noTitle ? "" : '<p class="route-title">' + esc(endChoice() ? rt.e + " " + fill(t("endHere"), { x: stops[now.i] }) : fill(now.back || now.i === n - 1 ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back || now.i === n - 1 ? 0 : n - 1] })) + "</p>") +
       '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 10 640 " + (Math.ceil(n / 2) * 200 - 50) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
       '<g class="van" data-act="van" role="button" tabindex="0" aria-label="' + esc(t("vanTap")) + '" data-x="' + vx(cur) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from) + "px," + vy(from) + 'px)">' +
       '<circle class="van-hit" cx="0" cy="-22" r="62"/><g class="van-bob"><text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g></g>" +
-      "</svg></div></section>";
+      "</svg></div>" + endHtml() + "</section>";
   }
   var wasNarrow = narrowRoute();
   window.addEventListener("resize", function () {
@@ -1546,7 +1571,7 @@
     setTimeout(function () {
       removeEventListener("touchmove", mark); removeEventListener("wheel", mark);
       if (S.view !== "win" || !v.isConnected) return;
-      var route = v.closest(".route"), aim = route.querySelector(".stopg.cur") || v, r = aim.getBoundingClientRect();
+      var route = v.closest(".route"), aim = route.querySelector(".route-end") || route.querySelector(".stopg.cur") || v, r = aim.getBoundingClientRect();
       if (userMoved || (r.top >= innerHeight * 0.15 && r.bottom <= innerHeight * 0.7)) return go(); // rodič posúva sám, alebo je zastávka už na očiach
       if (route.getBoundingClientRect().height <= innerHeight - 20) aim = route; // celá trasa sa zmestí: ukáž ju celú
       var done = false, once = function () { if (done) return; done = true; winScroll = 0; removeEventListener("scrollend", once); if (S.view === "win") setTimeout(go, 150); };
@@ -2490,6 +2515,8 @@
     else if (act === "again") openLevel(S.level);
     else if (act === "print") window.print();
     else if (act === "van") vanTap(b);
+    else if (act === "newLine") { newLine(); track("nova-trasa", {}); redrawRoute(true); }
+    else if (act === "lineBack") { lineNow().chose = trip(); save(); redrawRoute(false); }
     else if (act === "collPic") zoomPic(b.dataset.e);
     else if (act === "setPrize") {
       openSettings();
