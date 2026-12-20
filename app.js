@@ -1364,14 +1364,18 @@
   }
   // Rodič 20. 12. 2026: dojazd na konečnú = poriadna oslava (fanfáry, výbuchy, veľký obrázok uprostred).
   function finale() {
+    // deti 20. 12. 2026: krátko (asi 4 s) a len v hornej časti, aby nezakrývala Nová trasa / Jet zpátky; vlajka podľa sveta
     if (S.view !== "win") return;
-    var u = U(), pics = [routeT().e, "🏁", world().trophies ? world().trophies[0] : "🏆"];
-    sprite({ e: "🏆", size: u * 0.15, x: W() / 2, y: H() * 0.42, vx: 0, vy: 0, fade: 0,
-      step: function (p) { p.size = u * (0.15 + Math.min(p.t / 18, 1) * 0.4); p.rot = Math.sin(p.t / 5) * 0.12; if (p.t > 150) p.life -= 0.04; } });
+    var u = U(), flag = { doprava: "🏁", zvirata: "🐎", pohadka: "👑" }[store.world] || "🏁", t0 = Date.now(), done = function () { return Date.now() - t0 > 3600; };
+    var pics = [routeT().e, flag, world().trophies ? world().trophies[0] : "🏆"];
+    var re = document.querySelector(".route-end"), rt0 = re ? re.getBoundingClientRect().top : -1, lim = rt0 > 80 && rt0 < H() ? rt0 : H() * 0.45; // nič nesmie siahať na „Konečná!“ a tlačidlá
+    var big = Math.min(u * 0.38, lim * 0.55), side = Math.min(u * 0.16, lim * 0.4);
+    sprite({ e: "🏆", size: big * 0.3, x: W() / 2, y: lim * 0.45, vx: 0, vy: 0, fade: 0,
+      step: function (p) { p.size = big * (0.3 + Math.min(p.t / 18, 1) * 0.7); p.rot = Math.sin(p.t / 5) * 0.12; if (done()) p.life -= 0.06; } });
     pics.forEach(function (e, i) {
-      sprite({ e: e, size: u * 0.22, x: i === 1 ? W() / 2 : i ? W() + u * 0.2 : -u * 0.2, y: H() * (i === 1 ? -0.2 : 0.7), vx: 0, vy: 0, flip: i === 0, fade: 0,
-        step: function (p) { var k = Math.min(p.t / 30, 1), tx = W() * [0.2, 0.5, 0.8][i], ty = H() * [0.72, 0.16, 0.72][i];
-          p.x += (tx - p.x) * 0.15 * k + 0; p.y += (ty - p.y) * 0.15; p.rot = Math.sin(p.t / 4 + i) * 0.15; if (p.t > 150) p.life -= 0.04; } });
+      sprite({ e: e, size: side, x: i === 1 ? W() / 2 : i ? W() + u * 0.2 : -u * 0.2, y: i === 1 ? -0.2 * H() : lim * 0.5, vx: 0, vy: 0, flip: i === 0, fade: 0,
+        step: function (p) { var k = Math.min(p.t / 30, 1), tx = W() * [0.16, 0.5, 0.84][i], ty = lim * [0.5, 0.18, 0.5][i];
+          p.x += (tx - p.x) * 0.15 * k; p.y += (ty - p.y) * 0.15; p.rot = Math.sin(p.t / 4 + i) * 0.15; if (done()) p.life -= 0.06; } });
     });
     for (var k = 0; k < 40; k++) sprite({ e: ["🎉", "🎊", "⭐", "✨"][k % 4], size: u * (0.05 + Math.random() * 0.05), x: Math.random() * W(), y: -20 - Math.random() * H() * 0.5, vx: (Math.random() - 0.5) * 3, vy: 3 + Math.random() * 4, fade: 0.006, step: function (p) { p.rot = (p.rot || 0) + 0.08; } });
     play([[523, 0, 0.18], [523, 0.18, 0.18], [523, 0.36, 0.18], [659, 0.54, 0.5], [587, 1.0, 0.2], [659, 1.2, 0.2], [784, 1.4, 0.9], [1047, 1.4, 0.9]]);
@@ -1632,7 +1636,15 @@
     var now = tripAt(tripPos(), n), rt = routeT(), nar = narrowRoute();
     var pts = stops.map(function (_, i) { return nar ? snakeXY(i) : stopXY(i, n); });
     // dodávka: na mobile stojí na ceste vedľa zastávky smerom dnu, inak pod/nad cestou
-    var vx = function (p) { return nar ? p[0] + (p[2] ? -100 : 100) : p[0]; }, vy = function (p) { return nar ? p[1] + 22 : vanY(p[1]); };
+    // deti 20. 12. 2026: vozidlo stojí vždy za zastávkou, na úseku, ktorým prišlo (nie raz pred ňou a raz za ňou)
+    var side = function (i) {
+      var p = pts[i], pr = pts[now.back ? i + 1 : i - 1], nx2 = pts[now.back ? i - 1 : i + 1];
+      if (i === 0 && tripPos() > 0) return 1; // po návrate na prvú zastávku: stojí na úseku, ktorým prišlo (cesta vľavo nepokračuje)
+      if (pr && pr[1] === p[1]) return pr[0] < p[0] ? -1 : 1;
+      if (nx2 && nx2[1] === p[1]) return nx2[0] > p[0] ? -1 : 1;
+      return p[2] ? 1 : -1;
+    };
+    var vx = function (p, i) { return nar ? p[0] + side(i) * 100 : p[0]; }, vy = function (p) { return nar ? p[1] + 22 : vanY(p[1]); };
     var d = roadPath(pts);
     var lo = now.back ? now.i : 0, hi = now.back ? n - 1 : now.i;
     var dd = roadPath(pts.slice(lo, hi + 1));
@@ -1641,8 +1653,8 @@
       return '<g class="stopg' + (cur ? " cur" : "") + '"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (cur ? 20 : 14) + '"/>' +
         stopLabel(lab, p[0], below ? p[1] + 58 : p[1] - 34, !below) + "</g>";
     }).join("");
-    var cur = pts[now.i], from = fromPos >= 0 ? pts[tripAt(fromPos, n).i] : cur;
-    var nx = pts[now.back ? now.i - 1 : now.i + 1] || pts[now.i - 1] || cur;
+    var fi = fromPos >= 0 ? tripAt(fromPos, n).i : now.i, cur = pts[now.i], from = pts[fi];
+    var nx = pts[now.back ? now.i - 1 : now.i + 1] || cur; // na konečnej sa pozerá tam, kam prišlo, nie späť
     // na zákrute (ďalšia zastávka je pod touto) sa vozidlo pozerá tam, kam práve išlo, nie späť
     var pv = pts[now.back ? now.i + 1 : now.i - 1];
     var right = nx[0] !== cur[0] ? nx[0] > cur[0] : pv && pv[0] !== cur[0] ? cur[0] > pv[0] : !!(nar ? !cur[2] : now.i < Math.ceil(n / 2)) !== now.back; // vozidlo sa otočí podľa smeru jazdy; emoji smerujú doľava, lietadlo šikmo doprava hore
@@ -1651,7 +1663,7 @@
       (noTitle ? "" : '<p class="route-title">' + esc(endChoice() ? rt.e + " " + fill(t("endHere"), { x: stops[now.i] }) : fill(now.back || now.i === n - 1 ? rt.back : rt.now, { x: stops[now.i], y: stops[now.back || now.i === n - 1 ? 0 : n - 1] })) + "</p>") +
       '<div class="route-scroll" data-x="' + cur[0] + '"><svg viewBox="' + (nar ? "-10 10 640 " + (Math.ceil(n / 2) * 200 - 50) : "-50 -30 1100 400") + '"' + (nar ? ' class="narrow"' : "") + ' role="img">' +
       '<path class="road" d="' + d + '"/><path class="road-done" d="' + (dd || "M0 0") + '"/><path class="road-dash" d="' + d + '"/>' + dots +
-      '<g class="van" data-act="van" role="button" tabindex="0" aria-label="' + esc(t("vanTap")) + '" data-x="' + vx(cur) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from) + "px," + vy(from) + 'px)">' +
+      '<g class="van" data-act="van" role="button" tabindex="0" aria-label="' + esc(t("vanTap")) + '" data-x="' + vx(cur, now.i) + '" data-y="' + vy(cur) + '" style="transform:translate(' + vx(from, fi) + "px," + vy(from) + 'px)">' +
       '<circle class="van-hit" cx="0" cy="-22" r="62"/><g class="van-bob"><text x="0" y="0"' + (turn ? ' transform="' + turn + '"' : "") + ">" + rt.e + "</text></g></g>" +
       "</svg></div>" + endHtml() + "</section>";
   }
@@ -1731,7 +1743,17 @@
       v.style.transform = "translate(" + v.dataset.x + "px," + v.dataset.y + "px)";
       vanSound();
       var ln = lineNow();
-      if (endChoice() && ln && ln.party !== trip()) { ln.party = trip(); save(); setTimeout(finale, 700); }
+      if (endChoice() && ln && ln.party !== trip()) { // oslava konečnej až keď je „Konečná!“ na očiach (nie súbežne s oslavou nálepky)
+        var endEl = document.querySelector(".route-end");
+        if (endEl && "IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (es) {
+            if (!es[0].isIntersecting || S.view !== "win") return;
+            io.disconnect(); if (ln.party === trip()) return;
+            ln.party = trip(); save(); setTimeout(finale, 500);
+          }, { threshold: 0.6 });
+          setTimeout(function () { if (S.view === "win") io.observe(endEl); }, S.newSticker >= 0 ? 3500 : 0);
+        } else { ln.party = trip(); save(); setTimeout(finale, 700); }
+      }
     }
     // Rodič 19. 12. 2026: po „Super!“ sa obrazovka sama posunie k trase a až tam vozidlo popojde,
     // aby to bolo vidieť bez posúvania prstom.
@@ -1753,8 +1775,11 @@
   function canDoHtml(lv) {
     var line = (L().ui.canDo || {})[lv.base || lv.id];
     if (!line) return "";
-    var picks = [];
-    S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !(it[2] && it[2].taste) && itemLevel(it) === lv.id && picks.length < 3) picks.push(it); });
+    var picks = [], dull = [];
+    // deti 20. 12. 2026: radšej ukázať príklady, ktorými sa dá pochváliť, nie 9 − 9 = 0 alebo 3 + 0
+    var boring = function (it) { var q = it[2] && it[2].q ? mathText(it[2].q) : ""; return /(^|\D)(\d+) − \2(\D|$)|[+−] 0(\D|$)|(^|\D)0 \+|= 0$/.test(q); };
+    S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !(it[2] && it[2].taste) && itemLevel(it) === lv.id) (boring(it) ? dull : picks).push(it); });
+    picks = picks.concat(dull).slice(0, 3);
     return '<section class="cando"><span class="cando-title">' + esc(t("canDoTitle")) + "</span><strong>" + esc(line) + "</strong>" +
       (picks.length ? '<span class="cando-words">' + picks.map(function (it) { return "<span>" + esc(it[2] && it[2].q ? mathText(it[2].q) : cased(it[0])) + "</span>"; }).join("") + "</span>" : "") +
       "</section>";
@@ -2001,17 +2026,26 @@
       }).join("") + "</div>";
   }
   // Dočítaný komiks (rodič 20. 12. 2026): prvýkrát dá obrázok do misie ako dokončená jazda; ukáže sa nenápadne hore, komiks ostane čitateľný.
+  // deti 20. 12. 2026: dočítanie sa zapíše hneď, ale ukáže sa až keď rodič dočíta poslednú stranu (odíde z nej)
   function comicDone(f) {
     store.comics = store.comics || {};
     var first = !store.comics[f];
     store.comics[f] = today(); save(); track("komiks-docitany", { komiks: f });
-    if (!first || !isB()) return;
+    if (!first || !isB()) return null;
     var idx = collect(); markDay();
-    if (idx >= 0) { stickerParty(stickerAt(idx)); return; }
+    return function () { comicShow(idx); };
+  }
+  function comicShow(idx) {
+    // najprv veľký obrázok misie v strede, potom (pri novej nálepke) oslava nálepky
+    var pop = document.createElement("div");
+    pop.className = "coll-pop comic-pop"; pop.setAttribute("aria-hidden", "true"); pop.textContent = S.collNew;
+    document.body.appendChild(pop);
+    setTimeout(function () { pop.remove(); }, 1800);
+    if (idx >= 0) { if (store.sound) sfx(sparkle(0)); setTimeout(function () { if (S.view === "comic" || S.view === "comics") stickerParty(stickerAt(idx)); }, 1900); return; }
     var box = document.createElement("div");
     box.className = "comic-done"; box.setAttribute("role", "status");
     box.innerHTML = '<span class="pic">' + S.collNew + "</span><span><strong>" + esc(t("comicDone")) + "</strong><br>" +
-      esc(idx >= 0 ? t("newSticker") : t("collNew") + " " + t("collCount", { a: coll().got.length, b: SET })) + "</span>";
+      esc(t("collNew") + " " + t("collCount", { a: coll().got.length, b: SET })) + "</span>";
     app.appendChild(box);
     if (store.sound) sfx(sparkle(0).concat(sparkle(0.5)));
     setTimeout(function () { box.classList.add("out"); }, 4200);
@@ -2811,10 +2845,12 @@
       clearInterval(S.comicWatch);
       S.comicWatch = setInterval(function () {
         var f = document.querySelector(".comic-frame");
-        if (!f || S.view !== "comic") return clearInterval(S.comicWatch);
+        if (!f || S.view !== "comic") { clearInterval(S.comicWatch); var g = S.comicPend; S.comicPend = 0; if (g && g !== 1 && S.view === "comics") g(); return; }
         try {
-          var nx = f.contentDocument && f.contentDocument.getElementById("next");
-          if (nx && nx.disabled) { comicDone(S.comic); clearInterval(S.comicWatch); }
+          // deti 20. 12. 2026: dočítané už na poslednej strane príbehu (napr. „10 / 10“), nie až na „Konec“
+          var d = f.contentDocument, nx = d && d.getElementById("next"), pg = d && d.getElementById("pg"), m = pg && /^(\d+) \/ (\d+)$/.exec(pg.textContent.trim());
+          if (!S.comicPend && (m && m[1] === m[2] || nx && nx.disabled)) { S.comicPend = comicDone(S.comic) || 1; S.comicAt = pg ? pg.textContent : ""; S.comicT = Date.now(); }
+          if (S.comicPend && (pg && pg.textContent !== S.comicAt || Date.now() - S.comicT > 15000)) { var go = S.comicPend; S.comicPend = 0; clearInterval(S.comicWatch); if (go !== 1) go(); }
         } catch (e) { clearInterval(S.comicWatch); }
       }, 1000);
     }

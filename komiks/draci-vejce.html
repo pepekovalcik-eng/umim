@@ -361,13 +361,13 @@ const book=document.getElementById('book');
 book.innerHTML=cover+pages.map(pg=>`<section class="sheet"><div class="page">${pg.map(panel).join('')}</div></section>`).join('')+end;
 
 const sheets=[...book.children],pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
-let cur=0;
+let cur=0,tgt=-1;
 const label=i=>i===0?'Obálka':i===sheets.length-1?'Konec':`${i} / ${pages.length}`;
-const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
-const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));tgt=cur;sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
+const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);if(cur===tgt)tgt=-1;pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
 book.addEventListener('scroll',()=>requestAnimationFrame(sync));
-prev.addEventListener('click',()=>show(cur-1));next.addEventListener('click',()=>show(cur+1));
-addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+const at=()=>tgt>=0?tgt:cur;prev.addEventListener('click',()=>show(at()-1));next.addEventListener('click',()=>show(at()+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(at()+1);if(e.key==='ArrowLeft')show(at()-1)});
 sync();
 }
 </script>
