@@ -61,6 +61,26 @@ window.CONTENT = {
       guideBtn: "Průvodce pro rodiče",
       guideTitle: "Průvodce pro rodiče",
       guideClose: "Zavřít",
+      intro: {
+        skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 3 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
+        tagline: "Škola jede! · čtení a počítání pro prvňáčky",
+        cards: [
+          { t: "Učí jako škola", art: "read", rows: [
+            ["📚", "Jen písmena a čísla, která už zná", "nastavíte, kde jste ve škole (Školák Pepa, Matýsek)"],
+            ["🗣️", "Dítě čte nahlas", "vy klepnete ✓ nebo ✕"],
+            ["🔁", "Co nešlo, vrátí se", "hvězda ⭐ až když to umí i po pár dnech"]],
+            note: "🔬 Stojí na výzkumu: čtení po slabikách, nahlas s dospělým, opakování v rozestupech." },
+          { t: "Každá jízda = kus cesty", art: "route", rows: [
+            ["⏱️", "Jízda trvá 3 až 5 minut", "20 slov nebo 10 příkladů"],
+            ["🚏", "Pak o zastávku dál", "každý den nová linka"]],
+            note: "Na den stačí 1 až 2 jízdy." },
+          { t: "Mise a nálepky", art: "mission", rows: [
+            ["🖼️", "1 jízda = 1 obrázek", ""],
+            ["🏅", "5 obrázků = nálepka", ""],
+            ["🎁", "Plná tabulka = odměna", "slíbíte ji vy"]],
+            note: "Odměna je za dokončenou jízdu, ne za bezchybnost." }
+        ]
+      },
       guide: {
         setTitle: "Ještě si můžete nastavit",
         set: [
@@ -457,6 +477,26 @@ window.CONTENT = {
       guideBtn: "Sprievodca pre rodičov",
       guideTitle: "Sprievodca pre rodičov",
       guideClose: "Zavrieť",
+      intro: {
+        skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 3 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
+        tagline: "Škola ide! · čítanie a počítanie pre prvákov",
+        cards: [
+          { t: "Učí ako škola", art: "read", rows: [
+            ["📚", "Len písmená a čísla, ktoré už pozná", "nastavíte, kde ste v škole (šlabikár, matematika)"],
+            ["🗣️", "Dieťa číta nahlas", "vy ťuknete ✓ alebo ✕"],
+            ["🔁", "Čo nešlo, vráti sa", "hviezda ⭐ až keď to vie aj po pár dňoch"]],
+            note: "🔬 Stojí na výskume: čítanie po slabikách, nahlas s dospelým, opakovanie v rozostupoch." },
+          { t: "Každá jazda = kus cesty", art: "route", rows: [
+            ["⏱️", "Jazda trvá 3 až 5 minút", "20 slov alebo 10 príkladov"],
+            ["🚏", "Potom o zastávku ďalej", "každý deň nová linka"]],
+            note: "Na deň stačia 1 až 2 jazdy." },
+          { t: "Misie a nálepky", art: "mission", rows: [
+            ["🖼️", "1 jazda = 1 obrázok", ""],
+            ["🏅", "5 obrázkov = nálepka", ""],
+            ["🎁", "Plná tabuľka = odmena", "sľúbite ju vy"]],
+            note: "Odmena je za dokončenú jazdu, nie za bezchybnosť." }
+        ]
+      },
       guide: {
         setTitle: "Ešte si môžete nastaviť",
         set: [

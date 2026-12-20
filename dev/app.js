@@ -1793,7 +1793,8 @@
     document.documentElement.dataset.world = WORLDS[store.world] ? store.world : "doprava";
     app.className = "view-" + S.view;
     document.title = store.name ? t("appName", { name: store.name }) : t("appTitle");
-    if (S.view === "welcome") renderWelcome();
+    if (S.view === "intro") renderIntro();
+    else if (S.view === "welcome") renderWelcome();
     else if (S.view === "home") renderHome();
     else if (S.view === "map") renderMap();
     else if (S.view === "play") renderPlay();
@@ -1818,6 +1819,51 @@
   }
 
   // Uvítanie pri prvom spustení: meno a nepovinné posledné prebraté písmeno. Uloží sa až po „Začít“.
+  // Úvod pri prvej návšteve (rodič 20. 12. 2026): 3 posuvné karty pre rodiča, princípy a motivácia, s obrázkami
+  // a minimom textu. Normálnym písmom, lebo ich číta rodič. Znova sa dá pustiť z Průvodce (ⓘ).
+  function introArt(kind) {
+    if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a">MA</span><span class="b">MA</span></div>' +
+      '<div class="ia-btns"><span class="ok">✓</span><span class="no">✕</span></div><div class="ia-sum">2 + 1 = <b>3</b></div></div>';
+    if (kind === "route") return '<div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i class="end">🏁</i>' +
+      '<span class="ia-veh">' + routeT().e + "</span></div>";
+    var pics = LIB[store.world] || LIB.doprava, all = typeof pics === "string" ? pics.split(" ") : pics, five = all.slice(0, 5);
+    var st = world().stickers.filter(function (e) { return five.indexOf(e) < 0; })[0] || "⭐"; // nálepka nesmie vyzerať ako ďalší obrázok
+    return '<div class="ia-mis"><span class="ia-slots">' + five.map(function (e) { return "<b>" + e + "</b>"; }).join("") +
+      '</span><span class="ia-arr">→</span><span class="ia-st">' + st + '</span><span class="ia-arr">→</span><span class="ia-gift">🎁</span></div>';
+  }
+  function renderIntro() {
+    var I = L().ui.intro, n = I.cards.length;
+    app.innerHTML = '<section class="intro" aria-roledescription="carousel">' +
+      '<div class="intro-top"><button type="button" class="btn link" data-act="introEnd" data-v="skip">' + esc(I.skip) + "</button></div>" +
+      '<div class="intro-track" id="intro-track">' + I.cards.map(function (c, i) {
+        return '<div class="intro-card" role="group" aria-roledescription="slide" aria-label="' + esc(I.card.replace("{a}", i + 1).replace("{b}", n)) + '">' +
+          '<div class="intro-art" aria-hidden="true">' + introArt(c.art) + '</div><div class="intro-txt">' +
+          (i ? "" : '<p class="intro-tag">' + esc(I.tagline) + "</p>") + "<h2>" + esc(c.t) + "</h2>" +
+          '<ul class="intro-rows">' + c.rows.map(function (r) {
+            return '<li><span class="e">' + r[0] + "</span><span><b>" + esc(r[1]) + "</b>" + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</span></li>";
+          }).join("") + '</ul><p class="intro-note">' + esc(c.note) + "</p></div></div>";
+      }).join("") + "</div>" +
+      '<div class="intro-foot"><div class="intro-dots">' + I.cards.map(function (c, i) {
+        return '<button type="button" data-act="introGo" data-v="' + i + '" aria-label="' + esc(I.dot.replace("{a}", i + 1)) + '"><i' + (i ? "" : ' class="on"') + "></i></button>";
+      }).join("") + "</div>" +
+      '<button type="button" class="btn primary" id="intro-next" data-act="introNext">' + esc(I.next) + " →</button></div></section>";
+    var tr = document.getElementById("intro-track");
+    var tm = 0; // počas plynulého posunu bodky nepreskakujú: prepočítajú sa až keď posun dobehne
+    tr.addEventListener("scroll", function () { clearTimeout(tm); tm = setTimeout(function () { introDots(); }, 90); }, { passive: true });
+  }
+  function introAt() { var tr = document.getElementById("intro-track"); return tr ? Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)) : 0; }
+  function introDots(at) {
+    var I = L().ui.intro, i = at == null ? introAt() : at, last = i >= I.cards.length - 1, b = document.getElementById("intro-next");
+    document.querySelectorAll(".intro-dots i").forEach(function (d, k) { d.classList.toggle("on", k === i); d.parentNode.setAttribute("aria-current", k === i ? "true" : "false"); });
+    if (b) b.textContent = last ? I.go : I.next + " →";
+  }
+  function introEnd(how) {
+    track("uvod", { volba: how, karta: introAt() + 1 });
+    S.view = S.introFrom === "home" ? "home" : "welcome"; S.introFrom = "";
+    render(); scrollTo(0, 0);
+    document.dispatchEvent(new Event("intro-done")); // web/ucet.js potom ukáže „Vítejte!“ (host / e-mail)
+  }
+
   function renderWelcome() {
     var sc = school();
     app.innerHTML =
@@ -2734,6 +2780,16 @@
     else if (act === "mspeak") speak(mathSay(S.order[S.pos]));
     else if (act === "settings") openSettings();
     else if (act === "guide") { openGuide(); track("pruvodce"); }
+    else if (act === "introNext") {
+      var tr = document.getElementById("intro-track"), i = introAt();
+      if (i >= L().ui.intro.cards.length - 1) introEnd("hotovo");
+      else introDots(i + 1), tr.scrollTo({ left: (i + 1) * tr.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+    else if (act === "introEnd") introEnd("preskocit");
+    else if (act === "introGo") { // bodky: späť aj dopredu aj bez potiahnutia
+      var tg = document.getElementById("intro-track"), k = +b.dataset.v;
+      introDots(k); tg.scrollTo({ left: k * tg.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
     else if (act === "open") openLevel(+b.dataset.i);
     else if (act === "lvMenu") { S.lvMenu = S.lvMenu === +b.dataset.i ? -1 : +b.dataset.i; render(); }
     else if (act === "lvPick") {
@@ -2883,11 +2939,16 @@
     }).join("") + "</div><h3>" + esc(G.howTitle) + '</h3><ol class="g-how">' + G.how.map(function (x) {
       return '<li><span class="g-e">' + x[0] + "</span><span><b>" + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></span></li>";
     }).join("") + '</ol><p class="g-note">💾 ' + esc(G.note) + "</p>";
+    $("guide-body").insertAdjacentHTML("afterbegin", '<button type="button" class="btn ghost g-intro" id="g-intro">▶ ' + esc(L().ui.intro.replay) + "</button>");
     if (g.showModal) g.showModal(); else g.setAttribute("open", "");
     $("guide-title").focus();
     $("guide-body").scrollTop = 0;
   }
   $("guide-body").addEventListener("click", function (e) { // dlaždica otvorí Nastavenia pri danej položke
+    if (e.target.closest("#g-intro")) { // úvod ešte raz, napr. keď rodič appku ukazuje iným
+      var gd = $("guide"); if (gd.close) gd.close(); else gd.removeAttribute("open");
+      S.introFrom = "home"; S.view = "intro"; render(); scrollTo(0, 0); track("uvod-znovu"); return;
+    }
     var b = e.target.closest(".g-tile");
     if (!b) return;
     var g = $("guide"); if (g.close) g.close(); else g.removeAttribute("open");
@@ -2934,6 +2995,6 @@
 
   migrateMemory();
   // Bez mena (nový prehliadač, alebo staršia chyba uložila prázdne meno): najprv uvítanie, postup ostane.
-  if (isNew || !store.name) S.view = "welcome";
+  if (isNew || !store.name) S.view = isNew ? "intro" : "welcome"; // nový prehliadač: najprv 3 karty úvodu
   render();
 })();
