@@ -1606,7 +1606,8 @@
       "<h2>" + esc(full ? t("certFull", { name: store.name }) : t("certSticker", { name: store.name })) + "</h2>" +
       "<p>" + esc(full ? (prize() ? t("certFullSub", { x: prize() }) : t("certFullNo")) : t("certStickerSub", { n: SET, jizd: plural(SET) })) + "</p>" +
       '<p class="cert-date">' + esc(date) + "</p>" +
-      '<button class="btn ghost" data-act="print">' + esc(t("print")) + "</button></section>";
+      // tlačiť sa dá len plná tabuľka; jednotlivú nálepku nie (rodič 20. 12. 2026: nevidí v tom hodnotu)
+      (full ? '<button class="btn ghost" data-act="print">' + esc(t("print")) + "</button>" : "") + "</section>";
   }
 
   // ---------- ikony ----------
