@@ -64,6 +64,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounde
   .sheet{height:auto;padding:0;break-after:page;display:block;overflow:visible}
   .page{width:100%;box-shadow:none;border-radius:0;aspect-ratio:auto;height:192mm;padding:0}
   .num{display:none}
+  .page{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.panel{aspect-ratio:auto}.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center}.cover .art{aspect-ratio:auto;grid-column:auto;grid-row:auto}.cover h1,.cover p{grid-column:auto;grid-row:auto}
 }
 </style>
 </head>

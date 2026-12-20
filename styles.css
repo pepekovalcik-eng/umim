@@ -1060,3 +1060,43 @@ html.caps .view-comics .map-sub { text-transform: none; } /* vysvetlivku číta 
 /* Vysvetlivka pre rodiča pri misii a tabuľke (rodič 20. 12. 2026): ako jazda, obrázok, nálepka a odmena súvisia */
 .coll .how, .board .how { margin: 8px 0 0; color: var(--muted); font-size: .94rem; font-weight: 600; line-height: 1.35; }
 html.caps .coll .how, html.caps .board .how { text-transform: none; }
+.comic-item { display: flex; flex-direction: column; gap: 6px; }
+.comic-pdf { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 14px; color: var(--blue); font-weight: 800; font-size: .9rem; text-decoration: none; }
+html.caps .comic-pdf { text-transform: none; }
+/* Komiks na výšku: drobná rada otočiť telefón (na šírku je celá strana ako v knihe) */
+.comic-turn { position: fixed; left: 0; right: 0; top: calc(56px + env(safe-area-inset-top)); z-index: 2; height: 34px; margin: 0; display: flex; align-items: center; justify-content: center; background: #fff6d6; color: var(--ink); font-size: .84rem; font-weight: 700; border-bottom: 1px solid var(--line); }
+html.caps .comic-turn { text-transform: none; }
+.view-comic .comic-frame { top: calc(90px + env(safe-area-inset-top)); height: calc(100% - 90px - env(safe-area-inset-top)); }
+@media (orientation: landscape) { .comic-turn { display: none; } }
+@media (orientation: landscape) and (max-height: 540px) { .view-comic .comic-frame { top: 0; height: 100%; } }
+@media (orientation: landscape) and (min-height: 541px) { .view-comic .comic-frame { top: calc(56px + env(safe-area-inset-top)); height: calc(100% - 56px - env(safe-area-inset-top)); } }
+/* Dočítaný komiks: obrázok do misie, nenápadne hore */
+.comic-done { position: fixed; z-index: 5; left: 50%; top: calc(12px + env(safe-area-inset-top)); translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; background: #fff; color: var(--ink); border-radius: 20px; box-shadow: 0 8px 24px #0004; font-size: .95rem; max-width: calc(100% - 24px); animation: pop-in .4s ease-out both; transition: opacity .5s; }
+.comic-done .pic { font-size: 2.4rem; line-height: 1; }
+.comic-done strong { font-family: var(--font-display); font-size: 1.1rem; }
+.comic-done.out { opacity: 0; }
+.win .win-day { margin: 4px 0 0; color: var(--muted); font-size: .94rem; font-weight: 600; text-align: center; }
+html.caps .win-day, html.caps .first-tip p { text-transform: none; }
+/* Prvé čítanie: raz bublina nad ✓ a ✕ */
+.controls { position: relative; }
+.first-tip { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; z-index: 4; width: min(340px, calc(100vw - 32px)); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 14px; background: #fff6d6; color: var(--ink); border: 2px solid #ffd84a; border-radius: 18px; box-shadow: 0 8px 22px #0003; text-align: center; }
+.first-tip p { margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.35; }
+.first-tip .btn { min-height: 44px; padding: 8px 18px; }
+.first-tip::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 16px; height: 16px; margin-left: -8px; background: #fff6d6; border: 2px solid #ffd84a; border-top: 0; border-left: 0; rotate: 45deg; }
+html.caps details.tip p { text-transform: none; } /* tip číta rodič */
+@media (orientation: portrait) { .comic-done { top: calc(100px + env(safe-area-inset-top)); } }
+/* Opravy z UX review 20. 12. 2026 */
+.first-tip { position: static; translate: none; width: auto; margin: 10px 0 0; flex-direction: row; text-align: left; gap: 10px; padding: 8px 10px 8px 14px; }
+.first-tip::after { display: none; }
+.first-tip p { flex: 1; font-size: .88rem; }
+.first-tip .btn { flex: none; }
+.win.has-sticker .trophy { font-size: 3.2rem; }
+.win.has-sticker > h1 + p { display: none; }
+.comic-done { width: max-content; }
+@media (orientation: portrait) and (max-height: 640px) {
+  .comic-turn { display: none; }
+  .view-comic .comic-frame { top: calc(56px + env(safe-area-inset-top)); height: calc(100% - 56px - env(safe-area-inset-top)); }
+}
+.comic-turn { padding: 0 12px; text-align: center; }
+#w-math { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+html.caps .view-welcome .help { text-transform: none; }

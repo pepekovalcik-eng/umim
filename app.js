@@ -7,7 +7,7 @@
 
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
-    lines: {}, wins: 0, comics: {},
+    lines: {}, wins: 0, comics: {}, today: null, tipSeen: false,
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -1529,7 +1529,7 @@
   }
   // Nový obrázok do zbierky najprv vyskočí veľký v strede a potom odletí na svoje miesto (rodič 20. 12. 2026).
   function popNew() {
-    if (S.view !== "win" || !S.collNew || S.popped === S.winSeed) return 0;
+    if (S.view !== "win" || !S.collNew || S.popped === S.winSeed || S.newSticker >= 0) return 0; // pri novej nálepke je hviezdou nálepka hore
     S.popped = S.winSeed;
     var slot = document.querySelector(".coll .slot-c.fresh");
     if (!slot) return 0;
@@ -1541,7 +1541,7 @@
     setTimeout(function () { sfx(sparkle(0)); }, 250);
     setTimeout(function () {
       var c = slot.getBoundingClientRect(); // miesto v zbierke musí byť na očiach, inak dieťa nevidí, kam obrázok patrí
-      if (c.top < 0 || c.bottom > innerHeight) slot.closest(".coll").scrollIntoView({ block: "center" });
+      if (S.newSticker < 0 && (c.top < 0 || c.bottom > innerHeight)) slot.closest(".coll").scrollIntoView({ block: "center" }); // pri novej nálepke ostať hore pri nej
       // stred obrázka je pevne v strede obrazovky (left 50 %, top 42 %), veľkosť bez práve bežiacej animácie
       var r = slot.getBoundingClientRect();
       p.style.transform = "translate(" + (r.left + r.width / 2 - innerWidth / 2) + "px," + (r.top + r.height / 2 - innerHeight * 0.42) + "px) scale(" + (r.height * 0.8 / p.offsetHeight).toFixed(3) + ")";
@@ -1576,7 +1576,7 @@
       removeEventListener("touchmove", mark); removeEventListener("wheel", mark);
       if (S.view !== "win" || !v.isConnected) return;
       var route = v.closest(".route"), aim = route.querySelector(".route-end") || route.querySelector(".stopg.cur") || v, r = aim.getBoundingClientRect();
-      if (userMoved || (r.top >= innerHeight * 0.15 && r.bottom <= innerHeight * 0.7)) return go(); // rodič posúva sám, alebo je zastávka už na očiach
+      if (userMoved || S.newSticker >= 0 || (r.top >= innerHeight * 0.15 && r.bottom <= innerHeight * 0.7)) return go(); // rodič posúva sám, alebo je zastávka už na očiach
       if (route.getBoundingClientRect().height <= innerHeight - 20) aim = route; // celá trasa sa zmestí: ukáž ju celú
       var done = false, once = function () { if (done) return; done = true; winScroll = 0; removeEventListener("scrollend", once); if (S.view === "win") setTimeout(go, 150); };
       winScroll = 1;
@@ -1665,6 +1665,10 @@
         '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + lettersAbc().map(function (l) {
           return '<button type="button" data-act="wLetter" data-v="' + l + '" aria-pressed="false">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
         }).join("") + '</div><small class="help">' + esc(t("wSchoolHelp")) + "</small></div>") +
+      '<div class="field"><span id="w-math-label">' + esc(t("wMath")) + "</span>" +
+        '<div class="seg seg-wrap" id="w-math" role="group" aria-labelledby="w-math-label">' + MATH_ORDER.map(function (v) {
+          return '<button type="button" data-act="wMath" data-v="' + v + '" aria-pressed="' + (v === store.mschool) + '">' + v + "</button>";
+        }).join("") + '</div><small class="help">' + esc(t("wMathHelp")) + "</small></div>" +
       '<button class="btn primary" data-act="wStart">' + esc(t("wStart")) + "</button>" +
       // len na verejnom webe po presťahovaní (web/prenos.js)
       (window.PRENOS_URL ? '<a class="help welcome-move" href="' + esc(window.PRENOS_URL) + '">' + esc(t("wMove")) + "</a>" : "") + "</section>";
@@ -1676,9 +1680,10 @@
     if (!name) { input.focus(); input.placeholder = t("wNameMissing"); return; }
     var picked = document.querySelector('#w-school [aria-pressed="true"]');
     store.name = name;
+    var pm = document.querySelector('#w-math [aria-pressed="true"]'); if (pm) store.mschool = +pm.dataset.v;
     if (school()) store.school[store.lang] = picked ? picked.dataset.v : "all";
     S.view = "home"; save(); render(); scrollTo(0, 0);
-    track("prvni-spusteni", { trasa: routeKind(), pismeno: picked ? picked.dataset.v : "zadne" });
+    track("prvni-spusteni", { trasa: routeKind(), pismeno: picked ? picked.dataset.v : "zadne", cislo: store.mschool });
   }
 
   function renderHome() {
@@ -1707,9 +1712,26 @@
       '<p class="map-sub">' + esc(t("comicsHelp")) + "</p>" +
       '<div class="comic-list">' + comicList().map(function (c) {
         var seen = store.comics && store.comics[c.f];
-        return '<button class="comic-card" data-act="comic" data-v="' + esc(c.f) + '"><span class="pic">' + c.e + "</span>" +
-          "<strong>" + esc(c.t) + "</strong>" + (seen ? '<span class="comic-seen">✓ ' + esc(t("comicSeen")) + "</span>" : "") + "</button>";
+        return '<div class="comic-item"><button class="comic-card" data-act="comic" data-v="' + esc(c.f) + '"><span class="pic">' + c.e + "</span>" +
+          "<strong>" + esc(c.t) + "</strong>" + (seen ? '<span class="comic-seen">✓ ' + esc(t("comicSeen")) + "</span>" : "") + "</button>" +
+          '<a class="comic-pdf" href="komiks/pdf/' + encodeURIComponent(c.f) + '.pdf" download="' + esc(c.t) + '.pdf" data-pdf="' + esc(c.f) + '">⬇ ' + esc(t("comicPdf")) + "</a></div>";
       }).join("") + "</div>";
+  }
+  // Dočítaný komiks (rodič 20. 12. 2026): prvýkrát dá obrázok do misie ako dokončená jazda; ukáže sa nenápadne hore, komiks ostane čitateľný.
+  function comicDone(f) {
+    store.comics = store.comics || {};
+    var first = !store.comics[f];
+    store.comics[f] = today(); save(); track("komiks-docitany", { komiks: f });
+    if (!first || !isB()) return;
+    var idx = collect(); markDay();
+    var box = document.createElement("div");
+    box.className = "comic-done"; box.setAttribute("role", "status");
+    box.innerHTML = '<span class="pic">' + S.collNew + "</span><span><strong>" + esc(t("comicDone")) + "</strong><br>" +
+      esc(idx >= 0 ? t("newSticker") : t("collNew") + " " + t("collCount", { a: coll().got.length, b: SET })) + "</span>";
+    app.appendChild(box);
+    if (store.sound) sfx(sparkle(0).concat(sparkle(0.5)));
+    setTimeout(function () { box.classList.add("out"); }, 4200);
+    setTimeout(function () { if (box.parentNode) box.remove(); }, 4800);
   }
   function renderComic() {
     var c = (window.COMICS || []).filter(function (x) { return x.f === S.comic; })[0];
@@ -1717,6 +1739,7 @@
     app.innerHTML =
       '<div class="comic-top"><button class="icon-btn" data-act="comics" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
       "<h1>" + esc(c.t) + "</h1></div>" +
+      '<p class="comic-turn">📱↻ ' + esc(t("comicTurn")) + "</p>" +
       '<iframe class="comic-frame" src="komiks/' + encodeURIComponent(c.f) + '.html" title="' + esc(c.t) + '"></iframe>';
   }
 
@@ -2164,8 +2187,10 @@
       '<div class="extras">' + extras + "</div>" +
       "</section>" +
       '<div class="controls">' +
+      // rodič 20. 12. 2026: pri prvom čítaní raz vysvetliť, kto ťuká ✓ a ✕ (zmizne po prvom ťuknutí)
       '<button class="ok" data-act="ok" aria-label="' + esc(t("ok")) + '">' + IC.yes + "</button>" +
       '<button class="nope" data-act="retry" aria-label="' + esc(t("retry")) + '">' + IC.no + "</button></div>" +
+      (store.tipSeen ? "" : '<div class="first-tip" role="note"><p>' + esc(t("tipFirst")) + '</p><button type="button" class="btn ghost" data-act="tipOk">' + esc(t("tipOk")) + "</button></div>") +
       '<div class="steps">' +
       '<button class="icon-btn" data-act="prev" aria-label="' + esc(t("prev")) + '">' + IC.back + "</button>" +
       '<button class="icon-btn" data-act="next" aria-label="' + esc(t("nextItem")) + '">' + IC.fwd + "</button></div>" +
@@ -2182,22 +2207,28 @@
   // Rodič 20. 12. 2026: víťazná obrazovka nemá byť zakaždým rovnaká; pochvala a pohár sa striedajú
   // (v rámci jednej víťaznej obrazovky ostane rovnaké aj po novom vykreslení).
   function winPick(list) { return list[(S.winSeed || 0) % list.length]; }
+  function tipGone() { if (!store.tipSeen) { store.tipSeen = true; save(); var ft = document.querySelector(".first-tip"); if (ft) ft.remove(); } }
+  function todayRides() { return store.today && store.today.day === today() ? store.today.n : 0; }
   function renderWin() {
     var last = S.level >= L().levels.length - 1, lv = L().levels[S.level];
     var st = levelInfo(lv).state, stay = !passed(st);
     var msg = S.levelUp === "star" ? t("winStar", { n: S.upN }) : S.levelUp === "good" ? t("winGood", { n: S.upN })
       : st === "learning" && S.rideShare >= PASS ? t("winAlmost") : t("winRide");
     app.innerHTML =
-      '<section class="win">' +
+      '<section class="win' + (isB() && S.newSticker >= 0 ? " has-sticker" : "") + '">' +
       '<div class="trophy">' + (S.levelUp === "star" ? "⭐" : winPick(world().trophies || ["🏆"])) + "</div>" +
       "<h1><span>" + esc(t("winLine1", { name: store.name })) + "</span><span>" + esc(winPick(L().ui.winCheers || [t("winLine2")])) + "</span></h1>" +
       "<p>" + esc(msg) + "</p>" +
+      // rodič 20. 12. 2026: nová nálepka a otázka na odmenu hneď pod pochvalou, nie až pod trasou
+      (isB() && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) : "") +
       '<div class="actions">' +
       (stay || last ? '<button class="btn primary firm" data-act="again">' + esc(t("againRide")) + " →</button>" : "") +
       (last ? "" : '<button class="btn ' + (stay ? "ghost" : "primary") + '" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
       (stay || last ? "" : '<button class="btn ghost firm" data-act="again">' + esc(t("againRide")) + "</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button>" +
       "</div>" +
+      '<p class="how win-day">' + esc(todayRides() >= 2 ? t("dayEnough") : t("dayHint")) + "</p>" +
+      (isB() && S.newSticker >= 0 ? askPrizeHtml() : "") +
       canDoHtml(lv) +
       (isB() ? collHtml(true) : "") +
       '<p class="trip-line">' + esc(fill(routeT().arrived, { x: (function () { var st = routeStops(); return st[tripAt(tripPos(), st.length).i] || ""; })() })) + "</p>" +
@@ -2206,7 +2237,6 @@
       (endChoice() ? "" : '<div class="actions after-route">' + (stay || last ? '<button class="btn primary firm" data-act="again">' + esc(t("againRide")) + " →</button>"
         : '<button class="btn primary" data-act="nextLevel">' + esc(t("nextLevel")) + " →</button>") +
       '<button class="btn ghost" data-act="map">' + esc(t("toMap")) + "</button></div>") +
-      (isB() && S.newSticker >= 0 ? certHtml(R.stickers >= R.goal) + askPrizeHtml() : "") +
       (isB() ? boardHtml(S.newSticker) : "") +
       "</section>";
   }
@@ -2425,6 +2455,7 @@
       track("jazda-konec", { level: lv.id, prvniPokus: Math.round(100 * firstOk / Math.max(1, S.order.length)), dni: daysBucket() });
       if (store.open) delete store.open[S.rideKey];
       S.winSeed = (store.wins = (store.wins || 0) + 1);
+      store.today = store.today && store.today.day === today() ? { day: today(), n: store.today.n + 1 } : { day: today(), n: 1 };
       recordRide(); markDay(); moveTrip(); save(); S.newSticker = isB() ? collect() : -1; S.grewFrom = -1; S.view = "win"; S.busy = false; render(); fanfare(); fireworks(); return; }
     goTo(nxt);
   }
@@ -2501,7 +2532,7 @@
         if (!f || S.view !== "comic") return clearInterval(S.comicWatch);
         try {
           var nx = f.contentDocument && f.contentDocument.getElementById("next");
-          if (nx && nx.disabled) { store.comics = store.comics || {}; store.comics[S.comic] = today(); save(); track("komiks-dočítaný", { komiks: S.comic }); clearInterval(S.comicWatch); }
+          if (nx && nx.disabled) { comicDone(S.comic); clearInterval(S.comicWatch); }
         } catch (e) { clearInterval(S.comicWatch); }
       }, 1000);
     }
@@ -2518,6 +2549,10 @@
       document.querySelectorAll("#w-route button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
     }
     else if (act === "world") { setWorld(b.dataset.v); save(); render(); chime(); }
+    else if (act === "tipOk") { store.tipSeen = true; save(); var ft = document.querySelector(".first-tip"); if (ft) ft.remove(); }
+    else if (act === "wMath") {
+      document.querySelectorAll("#w-math button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    }
     else if (act === "wLetter") { // druhé ťuknutie výber zruší
       var was = b.getAttribute("aria-pressed") === "true";
       document.querySelectorAll("#w-school button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
@@ -2542,8 +2577,8 @@
       S.lvMenu = -1; render();
     }
     else if (act === "go") { var gi = nextLevelIdx(); if (gi >= 0) openLevel(gi); }
-    else if (act === "ok") ok();
-    else if (act === "retry") retry();
+    else if (act === "ok") { tipGone(); ok(); }
+    else if (act === "retry") { tipGone(); retry(); }
     else if (act === "prev") step(-1);
     else if (act === "next") step(1);
     else if (act === "jump") { if (!S.busy) goTo(+b.dataset.i); }
