@@ -1925,7 +1925,17 @@
     }
     if (kind === "party") return '<div class="ia-party">' + iaSvg("sparkle", "c c1") + iaSvg("rocket", "c c2") + iaSvg("burst", "c c3") + iaSvg("star", "c c4") +
       iaSvg("note", "c c5") + iaSvg("balloon", "c c6") + iaSvg("city", "ia-city") + '<span class="ia-duo">' + iaSvg("train", "ia-train") + iaSvg("car", "ia-car") + iaSvg("princess", "ia-prc") + "</span></div>";
-    if (kind === "goal") { // 1 jazda = 1 zastávka, 5 zastávok = nálepka, 10 nálepiek = odmena
+    if (kind === "goal") { // rodič 20. 12. 2026: živá ukážka ako v appke – auto ide po zastávkach, v cieli nálepka letí na tabuľku, 10 nálepiek = darček
+      var names = L().ui.intro.stops || ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], stops = "", cells = "";
+      names.forEach(function (x, k) { stops += '<span class="gl-st gl-st' + k + '" style="left:' + (10 + k * 20) + '%"><i></i><em>' + esc(x) + "</em></span>"; });
+      for (var c = 0; c < 10; c++) cells += '<span class="gl-cell' + (c < 3 ? " has" : c === 3 ? " nx" : "") + '" style="left:' + (18 + (c % 5) * 11) + "%;top:" + (c < 5 ? 65 : 86) + '%">' + (c < 4 ? iaSvg("sticker", "", "span") : "") + "</span>";
+      return '<div class="ia-live" aria-hidden="true"><span class="gl-line"></span><span class="gl-done"></span><span class="gl-dash"></span>' + stops +
+        '<span class="gl-van">' + iaSvg("van", "", "span") + "</span>" +
+        '<span class="gl-dim"></span>' +
+        '<span class="gl-tray"></span>' + cells + '<span class="gl-gift">' + iaSvg("gift", "", "span") + "</span>" +
+        '<span class="gl-fly">' + iaSvg("sticker", "", "span") + "</span></div>";
+    }
+    if (kind === "goal-old") {
       var st = introSticker();
       return '<div class="ia-goal"><div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i></i>' +
         iaSvg("sticker", "ia-stk sm", "span") + iaSvg("van", "ia-veh ia-veh-svg", "span") + "</div>" +
@@ -1956,6 +1966,7 @@
     var tr = document.getElementById("intro-track");
     var tm = 0; // počas plynulého posunu bodky nepreskakujú: prepočítajú sa až keď posun dobehne
     tr.addEventListener("scroll", function () { clearTimeout(tm); tm = setTimeout(function () { introDots(); }, 90); }, { passive: true });
+    introDots(0);
   }
   function introAt() { var tr = document.getElementById("intro-track"); return tr ? Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)) : 0; }
   function introDots(at) {
@@ -1964,7 +1975,7 @@
     if (b) b.textContent = last ? I.go : I.next + " →";
     // ukážka beží od začiatku, keď na jej kartu rodič príde; mimo nej stojí
     document.querySelectorAll(".intro-card").forEach(function (c, k) {
-      var dm = c.querySelector(".ia-demo");
+      var dm = c.querySelector(".ia-demo, .ia-live");
       if (!dm || !dm.getAnimations) return;
       var on = k === i, was = dm.dataset.on === "1";
       dm.dataset.on = on ? "1" : "0";

@@ -1482,3 +1482,52 @@ html.caps .btn.back-ride { text-transform: uppercase; }
   .dm-rv { left: calc(50% - 14cqh); } .dm-route i.nx { background: var(--blue); } .dm-slots i.new .ia-svg { transform: none; }
 }
 @media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 146px; } }
+/* ---------- karta 3: živá ukážka ako v appke (rodič 20. 12. 2026, UX review): cesta ako na trati, tabuľka 2 × 5, nálepka letí na tabuľku ---------- */
+.intro-art:has(.ia-live) { overflow: hidden; }
+.ia-live { position: relative; width: 100%; height: 100%; container-type: size; }
+.ia-live .ia-svg, .ia-live .ia-svg svg { display: block; width: 100%; height: 100%; }
+.ia-live > * { position: absolute; }
+.ia-live .gl-cell .ia-svg *, .ia-live .gl-fly .ia-svg * { stroke-width: 1.6px; }
+/* cesta: sivá, biela prerušovaná, prejdený úsek zelený ako .road-done */
+.gl-line { left: 10%; right: 10%; top: 24%; height: 7cqh; transform: translateY(-50%); background: #c9d3e3; border-radius: 99px; }
+.gl-dash { left: 12%; right: 12%; top: 24%; height: 0; border-top: 2px dashed #fff; transform: translateY(-50%); }
+.gl-done { left: 10%; top: 24%; height: 7cqh; width: 0; transform: translateY(-50%); background: var(--green); opacity: .55; border-radius: 99px; animation: glDone 10s ease-in-out infinite both; }
+@keyframes glDone { 0%, 4% { width: 0; } 12%, 16% { width: 20%; } 24%, 28% { width: 40%; } 36%, 40% { width: 60%; } 48%, 95% { width: 80%; opacity: .55; } 97% { width: 80%; opacity: 0; } 98%, 100% { width: 0; opacity: 0; } }
+.gl-st { top: 24%; width: 0; height: 0; }
+.gl-st i { position: absolute; left: 0; top: 0; width: 11cqh; height: 11cqh; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-sizing: border-box; animation: 10s linear infinite both; }
+.gl-st em { position: absolute; left: 0; top: 8cqh; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: max(11px, 8cqh); color: var(--muted); white-space: nowrap; }
+.gl-st0 i { animation-name: gl0; } .gl-st1 i { animation-name: gl1; } .gl-st2 i { animation-name: gl2; } .gl-st3 i { animation-name: gl3; } .gl-st4 i { animation-name: gl4; }
+@keyframes gl0 { 0%, 5% { background: var(--sun); } 7%, 98% { background: #fff; } 99%, 100% { background: var(--sun); } }
+@keyframes gl1 { 0%, 11% { background: #fff; } 12%, 17% { background: var(--sun); } 19%, 100% { background: #fff; } }
+@keyframes gl2 { 0%, 23% { background: #fff; } 24%, 29% { background: var(--sun); } 31%, 100% { background: #fff; } }
+@keyframes gl3 { 0%, 35% { background: #fff; } 36%, 41% { background: var(--sun); } 43%, 100% { background: #fff; } }
+@keyframes gl4 { 0%, 47% { background: #fff; transform: translate(-50%, -50%); } 48% { background: var(--sun); transform: translate(-50%, -50%) scale(1.5); } 51%, 97% { background: var(--sun); transform: translate(-50%, -50%); } 98%, 100% { background: #fff; } }
+.gl-van { left: 10%; top: 24%; height: 22cqh; aspect-ratio: 120 / 84; transform: translate(-50%, -100%); animation: glVan 10s ease-in-out infinite both; }
+@keyframes glVan { 0%, 4% { left: 10%; opacity: 1; } 12%, 16% { left: 30%; } 24%, 28% { left: 50%; } 36%, 40% { left: 70%; } 48%, 95% { left: 90%; opacity: 1; } 97% { left: 90%; opacity: 0; } 98% { left: 10%; opacity: 0; } 100% { left: 10%; opacity: 1; } }
+/* počas veľkej nálepky cesta ustúpi */
+.gl-dim { left: 0; right: 0; top: 0; height: 50%; background: var(--paper); opacity: 0; animation: glDim 10s linear infinite both; }
+@keyframes glDim { 0%, 50% { opacity: 0; } 53%, 60% { opacity: .75; } 65%, 100% { opacity: 0; } }
+/* tabuľka nálepiek ako na úvode: 2 rady po 5 bublín, vedľa darček */
+.gl-tray { left: 9%; width: 64%; top: 53%; height: 44%; border-radius: 14px; background: #f6f8fd; border: 2px solid var(--line); box-sizing: border-box; }
+.gl-cell { width: min(9.5cqw, 17cqh); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 2px dashed #b9c6de; box-sizing: border-box; background: #fff; }
+.gl-cell .ia-svg { width: 86%; height: 86%; margin: 7%; }
+.gl-cell.has { border: 2px solid var(--sun); background: #fff8dc; }
+.gl-cell.nx { animation: glCell 10s linear infinite both; }
+.gl-cell.nx .ia-svg { opacity: 0; animation: glNx 10s linear infinite both; }
+@keyframes glCell { 0%, 67% { border: 2px dashed #b9c6de; background: #fff; } 68%, 97% { border: 2px solid var(--sun); background: #fff8dc; } 98%, 100% { border: 2px dashed #b9c6de; background: #fff; } }
+@keyframes glNx { 0%, 67% { opacity: 0; } 68%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
+.gl-gift { left: 85%; top: 75%; width: min(13cqw, 28cqh); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.gl-fly { left: 90%; top: 24%; width: 0; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: 0; z-index: 2; animation: glFly 10s ease-in-out infinite both; }
+@keyframes glFly {
+  0%, 49% { opacity: 0; left: 90%; top: 24%; width: 4cqh; }
+  53% { opacity: 1; left: 50%; top: 24%; width: 36cqh; }
+  60% { opacity: 1; left: 50%; top: 24%; width: 36cqh; }
+  67% { opacity: 1; left: 51%; top: 65%; width: min(9.5cqw, 17cqh); }
+  68%, 100% { opacity: 0; left: 51%; top: 65%; width: min(9.5cqw, 17cqh); }
+}
+@container (max-width: 250px) { .gl-st1 em, .gl-st3 em { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ia-live, .ia-live * { animation: none !important; }
+  .gl-van { left: 90%; } .gl-done { width: 80%; } .gl-st4 i { background: var(--sun); }
+  .gl-cell.nx { border: 2px solid var(--sun); background: #fff8dc; } .gl-cell.nx .ia-svg { opacity: 1; }
+}
