@@ -132,5 +132,7 @@
   document.addEventListener("appka:render", place);
   document.addEventListener("click", function () { setTimeout(bubble, 0); }); // po zatvorení okna (Vítejte, Průvodce, Nastavenia)
   document.addEventListener("close", function () { setTimeout(bubble, 0); }, true); // okno zavreté aj klávesom Esc
+  // okno otvorené kódom (účet, Průvodce): lišta sa skryje a po zatvorení vráti
+  if (window.MutationObserver) new MutationObserver(function () { bubble(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
 })();
