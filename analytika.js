@@ -4,7 +4,7 @@
    (level, dĺžka, čas aktívneho ťukania), trasa, svet, nastavenia, Průvodce, hosť alebo e-mail. Nikdy meno dieťaťa ani e-mail.
    Súhlas (rodič 20. 12. 2026): kto súhlasí, dostane náhodné anonymné číslo (uložené v prehliadači), aby sa jeho
    návštevy dali spojiť aj cez iné siete a dni. Bez súhlasu (predvolene) sa nič také neukladá a Umami počíta ako doteraz.
-   Pýtame sa raz cookie lištou (Povolit vše / Vybrat / Odmítnout, rodič 20. 12. 2026); postup v zariadení je nevyhnutný a ukladá sa vždy,
+   Pýtame sa raz cookie lištou (Povolit vše / Odmítnout vše / Další možnosti ako Google, rodič 20. 12. 2026); postup v zariadení je nevyhnutný a ukladá sa vždy,
    súhlas je len na štatistiku. Zmena v Nastaveniach → Ostatní → Anonymní statistiky.
    Načíta sa pred ucet.js, aby počúvala aj jej udalosti. Skúšobná verzia má značku „dev“. */
 (function () {
@@ -14,12 +14,12 @@
   var CONSENT = "skolajede-statistiky", IDK = "skolajede-stat-id"; // spoločné pre hlavnú adresu aj /dev/
   var TEXT = {
     cs: { title: "Cookies", ask: "Používáme cookies a podobné technologie, aby appka fungovala, a k měření návštěvnosti.",
-      all: "Povolit vše", pick: "Vybrat", none: "Odmítnout", save: "Uložit", more: "Více",
+      all: "Povolit vše", pick: "Další možnosti", none: "Odmítnout vše", save: "Uložit", more: "Více",
       need: "Nezbytné", needText: "Aby appka fungovala a pamatovala si postup dítěte. Vždy zapnuté.",
       stat: "Měření návštěvnosti", statText: "Anonymní statistika s náhodným číslem, díky které appku zlepšujeme. Bez jména a e\u2011mailu.",
       yes: "Ano", no: "Ne", field: "Měření návštěvnosti", help: "Ano: náhodné číslo v tomto prohlížeči, vidíme, jak se appka používá v čase. Ne: jen souhrnné počty návštěv. Nikdy jméno ani e\u2011mail." },
     sk: { title: "Cookies", ask: "Používame cookies a podobné technológie, aby appka fungovala, a na meranie návštevnosti.",
-      all: "Povoliť všetko", pick: "Vybrať", none: "Odmietnuť", save: "Uložiť", more: "Viac",
+      all: "Povoliť všetko", pick: "Ďalšie možnosti", none: "Odmietnuť všetko", save: "Uložiť", more: "Viac",
       need: "Nevyhnutné", needText: "Aby appka fungovala a pamätala si postup dieťaťa. Vždy zapnuté.",
       stat: "Meranie návštevnosti", statText: "Anonymná štatistika s náhodným číslom, vďaka ktorej appku zlepšujeme. Bez mena a e\u2011mailu.",
       yes: "Áno", no: "Nie", field: "Meranie návštevnosti", help: "Áno: náhodné číslo v tomto prehliadači, vidíme, ako sa appka používa v čase. Nie: len súhrnné počty návštev. Nikdy meno ani e\u2011mail." },
@@ -65,7 +65,7 @@
 
   // ---------- otázka a nastavenie ----------
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  function more() { var a = el("a", "stat-more", t("more")); a.href = "zasady.html#statistika"; a.target = "_blank"; a.rel = "noopener"; return a; }
+  function more() { var a = el("a", "stat-more", t("more")); a.href = "zasady.html"; a.target = "_blank"; a.rel = "noopener"; return a; }
   function bubble() { // cookie lišta (rodič 20. 12. 2026: ako na bežných weboch); nie počas čítania a úvodných kariet
     var old = document.querySelector(".stat-ask"), app = document.getElementById("app");
     var busy = !app || /\bview-(play|intro|comic)\b/.test(app.className) || document.querySelector("dialog[open], .lv-pick"); // jazda, úvodné karty, komiks, okno, bublina ⋯ pri leveli
@@ -76,8 +76,9 @@
     txt.appendChild(el("strong", "", t("title")));
     var p = el("p", "", t("ask") + " "); p.appendChild(more()); txt.appendChild(p); box.appendChild(txt);
     var row = el("div", "stat-row");
-    [["all", function () { set(true, "lista"); }], ["pick", pick], ["none", function () { set(false, "lista"); }]].forEach(function (o) {
-      var b = el("button", "btn ghost", t(o[0])); b.type = "button"; b.addEventListener("click", o[1]); row.appendChild(b);
+    // ako na bežných weboch (rodič 20. 12. 2026, vzor Google): Povolit a Odmítnout rovnako výrazné, Další možnosti biele
+    [["all", "primary", function () { set(true, "lista"); }], ["none", "primary", function () { set(false, "lista"); }], ["pick", "ghost", pick]].forEach(function (o) {
+      var b = el("button", "btn stat-" + o[1], t(o[0])); b.type = "button"; b.addEventListener("click", o[2]); row.appendChild(b);
     });
     box.appendChild(row);
     document.body.appendChild(box);
@@ -87,7 +88,7 @@
   function measure() { var b = document.querySelector(".stat-ask"); if (b) document.body.style.setProperty("--stat-h", b.offsetHeight + "px"); }
   window.addEventListener("resize", measure);
   var dlg = null;
-  function pick() { // „Vybrat“: nezbytné (vždy) a štatistika (prepínač), Uložit
+  function pick() { // „Další možnosti“: nezbytné (vždy) a štatistika (prepínač), Uložit
     if (!dlg) { dlg = el("dialog"); dlg.id = "stat-dlg"; document.body.appendChild(dlg); dlg.addEventListener("close", function () { setTimeout(bubble, 0); }); }
     dlg.textContent = "";
     var f = el("form", "ucet-form stat-form"); f.method = "dialog"; dlg.appendChild(f);
@@ -131,5 +132,7 @@
   document.addEventListener("appka:render", place);
   document.addEventListener("click", function () { setTimeout(bubble, 0); }); // po zatvorení okna (Vítejte, Průvodce, Nastavenia)
   document.addEventListener("close", function () { setTimeout(bubble, 0); }, true); // okno zavreté aj klávesom Esc
+  // okno otvorené kódom (účet, Průvodce): lišta sa skryje a po zatvorení vráti
+  if (window.MutationObserver) new MutationObserver(function () { bubble(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
 })();

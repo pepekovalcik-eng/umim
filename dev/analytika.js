@@ -65,7 +65,7 @@
 
   // ---------- otázka a nastavenie ----------
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  function more() { var a = el("a", "stat-more", t("more")); a.href = "zasady.html#statistika"; a.target = "_blank"; a.rel = "noopener"; return a; }
+  function more() { var a = el("a", "stat-more", t("more")); a.href = "zasady.html"; a.target = "_blank"; a.rel = "noopener"; return a; }
   function bubble() { // cookie lišta (rodič 20. 12. 2026: ako na bežných weboch); nie počas čítania a úvodných kariet
     var old = document.querySelector(".stat-ask"), app = document.getElementById("app");
     var busy = !app || /\bview-(play|intro|comic)\b/.test(app.className) || document.querySelector("dialog[open], .lv-pick"); // jazda, úvodné karty, komiks, okno, bublina ⋯ pri leveli
