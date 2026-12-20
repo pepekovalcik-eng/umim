@@ -1317,3 +1317,79 @@ html.caps .btn.back-ride { text-transform: uppercase; }
 .ia-sum { display: flex; align-items: center; justify-content: center; gap: .3em; line-height: 1; }
 .ia-sum b { width: 1.15em; height: 1.15em; border: 3px solid var(--ink); border-radius: 10px; color: var(--ink); line-height: 1; padding: 0; box-sizing: border-box; }
 @media (max-height: 600px) and (orientation: portrait) { .ia-sum { display: flex; } }
+/* karta 1: vozidlo a princezná (aby to bolo aj pre dievčatá), bez nápisu */
+.ia-duo { display: flex; align-items: flex-end; gap: 10px; }
+.ia-pr { transform: none; animation-name: ia-hop2; animation-delay: .8s; }
+@keyframes ia-hop2 { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+.intro-top .intro-tag { font-size: 1rem; color: var(--ink); font-family: var(--font-display); font-weight: 800; }
+@media (max-height: 600px) and (orientation: portrait) { .intro-top .intro-tag { font-size: .85rem; } }
+@media (prefers-reduced-motion: reduce) { .ia-pr { animation: none; } }
+/* vlastné kreslené obrázky v úvode a pozdrav hore (rodič 20. 12. 2026) */
+.intro-top { justify-content: flex-end; min-height: 44px; }
+.intro-hi { margin: 0 0 12px; text-align: center; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.15; color: var(--ink); text-transform: none; }
+.ia-svg { display: inline-block; line-height: 0; }
+.ia-svg svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ia-party .c { width: 2.6rem; height: 2.6rem; font-size: 1rem; }
+.ia-duo { gap: 14px; align-items: flex-end; }
+.ia-van { width: 7.5rem; height: 5.25rem; animation: ia-hop3 1.6s ease-in-out infinite; }
+.ia-prc { width: 4.4rem; height: 5.5rem; animation: ia-hop2 1.6s ease-in-out .8s infinite; }
+@keyframes ia-hop3 { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } }
+.chip-ic { width: 1.35em; height: 1.35em; flex: 0 0 auto; }
+.ia-gift2 { width: 2.8rem; height: 2.8rem; }
+.ia-veh-svg { width: 3.4rem; height: 2.4rem; top: -18px; transform: none; }
+@media (min-height: 780px) and (orientation: portrait) { .ia-van { width: 9rem; height: 6.3rem; } .ia-prc { width: 5.2rem; height: 6.5rem; } .ia-party .c { width: 3rem; height: 3rem; } }
+@media (max-height: 640px) and (orientation: portrait) { .intro-hi { font-size: 1.4rem; margin-bottom: 8px; } .ia-van { width: 6rem; height: 4.2rem; } .ia-prc { width: 3.6rem; height: 4.5rem; } .ia-party .c { width: 2rem; height: 2rem; } }
+@media (max-height: 600px) and (orientation: portrait) { .intro-hi { font-size: 1.2rem; margin-bottom: 6px; } .intro-art { height: 140px; } .ia-van { width: 5rem; height: 3.5rem; } .ia-prc { width: 3rem; height: 3.75rem; } .ia-party .c { width: 1.7rem; height: 1.7rem; } .ia-veh-svg { width: 2.6rem; height: 1.8rem; top: -12px; } .ia-gift2 { width: 2rem; height: 2rem; } }
+@media (orientation: landscape) and (max-height: 560px) { .intro-hi { font-size: 1.3rem; margin: 0 0 6px; } .intro-top { position: absolute; top: 4px; right: 8px; } .ia-van { width: 5.5rem; height: 3.9rem; } .ia-prc { width: 3.3rem; height: 4.1rem; } .ia-party .c { width: 1.9rem; height: 1.9rem; } }
+@media (prefers-reduced-motion: reduce) { .ia-van, .ia-prc { animation: none; } }
+.ia-svg { font-style: normal; }
+.intro-chips .chip-ic { display: inline-block; vertical-align: -0.28em; margin-right: .35em; padding: 0; border: 0; background: none; }
+
+/* UX review 2026-12-20 (karty 4) */
+@media (min-height: 780px) and (orientation: portrait) { .intro-art { height: 272px; } }
+@media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 128px; } }
+.ia-party .c { top: auto; bottom: auto; left: auto; right: auto; width: 2.4rem; height: 2.4rem; animation: none; }
+.ia-party .c1 { left: 8%; top: 5%; } .ia-party .c5 { left: calc(50% - 1.2rem); top: 3%; } .ia-party .c2 { right: 8%; top: 5%; }
+.ia-party .c3 { left: 8%; bottom: 5%; } .ia-party .c6 { left: calc(50% - 1.2rem); bottom: 3%; } .ia-party .c4 { right: 8%; bottom: 5%; }
+@media (max-height: 640px) and (orientation: portrait) { .ia-party .c { width: 1.9rem; height: 1.9rem; } .ia-party .c5, .ia-party .c6 { left: calc(50% - .95rem); } }
+@media (max-height: 600px) and (orientation: portrait) { .ia-party .c { width: 1.5rem; height: 1.5rem; } .ia-party .c5, .ia-party .c6 { left: calc(50% - .75rem); } .ia-van { width: 4.4rem; height: 3.1rem; } .ia-prc { width: 2.6rem; height: 3.3rem; } }
+.intro-hi, .intro-txt h2 { text-wrap: balance; }
+@media (max-height: 640px) and (orientation: portrait) { .intro-hi, .intro-txt h2 { font-size: 1.4rem; } }
+@media (max-height: 600px) and (orientation: portrait) { .intro-hi, .intro-txt h2 { font-size: 1.3rem; } }
+@media (orientation: landscape) and (max-height: 560px) { .intro-hi, .intro-txt h2 { font-size: 1.3rem; } .intro-hi { line-height: 44px; } .intro-top { top: 0; }
+  .ia-van { width: 7rem; height: 4.9rem; } .ia-prc { width: 4.1rem; height: 5.1rem; } }
+.ia-stk { display: inline-block; width: 3rem; height: 3rem; }
+.ia-route .ia-stk.sm { position: relative; width: 38px; height: 38px; flex: 0 0 auto; }
+.ia-route .ia-veh-svg { position: absolute; top: -18px; width: 3.4rem; height: 2.4rem; border: 0; border-radius: 0; background: none; }
+@media (max-height: 600px) and (orientation: portrait) { .ia-route .ia-veh-svg { width: 2.6rem; height: 1.8rem; top: -12px; } .ia-route .ia-stk.sm { width: 30px; height: 30px; } .ia-stk { width: 2.2rem; height: 2.2rem; } }
+@media (min-height: 780px) and (orientation: portrait) { .intro-art { height: 236px; } }
+@media (max-height: 600px) and (orientation: portrait) { .ia-party .c5, .ia-party .c6 { display: none; } }
+@media (min-height: 641px) and (max-height: 779px) and (orientation: portrait) {
+  .intro-art { height: 170px; } .intro-hi, .intro-txt h2 { font-size: 1.45rem; } .intro-hi { margin-bottom: 8px; } .intro-txt h2 { margin-bottom: 10px; }
+  .intro-chips span { font-size: 1.05rem; padding: 9px 14px; } .intro-chips { gap: 8px; }
+  .ia-van { width: 6.4rem; height: 4.5rem; } .ia-prc { width: 3.8rem; height: 4.75rem; } .ia-party .c { width: 2rem; height: 2rem; } .ia-party .c5, .ia-party .c6 { left: calc(50% - 1rem); }
+}
+@media (min-height: 641px) and (max-height: 779px) and (orientation: portrait) { .intro-art { height: 164px; } .ia-party .c5, .ia-party .c6 { display: none; } }
+/* karta 1: mesto vzadu, vlak, auto a princezná vpredu; pozdrav na dvoch riadkoch (rodič 20. 12. 2026) */
+.intro-hi span { display: block; } .intro-hi .hi0 { font-size: 1.25em; }
+.intro-hi .hi1 { font-size: .72em; margin-top: 2px; }
+.ia-party { overflow: hidden; border-radius: inherit; }
+.ia-city { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; opacity: .95; }
+.ia-city svg { width: 100%; height: 100%; }
+.ia-party .ia-duo { position: absolute; left: 0; right: 0; bottom: 6%; display: flex; justify-content: center; align-items: flex-end; gap: 4%; }
+.ia-train { width: 36%; aspect-ratio: 150 / 86; height: auto; animation: ia-hop3 1.6s ease-in-out infinite; }
+.ia-car { width: 24%; aspect-ratio: 110 / 70; height: auto; animation: ia-hop3 1.6s ease-in-out .5s infinite; }
+.ia-party .ia-prc { width: 15%; aspect-ratio: 80 / 110; height: auto; animation: ia-hop2 1.6s ease-in-out 1s infinite; }
+.ia-party .c3, .ia-party .c4, .ia-party .c6 { display: none; }
+.ia-party .c1 { left: 6%; top: 8%; } .ia-party .c5 { left: calc(50% - 1.2rem); top: 6%; } .ia-party .c2 { right: 7%; top: 6%; width: 3rem; height: 3rem; }
+@media (prefers-reduced-motion: reduce) { .ia-train, .ia-car, .ia-party .ia-prc { animation: none; } }
+.ia-city { height: 46%; opacity: .6; }
+.ia-party .ia-duo { bottom: 7%; gap: 3%; }
+.ia-party .ia-prc { width: 17%; }
+.intro-hi { margin-bottom: 6px; }
+@media (min-height: 780px) and (orientation: portrait) { .intro-art { height: 218px; } }
+@media (min-height: 641px) and (max-height: 779px) and (orientation: portrait) { .intro-art { height: 150px; } }
+@media (max-height: 640px) and (orientation: portrait) { .intro-hi .hi1 { font-size: .7em; } }
+@media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 116px; } .intro-hi .hi0 { font-size: 1.1em; } }
+@media (max-height: 779px) and (orientation: portrait) { .ia-party .c1, .ia-party .c2, .ia-party .c5 { display: none; } .ia-party .ia-duo { bottom: 10%; } }
+@media (orientation: landscape) and (max-height: 560px) { .intro-hi span { display: inline; } .intro-hi .hi0 { font-size: 1em; margin-right: .3em; } .intro-hi .hi1 { font-size: .8em; } }

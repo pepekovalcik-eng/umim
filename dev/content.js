@@ -63,7 +63,7 @@ window.CONTENT = {
       guideClose: "Zavřít",
       intro: {
         skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 3 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
-        tagline: "Škola jede! · čtení a počítání pro prvňáčky", cheer: "Umíš to!",
+        tagline: "Ahoj!|Vítejte u domácího procvičování pro prvňáčky", cheer: "",
         cards: [
           { t: "Procvičování, které děti baví", art: "party", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta jako příběh"] },
           { t: "Podle učebnic a výzkumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
@@ -468,7 +468,7 @@ window.CONTENT = {
       guideClose: "Zavrieť",
       intro: {
         skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 3 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
-        tagline: "Škola ide! · čítanie a počítanie pre prvákov", cheer: "Vieš to!",
+        tagline: "Ahoj!|Vitajte pri domácom precvičovaní pre prvákov", cheer: "",
         cards: [
           { t: "Precvičovanie, ktoré deti baví", art: "party", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta ako príbeh"] },
           { t: "Podľa učebníc a výskumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },

@@ -1821,6 +1821,66 @@
   // Uvítanie pri prvom spustení: meno a nepovinné posledné prebraté písmeno. Uloží sa až po „Začít“.
   // Úvod pri prvej návšteve (rodič 20. 12. 2026): 3 posuvné karty pre rodiča, princípy a motivácia, s obrázkami
   // a minimom textu. Normálnym písmom, lebo ich číta rodič. Znova sa dá pustiť z Průvodce (ⓘ).
+  // Vlastné kreslené obrázky úvodu (rodič 20. 12. 2026: emoji z iPhonu pôsobia lacno). Ploché farby, tmavý obrys.
+  var O = 'stroke="#24324f" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+  var IA = {
+    van: '<svg viewBox="0 0 120 84"><g ' + O + ' stroke-width="3"><path d="M8 60V26q0-9 9-9h58q6 0 10 5l19 21q4 4 4 10v7q0 4-4 4H12q-4 0-4-4z" fill="#ffd23f"/>' +
+      '<path d="M81 24l15 17H81z" fill="#bfe6ff"/><rect x="18" y="25" width="22" height="15" rx="3" fill="#bfe6ff"/><rect x="47" y="25" width="25" height="15" rx="3" fill="#bfe6ff"/></g>' +
+      '<rect x="10" y="47" width="96" height="6" fill="#ff6b6b"/><path d="M76 26v32" stroke="#24324f" stroke-width="2.5"/><circle cx="103" cy="52" r="3.5" fill="#fff6c2" stroke="#24324f" stroke-width="2"/><g ' + O + ' stroke-width="3"><circle cx="33" cy="66" r="11" fill="#4a5568"/><circle cx="88" cy="66" r="11" fill="#4a5568"/></g>' +
+      '<circle cx="33" cy="66" r="4" fill="#fff"/><circle cx="88" cy="66" r="4" fill="#fff"/></svg>',
+    princess: '<svg viewBox="0 0 80 110"><g ' + O + ' stroke-width="3">' +
+      '<path d="M22 44q-2-30 18-30q20 0 18 30l3 22q-21 8-42 0z" fill="#a0622d"/>' +
+      '<path d="M40 60q-10 0-12 10L15 104q25 7 50 0L52 70q-2-10-12-10z" fill="#ff8fc7"/>' +
+      '<path d="M30 74q10 4 20 0" fill="none"/><path d="M22 92q18 6 36 0" fill="none"/>' +
+      '<circle cx="29" cy="64" r="6.5" fill="#ffb6dc"/><circle cx="51" cy="64" r="6.5" fill="#ffb6dc"/>' +
+      '<rect x="36" y="50" width="8" height="10" fill="#ffd9b8"/>' +
+      '<circle cx="40" cy="40" r="13" fill="#ffd9b8"/>' +
+      '<path d="M27 38q1-13 13-13q12 0 13 13q-7-6-13-5q-6-1-13 5z" fill="#a0622d"/>' +
+      '<path d="M30 24l2-11 5 6 3-8 3 8 5-6 2 11z" fill="#ffd23f"/>' +
+      '<circle cx="26" cy="80" r="3.5" fill="#ffd9b8"/><circle cx="54" cy="80" r="3.5" fill="#ffd9b8"/></g>' +
+      '<path d="M27 70q-2 5-1 10M53 70q2 5 1 10" stroke="#ffd9b8" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="40" cy="16" r="2" fill="#ff6b6b"/>' +
+      '<circle cx="35.5" cy="41" r="2.1" fill="#24324f"/><circle cx="44.5" cy="41" r="2.1" fill="#24324f"/>' +
+      '<path d="M36 46q4 3 8 0" stroke="#24324f" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="31.5" cy="45" r="2.4" fill="#ff9fb0"/><circle cx="48.5" cy="45" r="2.4" fill="#ff9fb0"/></svg>',
+    train: '<svg viewBox="0 0 150 86"><g ' + O + ' stroke-width="3">' +
+      '<rect x="84" y="34" width="60" height="36" rx="6" fill="#4b8bf5"/><rect x="92" y="41" width="16" height="13" rx="3" fill="#bfe6ff"/><rect x="118" y="41" width="16" height="13" rx="3" fill="#bfe6ff"/>' +
+      '<path d="M6 70V40q0-6 6-6h30V16h26v54z" fill="#ff6b6b"/><rect x="46" y="22" width="18" height="16" rx="3" fill="#bfe6ff"/>' +
+      '<path d="M14 34V20h10v14" fill="#4a5568"/><path d="M6 70h72" fill="none"/><path d="M78 58h6" fill="none"/>' +
+      '<circle cx="22" cy="72" r="9" fill="#4a5568"/><circle cx="56" cy="72" r="9" fill="#4a5568"/><circle cx="100" cy="72" r="8" fill="#4a5568"/><circle cx="128" cy="72" r="8" fill="#4a5568"/>' +
+      '<circle cx="6" cy="56" r="4" fill="#fff6c2"/></g>' +
+      '<circle cx="22" cy="72" r="3" fill="#fff"/><circle cx="56" cy="72" r="3" fill="#fff"/><circle cx="100" cy="72" r="3" fill="#fff"/><circle cx="128" cy="72" r="3" fill="#fff"/>' +
+      '<g fill="#fff" stroke="#24324f" stroke-width="2.5" vector-effect="non-scaling-stroke"><circle cx="20" cy="11" r="5"/><circle cx="30" cy="5" r="4"/></g></svg>',
+    car: '<svg viewBox="0 0 110 70"><g ' + O + ' stroke-width="3"><path d="M6 52V40q0-6 7-7l14-3 12-14q4-4 10-4h22q6 0 10 5l11 14 10 2q6 1 6 8v11q0 3-3 3H9q-3 0-3-3z" fill="#4cc38a"/>' +
+      '<path d="M34 31l9-11q2-2 5-2h10v13z" fill="#bfe6ff"/><path d="M64 18h7q3 0 5 3l7 10H64z" fill="#bfe6ff"/>' +
+      '<circle cx="28" cy="56" r="10" fill="#4a5568"/><circle cx="84" cy="56" r="10" fill="#4a5568"/><circle cx="101" cy="44" r="3" fill="#fff6c2"/></g>' +
+      '<circle cx="28" cy="56" r="3.5" fill="#fff"/><circle cx="84" cy="56" r="3.5" fill="#fff"/></svg>',
+    city: '<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax meet"><g ' + O + ' stroke-width="2.5" opacity=".9">' +
+      '<rect x="8" y="58" width="44" height="62" fill="#dfe8fb"/><rect x="52" y="38" width="36" height="82" fill="#e9eefc"/>' +
+      '<path d="M150 120V44h14V30h12v14h12V30h12v14h14v76z" fill="#f3e7ff"/><path d="M176 30V8" fill="none"/><path d="M176 8l18 6-18 6z" fill="#ff6b6b"/>' +
+      '<path d="M200 120V54l14-18 14 18v66z" fill="#f3e7ff"/>' +
+      '<path d="M96 120V70l20-16 20 16v50z" fill="#fff1d6"/><rect x="250" y="48" width="40" height="72" fill="#e9eefc"/><rect x="290" y="66" width="46" height="54" fill="#dfe8fb"/><path d="M342 120V76l22-14 22 14v44z" fill="#fff1d6"/></g>' +
+      '<g fill="#fff">' + [[18,68],[34,68],[18,86],[34,86],[60,50],[74,50],[60,68],[74,68],[60,86],[74,86],[258,60],[274,60],[258,80],[274,80],[300,78],[318,78],[300,96],[318,96]].map(function (w) { return '<rect x="' + w[0] + '" y="' + w[1] + '" width="9" height="11" rx="2"/>'; }).join("") + "</g>" +
+      '<path d="M168 120v-22q8-10 16 0v22" fill="#a0622d" stroke="#24324f" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>',
+    star: '<svg viewBox="0 0 100 100"><path d="M50 8l12 26 28 3-21 19 6 28-25-14-25 14 6-28L10 37l28-3z" fill="#ffd23f" ' + O + ' stroke-width="3"/></svg>',
+    note: '<svg viewBox="0 0 100 100"><g ' + O + ' stroke-width="3"><path d="M41 72V24l36-9v49" fill="none"/><ellipse cx="29" cy="74" rx="13" ry="10" fill="#7c5cff"/><ellipse cx="65" cy="66" rx="13" ry="10" fill="#7c5cff"/></g></svg>',
+    balloon: '<svg viewBox="0 0 100 100"><g ' + O + ' stroke-width="3"><path d="M50 72q-6 10 4 22" fill="none"/><ellipse cx="50" cy="38" rx="24" ry="30" fill="#ff6b6b"/><path d="M45 67h10l-5 7z" fill="#ff6b6b"/></g><ellipse cx="41" cy="27" rx="5" ry="9" fill="#fff" opacity=".55"/></svg>',
+    rocket: '<svg viewBox="0 0 100 100"><g transform="rotate(35 50 50)" ' + O + ' stroke-width="3"><path d="M40 70q10 24 20 0z" fill="#ffb03b"/><path d="M50 8q16 14 16 40v22H34V48q0-26 16-40z" fill="#fff"/>' +
+      '<circle cx="50" cy="40" r="7" fill="#7fc8ff"/><path d="M34 54l-13 17h13zM66 54l13 17H66z" fill="#ff6b6b"/></g></svg>',
+    burst: '<svg viewBox="0 0 100 100"><path d="M50 6l8 26 24-14-10 26 26 6-26 8 12 24-24-12-10 26-8-26-24 12 12-24-26-8 26-6-10-26 24 14z" fill="#ff8a3d" ' + O + ' stroke-width="3"/><circle cx="50" cy="50" r="12" fill="#ffd23f"/></svg>',
+    sparkle: '<svg viewBox="0 0 100 100"><path d="M50 8q7 35 42 42q-35 7-42 42q-7-35-42-42q35-7 42-42z" fill="#ffd23f" ' + O + ' stroke-width="3"/></svg>',
+    speaker: '<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#2f62d0" ' + O + ' stroke-width="2"/><path d="M15.5 8.5q2.6 3.5 0 7M18.5 5.5q5.5 6.5 0 13" stroke="#24324f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    map: '<svg viewBox="0 0 24 24"><path d="M2.5 6l6-2.5 7 2.5 6-2.5v15l-6 2.5-7-2.5-6 2.5z" fill="#9fd88a" ' + O + ' stroke-width="2"/><path d="M8.5 3.5v15M15.5 6v15" stroke="#24324f" stroke-width="2"/><circle cx="12" cy="11" r="2.2" fill="#ff6b6b"/></svg>',
+    bookR: '<svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="#ff6b6b" ' + O + ' stroke-width="2"/><path d="M5 19a2 2 0 0 1 2-2h12" fill="none" stroke="#24324f" stroke-width="2"/><path d="M9 7h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    bookG: '<svg viewBox="0 0 24 24"><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="#4cc38a" ' + O + ' stroke-width="2"/><path d="M5 19a2 2 0 0 1 2-2h12" fill="none" stroke="#24324f" stroke-width="2"/><path d="M9 7h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    stop: '<svg viewBox="0 0 24 24"><path d="M12 11v11" stroke="#24324f" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="5.5" fill="#2f62d0" ' + O + ' stroke-width="2"/><path d="M9 7h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    sticker: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" ' + O + ' stroke-width="3"/><circle cx="50" cy="50" r="35" fill="#ffd23f"/>' +
+      '<path d="M50 26l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#fff" ' + O + ' stroke-width="3"/><path d="M80 72q-12 2-14 14" fill="#e9eef7" ' + O + ' stroke-width="3"/></svg>',
+    gift: '<svg viewBox="0 0 24 24"><g ' + O + ' stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="1.5" fill="#ff6b6b"/><rect x="3" y="7" width="18" height="4" rx="1.2" fill="#ff8fa0"/>' +
+      '<path d="M12 7v14" stroke-width="2" stroke="#ffd23f"/><path d="M12 7q-6-6-6 0zM12 7q6-6 6 0z" fill="#ffd23f"/></g></svg>'
+  };
+  var CHIP_ICON = { "🔊": "speaker", "🗺️": "map", "📕": "bookR", "📗": "bookG", "🚏": "stop", "🎁": "gift" };
+  function iaSvg(k, cls, tag) { tag = tag || "i"; return "<" + tag + ' class="ia-svg ' + (cls || "") + '" aria-hidden="true">' + IA[k] + "</" + tag + ">"; }
   function introFive() { var p = LIB[store.world] || LIB.doprava; return (typeof p === "string" ? p.split(" ") : p).slice(0, 5); }
   function introSticker() { // nálepka nesmie vyzerať ako ďalší obrázok ani ako vozidlo
     var five = introFive(); return world().stickers.filter(function (e) { return five.indexOf(e) < 0 && e !== routeT().e; })[0] || "⭐";
@@ -1828,16 +1888,14 @@
   function introArt(kind) {
     if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a">LO</span><i>-</i><span class="b">PA</span><i>-</i><span class="a">TA</span></div>' +
       '<div class="ia-sum">3 + <b>?</b> = 8</div></div>';
-    if (kind === "party") return '<div class="ia-party"><span class="c c1">✨</span><span class="c c2">🚀</span><span class="c c3">💥</span><span class="c c4">🎉</span>' +
-      '<span class="c c5">🎵</span><span class="c c6">🎈</span><span class="ia-big">' + routeT().e + '</span><span class="ia-cheer">' + esc(L().ui.intro.cheer) + "</span></div>";
+    if (kind === "party") return '<div class="ia-party">' + iaSvg("sparkle", "c c1") + iaSvg("rocket", "c c2") + iaSvg("burst", "c c3") + iaSvg("star", "c c4") +
+      iaSvg("note", "c c5") + iaSvg("balloon", "c c6") + iaSvg("city", "ia-city") + '<span class="ia-duo">' + iaSvg("train", "ia-train") + iaSvg("car", "ia-car") + iaSvg("princess", "ia-prc") + "</span></div>";
     if (kind === "goal") { // 1 jazda = 1 zastávka, 5 zastávok = nálepka, 10 nálepiek = odmena
       var st = introSticker();
       return '<div class="ia-goal"><div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i></i>' +
-        '<span class="ia-st sm">' + st + '</span><span class="ia-veh">' + routeT().e + '</span></div>' +
-        '<div class="ia-mis"><span class="ia-ten">10 ×</span><span class="ia-st">' + st + '</span><span class="ia-arr">→</span><span class="ia-gift">🎁</span></div></div>';
+        iaSvg("sticker", "ia-stk sm", "span") + iaSvg("van", "ia-veh ia-veh-svg", "span") + "</div>" +
+        '<div class="ia-mis"><span class="ia-ten">10 ×</span>' + iaSvg("sticker", "ia-stk", "span") + '<span class="ia-arr">→</span>' + iaSvg("gift", "ia-gift2") + "</div></div>";
     }
-    if (kind === "route") return '<div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i class="end">🏁</i>' +
-      '<span class="ia-veh">' + routeT().e + "</span></div>";
     var five = introFive(), st = introSticker();
     return '<div class="ia-mis"><span class="ia-slots">' + five.map(function (e) { return "<b>" + e + "</b>"; }).join("") +
       '</span><span class="ia-arr">→</span><span class="ia-st">' + st + '</span><span class="ia-arr">→</span><span class="ia-gift">🎁</span></div>';
@@ -1845,14 +1903,15 @@
   function renderIntro() {
     var I = L().ui.intro, n = I.cards.length;
     app.innerHTML = '<section class="intro" aria-roledescription="carousel">' +
-      '<div class="intro-top"><p class="intro-tag">' + esc(I.tagline) + '</p><button type="button" class="btn link" data-act="introEnd" data-v="skip">' + esc(I.skip) + "</button></div>" +
+      '<div class="intro-top"><button type="button" class="btn link" data-act="introEnd" data-v="skip">' + esc(I.skip) + "</button></div>" +
+      '<h1 class="intro-hi">' + I.tagline.split("|").map(function (x, i) { return '<span class="hi' + i + '">' + esc(x) + "</span>"; }).join("") + "</h1>" +
       '<div class="intro-track" id="intro-track">' + I.cards.map(function (c, i) {
         return '<div class="intro-card" role="group" aria-roledescription="slide" aria-label="' + esc(I.card.replace("{a}", i + 1).replace("{b}", n)) + '">' +
           '<div class="intro-art" aria-hidden="true">' + introArt(c.art) + '</div><div class="intro-txt">' +
           "<h2>" + esc(c.t) + "</h2>" +
           (c.chips ? '<div class="intro-chips">' + c.chips.map(function (x) {
-            var st = x.indexOf("{st}") === 0;
-            return "<span>" + (st ? '<b class="chip-st">' + introSticker() + "</b>" + esc(x.slice(4)) : esc(x)) + "</span>";
+            var st = x.indexOf("{st}") === 0, sp = x.indexOf(" "), ic = CHIP_ICON[x.slice(0, sp)];
+            return "<span>" + (st ? iaSvg("sticker", "chip-ic") + esc(x.slice(5)) : ic ? iaSvg(ic, "chip-ic") + esc(x.slice(sp + 1)) : esc(x)) + "</span>";
           }).join("") + "</div>" : "") + "</div></div>";
       }).join("") + "</div>" +
       '<div class="intro-foot"><div class="intro-dots">' + I.cards.map(function (c, i) {
