@@ -1289,13 +1289,15 @@
       "<span>" + esc(t("boardCount", { a: Math.min(R.stickers, R.goal), b: R.goal })) + "</span></div>" +
 
       '<div class="bubbles">' + cells + "</div>" +
-      (full ? "" : '<p class="board-next">' + esc(t("boardNext", { a: coll().got.length, b: SET })) + "</p>") +
+      (full ? "" : '<p class="board-next">' + esc(t("boardNext", { x: ridesLeft(SET - coll().got.length) })) + "</p>") +
+      (full ? "" : '<p class="how">' + esc(t("boardHow")) + (prize() ? "" : " " + esc(t("boardHowSet"))) + "</p>") +
       (full
         ? '<p class="board-prize">' + esc(prize() ? t("boardFullSub", { name: store.name, x: prize() }) : t("boardFullNo", { name: store.name })) + "</p>" +
           '<button class="btn primary" data-act="claim">' + esc(t("claim")) + "</button>"
         : prize() ? '<p class="board-prize">' + esc(t("boardPrize", { x: prize() })) + "</p>" : "") +
       "</section>";
   }
+  function ridesLeft(n) { return n === 1 ? t("rides1") : fill(n >= 2 && n <= 4 ? t("rides2") : t("rides5"), { n: n }); }
   function earnRide() { // volá sa po dokončení jazdy; vráti index novej nálepky alebo -1
     S.grewFrom = -1;
     if (!R.on || R.stickers >= R.goal) return -1;
@@ -1346,11 +1348,9 @@
         : '<span class="slot-c"></span>';
     }
     var head = win && S.collFull ? t("collDone") : win ? t("collNew") : t("collTitle");
-    var sets = c.sets.length ? '<p class="coll-sets">' + esc(t("collSets", { n: c.sets.length })) + " " +
-      c.sets.slice(-4).map(function (s) { return "<span>" + s.join("") + "</span>"; }).join("") + "</p>" : "";
     return '<section class="coll' + (win && S.collFull ? " full" : "") + '"><div class="coll-head"><strong>' + esc(head) + "</strong><span>" +
       esc(t("collCount", { a: win && S.collFull ? SET : c.got.length, b: SET })) + "</span></div>" +
-      '<div class="slots-c">' + slots + "</div>" + "</section>"; // hotové zbierky ukazuje tabuľka nálepiek (rodič 20. 12. 2026)
+      '<div class="slots-c">' + slots + "</div>" + (win ? "" : '<p class="how">' + esc(t("collHow")) + "</p>") + "</section>"; // hotové zbierky ukazuje tabuľka nálepiek (rodič 20. 12. 2026)
   }
 
   // ---------- týždeň, trasa, „Umím…“, gratulácia ----------

@@ -1057,3 +1057,6 @@ button.slot-c { padding: 0; margin: 0; font: inherit; font-size: clamp(1.6rem, 7
 }
 @media (min-width: 520px) { .modules { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 html.caps .view-comics .map-sub { text-transform: none; } /* vysvetlivku číta rodič */
+/* Vysvetlivka pre rodiča pri misii a tabuľke (rodič 20. 12. 2026): ako jazda, obrázok, nálepka a odmena súvisia */
+.coll .how, .board .how { margin: 8px 0 0; color: var(--muted); font-size: .94rem; font-weight: 600; line-height: 1.35; }
+html.caps .coll .how, html.caps .board .how { text-transform: none; }
