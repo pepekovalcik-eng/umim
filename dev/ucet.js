@@ -185,7 +185,8 @@
       var st = window.STATISTIKY, box = null;
       if (st && st.choice() == null) {
         var l = el("label", "stat-check"); box = el("input"); box.type = "checkbox";
-        l.appendChild(box); l.appendChild(el("span", "", st.text("check"))); b.appendChild(l);
+        var tx = el("span", "", st.text("check") + " "); l.appendChild(box); l.appendChild(tx); b.appendChild(l);
+        var m = st.more(); m.addEventListener("click", function (e) { e.stopPropagation(); }); tx.appendChild(m); // odkaz nezaškrtne pole
       }
       function agree() { if (box) st.set(box.checked, "uvitani"); }
       button(t("asGuest"), "primary", function () { agree(); ev("uvitani", { volba: "host" }); dlg.close(); });

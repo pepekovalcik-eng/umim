@@ -12,12 +12,12 @@
   if (!UMAMI_ID || !/(^|\.)skolajede\.cz$/.test(location.hostname)) return;
   var CONSENT = "skolajede-statistiky", IDK = "skolajede-stat-id"; // spoločné pre hlavnú adresu aj /dev/
   var TEXT = {
-    cs: { ask: "Smíme anonymně sledovat, jak se appka používá? Pomůže nám ji zlepšovat. Uložíme jen náhodné číslo, žádné jméno ani e-mail. Změníte to v Nastavení.",
-      yes: "Ano", no: "Ne", more: "Více", field: "Anonymní statistiky", help: "Náhodné číslo v tomto prohlížeči, abychom viděli, jak se appka používá. Bez jména a e-mailu.",
-      check: "Pomoci zlepšovat appku anonymní statistikou (bez jména a e-mailu)" },
-    sk: { ask: "Smieme anonymne sledovať, ako sa appka používa? Pomôže nám ju zlepšovať. Uložíme len náhodné číslo, žiadne meno ani e-mail. Zmeníte to v Nastaveniach.",
-      yes: "Áno", no: "Nie", more: "Viac", field: "Anonymné štatistiky", help: "Náhodné číslo v tomto prehliadači, aby sme videli, ako sa appka používa. Bez mena a e-mailu.",
-      check: "Pomôcť zlepšovať appku anonymnou štatistikou (bez mena a e-mailu)" },
+    cs: { ask: "Pro rodiče: pomůžete nám appku zlepšovat? Ano: uložíme jen náhodné číslo, žádné jméno ani e‑mail. Ne: počítáme jen souhrnné návštěvy.",
+      yes: "Ano", no: "Ne", more: "Více", field: "Anonymní statistiky", help: "Ano: náhodné číslo v tomto prohlížeči, vidíme, jak se appka používá v čase. Ne: jen souhrnné počty návštěv. Nikdy jméno ani e‑mail.",
+      check: "Pomoci zlepšovat appku anonymní statistikou (bez jména a e‑mailu)" },
+    sk: { ask: "Pre rodičov: pomôžete nám appku zlepšovať? Áno: uložíme len náhodné číslo, žiadne meno ani e‑mail. Nie: počítame len súhrnné návštevy.",
+      yes: "Áno", no: "Nie", more: "Viac", field: "Anonymné štatistiky", help: "Áno: náhodné číslo v tomto prehliadači, vidíme, ako sa appka používa v čase. Nie: len súhrnné počty návštev. Nikdy meno ani e‑mail.",
+      check: "Pomôcť zlepšovať appku anonymnou štatistikou (bez mena a e‑mailu)" },
   };
   function t(k) { var l = window.APPKA && window.APPKA.lang ? window.APPKA.lang() : "cs"; return (TEXT[l] || TEXT.cs)[k]; }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -48,7 +48,7 @@
     if (was !== (yes ? "1" : "0")) send({ name: "statistiky", data: { volba: yes ? "ano" : "ne", kde: where } });
     place();
   }
-  window.STATISTIKY = { choice: choice, set: set, text: t };
+  window.STATISTIKY = { choice: choice, set: set, text: t, more: function () { return more(); } };
 
   var s = document.createElement("script");
   s.defer = true; s.src = "https://cloud.umami.is/script.js";
@@ -60,6 +60,7 @@
 
   // ---------- otázka a nastavenie ----------
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function more() { var a = el("a", "stat-more", t("more")); a.href = "zasady.html#statistika"; a.target = "_blank"; a.rel = "noopener"; return a; }
   function buttons(where, box) {
     var row = el("div", "stat-row");
     [["yes", true], ["no", false]].forEach(function (o) {
@@ -72,20 +73,25 @@
   function bubble() { // raz na úvode tým, čo appku už mali (noví odpovedia v okne „Vítejte!“)
     var old = document.querySelector(".stat-ask");
     var show = choice() == null && document.querySelector("#app.view-home") && !document.querySelector("dialog[open]");
-    if (!show) { if (old) old.remove(); return; }
+    if (!show) { if (old) { old.remove(); document.body.classList.remove("has-stat-ask"); document.body.style.removeProperty("--stat-h"); } return; }
     if (old) return;
     var box = el("div", "stat-ask"); box.setAttribute("role", "region"); box.setAttribute("aria-label", t("field"));
-    var p = el("p", "", t("ask") + " "), a = el("a", "", t("more"));
-    a.href = "zasady.html#statistika"; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a); box.appendChild(p);
+    var p = el("p", "", t("ask") + " "); p.appendChild(more()); box.appendChild(p);
     buttons("bublina", box);
     document.body.appendChild(box);
+    // pod bublinou musí ostať miesto, aby sa dal doscrollovať koniec úvodu
+    document.body.classList.add("has-stat-ask"); document.body.style.setProperty("--stat-h", box.offsetHeight + "px");
   }
   function settingsRow() { // v Nastaveniach pod účtom
     var acc = document.getElementById("s-account");
     if (!acc) return;
-    var f = document.getElementById("s-stats");
+    var f = document.getElementById("s-stats"), c0 = choice();
+    if (f && f.dataset.lang === t("field")) { // už postavený: len prepnúť voľbu, fokus ostane na tlačidle
+      f.querySelectorAll(".seg button").forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === 0 ? c0 === "1" : c0 === "0")); });
+      return;
+    }
     if (!f) { f = el("div", "field"); f.id = "s-stats"; acc.parentNode.insertBefore(f, acc.nextSibling); }
-    f.textContent = "";
+    f.textContent = ""; f.dataset.lang = t("field");
     f.appendChild(el("span", "", t("field")));
     var seg = el("div", "seg"), c = choice();
     [["yes", true], ["no", false]].forEach(function (o) {
@@ -95,7 +101,7 @@
       seg.appendChild(b);
     });
     f.appendChild(seg);
-    f.appendChild(el("small", "help", t("help")));
+    var h = el("small", "help", t("help") + " "); h.appendChild(more()); f.appendChild(h);
   }
   function place() { bubble(); settingsRow(); }
   document.addEventListener("appka:render", place);

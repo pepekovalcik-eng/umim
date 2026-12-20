@@ -1915,7 +1915,7 @@
       '<div class="ia-sum">3 + <b><s>?</s><u>5</u></b> = 8</div>' + // rodič 20. 12. 2026: knihy sa naskladajú, slabiky naskočia, príklad sa doplní
       '<span class="ia-books bl" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span>' +
       '<span class="ia-books br" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i></span>' +
-      (introSnd.heard ? "" : '<button type="button" class="ia-sound" aria-label="' + (store.lang === "sk" ? "Pustiť so zvukom" : "Pustit se zvukem") + '">' + iaSvg("speaker", "", "span") + "</button>") + "</div>";
+"</div>";
     if (kind === "demo") { // rodič 20. 12. 2026: príklad, ťuk, ✓ a potom skutočná oslava z appky cez celú obrazovku (otras, vozidlo, zvuk)
       return '<div class="ia-demo" aria-hidden="true">' +
         '<div class="dm dmA"><div class="dm-sum"><span>3</span><span>+</span><span>5</span><span>=</span><span class="dm-box"><b>8</b></span></div>' +
@@ -1977,7 +1977,7 @@
     if (b) b.textContent = last ? I.go : I.next + " →";
     // ukážka beží od začiatku, keď na jej kartu rodič príde; mimo nej stojí
     document.querySelectorAll(".intro-card").forEach(function (c, k) {
-      var dm = c.querySelector(".ia-demo, .ia-live, .ia-read");
+      var dm = c.querySelector(".ia-demo, .ia-live");
       if (!dm || !dm.getAnimations) return;
       var on = k === i, was = dm.dataset.on === "1";
       dm.dataset.on = on ? "1" : "0";
