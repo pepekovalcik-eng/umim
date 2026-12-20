@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurýr Adam a zlatý klíč</title>
+<meta name="claude:search" content="Akční komiks ke společnému čtení: kurýr Adam s dodávkou Blesk veze klíč od zoo, straka mu ho ukradne a začne honička přes Prahu, jeřáb, píchlé kolo a spadlý strom. Rodič čte bubliny, dítě čte velká barevná slova. Deset stran po šesti obrázcích, listuje se šipkami.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#1f469c;--paper:#fffdf6;--ink:#17233f;--a:#2f62d0;--b:#16936a;--muted:#5b6885;--sun:#ffbe2e;--cap:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden}
+.book{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.sheet{flex:none;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:10px 10px 76px;overflow-y:auto}
+.page{background:var(--paper);border-radius:20px;box-shadow:0 10px 30px #0004;padding:12px;width:min(100%,calc((100vh - 100px)*1.5));aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.panel{container-type:inline-size;position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#bfe3ff}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bub{position:absolute;inset:0 0 auto 0;padding:3.5cqw;display:flex;flex-direction:column;gap:2.6cqw;align-items:flex-start;pointer-events:none}
+.bub>div{font-weight:700;font-size:5.7cqw;line-height:1.12;text-transform:uppercase;letter-spacing:.01em;max-width:94%;padding:1.6cqw 3cqw;border:.7cqw solid var(--ink);position:relative}
+.bub .n{background:var(--cap);border-radius:1.5cqw}
+.bub .l,.bub .r{background:#fff;border-radius:5cqw}
+.bub .r{align-self:flex-end}
+.bub .l::after,.bub .r::after{content:"";position:absolute;bottom:-3.6cqw;width:5cqw;height:5cqw;background:#fff;border:.7cqw solid var(--ink);border-top:0;border-left:0;transform:skewY(35deg) rotate(45deg)}
+.bub .l::after{left:16%}.bub .r::after{right:16%}
+.bub .fx{background:none;border:0;padding:0;font-weight:800;font-size:11cqw;color:#e2384d;-webkit-text-stroke:.5cqw var(--ink);transform:rotate(-6deg);align-self:center}
+.rd{position:absolute;left:3cqw;bottom:3cqw;background:#fff;border:.9cqw solid var(--ink);border-radius:4cqw;padding:.6cqw 3.2cqw .2cqw 9.5cqw;font-weight:800;font-size:9.5cqw;line-height:1.05;white-space:nowrap;box-shadow:0 1cqw 0 var(--ink)}
+.rd.rt{left:auto;right:3cqw}
+.rd::before{content:"";position:absolute;left:2.6cqw;top:50%;width:5cqw;height:5cqw;margin-top:-2.7cqw;background:var(--sun);border:.6cqw solid var(--ink);border-radius:50%}
+.rd .w{display:inline-block;margin:0 .1em}
+.s.a{color:var(--a)}.s.b{color:var(--b)}
+.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center;padding:18px 22px}
+.cover h1{margin:0;font-weight:800;font-size:clamp(34px,6.4vw,92px);line-height:1;text-transform:uppercase}
+.cover h1 span{color:#e2384d}
+.cover .art{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:4px solid var(--ink)}
+.cover .art svg{position:absolute;inset:0;width:100%;height:100%}
+.cover p{margin:6px 0 0;font-size:clamp(15px,1.6vw,22px);color:var(--ink);font-weight:600}
+.cover .rd{position:relative;left:0;bottom:0;border-width:3px;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:inline-block;font-size:clamp(22px,2.4vw,34px);vertical-align:middle;padding-left:2.2em;margin:0 .3em}
+.cover .rd::before{left:.5em;width:1em;height:1em;margin-top:-.55em}
+.num{position:absolute;inset:auto 0 12px;display:flex;justify-content:center;align-items:center;gap:16px}
+.num button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 30px/1 "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0003}
+.num button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.num button:disabled{opacity:.35;cursor:default}
+.num span{color:#fff;font-weight:800;font-size:22px;min-width:5.5em;text-align:center}
+@media (max-aspect-ratio:1/1){
+  .sheet{place-items:start center}
+  .page{width:100%;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}
+  .panel{aspect-ratio:1/1}
+  .cover{grid-template-rows:auto auto auto}.cover .art{aspect-ratio:1/1}
+}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body{background:#fff;overflow:visible;height:auto}
+  .book{display:block;height:auto;overflow:visible}
+  .sheet{height:auto;padding:0;break-after:page;display:block;overflow:visible}
+  .page{width:100%;box-shadow:none;border-radius:0;aspect-ratio:auto;height:192mm;padding:0}
+  .num{display:none}
+}
+</style>
+</head>
+<body>
+<main class="book" id="book"></main>
+<nav class="num"><button id="prev" aria-label="Předchozí strana">‹</button><span id="pg"></span><button id="next" aria-label="Další strana">›</button></nav>
+<script>
+{
+/* ---------- Kresba. viewBox 0 -140 400 400: nahoře nebe pro bubliny, silnice dole (kola na y=236) ---------- */
+const K='#1d2440', SK='#f2c49e', OR='#f28c28', BL='#2f62d0', GR='#a3a3b2', GL='#d8d8e2', RED='#e2384d', YE='#ffd34d';
+const g=(x,y,s,f,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${f?-s:s} ${s})">${body}</g>`;
+const st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+
+function face(m,e){
+  let eyes=e==='shut'?`<path d="M-9,-91 h6 M3,-91 h6" ${st}/>`:e==='big'?`<circle cx="-6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="-5" cy="-92" r="2" fill="${K}"/><circle cx="7" cy="-92" r="2" fill="${K}"/>`:`<circle cx="-6" cy="-91" r="2.6" fill="${K}"/><circle cx="6" cy="-91" r="2.6" fill="${K}"/>`;
+  if(m==='sad'||m==='angry') eyes+=`<path d="M-10,-${m==='sad'?98:96} L-3,-${m==='sad'?96:98} M10,-${m==='sad'?98:96} L3,-${m==='sad'?96:98}" ${st} stroke-width="2.2"/>`;
+  const mouth={smile:`<path d="M-7,-83 Q0,-76 7,-83" fill="none" ${st}/>`,open:`<ellipse cx="0" cy="-81" rx="4.5" ry="5.5" fill="#8a2a2a" ${st} stroke-width="2"/>`,sad:`<path d="M-6,-78 Q0,-84 6,-78" fill="none" ${st}/>`,angry:`<path d="M-6,-79 Q0,-83 6,-79" fill="none" ${st}/>`,flat:`<path d="M-5,-81 h10" ${st}/>`,laugh:`<path d="M-8,-84 Q0,-72 8,-84 Z" fill="#8a2a2a" ${st} stroke-width="2"/>`}[m||'smile'];
+  return eyes+mouth+`<circle cx="-11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/><circle cx="11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/>`;
+}
+const ARMS={stand:[[-22,-36],[22,-36]],wave:[[-22,-36],[30,-104]],point:[[-22,-36],[46,-70]],up:[[-32,-104],[32,-104]],hold:[[-10,-52],[10,-52]],give:[[-22,-36],[40,-56]],run:[[-28,-50],[26,-80]],head:[[-14,-104],[14,-104]],work:[[18,-30],[34,-40]]};
+const arms=(p,col)=>ARMS[p||'stand'].map(([x,y],i)=>`<path d="M${i?13:-13},-64 L${x},${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${SK}" ${st} stroke-width="2"/>`).join('');
+const legs=(p,col)=>p==='run'?`<path d="M-4,-36 L-22,-6 M4,-36 L18,-14 L30,-18" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="-24" cy="-3" rx="9" ry="4" fill="${K}"/><ellipse cx="33" cy="-17" rx="8" ry="4" fill="${K}" transform="rotate(-30 33 -17)"/>`
+  :p==='work'?`<path d="M-8,-36 L-14,-6 L4,-6 M6,-36 L22,-14 L22,-2" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`
+  :`<rect x="-12" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><rect x="2" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><ellipse cx="-8" cy="-1" rx="9" ry="4" fill="${K}"/><ellipse cx="9" cy="-1" rx="9" ry="4" fill="${K}"/>`;
+const HATS={
+  cap:`<path d="M-17,-94 A17,17 0 0 1 17,-94 Z" fill="${BL}" ${st}/><rect x="12" y="-98" width="15" height="5" rx="2.5" fill="${BL}" ${st} stroke-width="2.5"/><circle cx="0" cy="-104" r="4" fill="${YE}" ${st} stroke-width="1.5"/>`,
+  helmet:`<path d="M-19,-93 A19,19 0 0 1 19,-93 Z" fill="${YE}" ${st}/><rect x="-22" y="-96" width="44" height="5" rx="2.5" fill="${YE}" ${st} stroke-width="2.5"/>`,
+  hair:`<path d="M-17,-90 Q-16,-110 0,-108 Q16,-110 17,-90 Q8,-100 0,-99 Q-8,-100 -17,-90 Z" fill="#8a5a33" ${st}/>`,
+  pig:`<circle cx="-21" cy="-94" r="8" fill="#e0a43a" ${st}/><circle cx="21" cy="-94" r="8" fill="#e0a43a" ${st}/><path d="M-17,-90 Q-16,-110 0,-108 Q16,-110 17,-90 Q8,-100 0,-99 Q-8,-100 -17,-90 Z" fill="#e0a43a" ${st}/>`,
+  dark:`<path d="M-17,-90 Q-18,-112 0,-109 Q18,-112 17,-90 Q6,-102 -17,-90 Z" fill="#2b2b33" ${st}/>`,
+  boss:`<rect x="-14" y="-124" width="28" height="22" fill="#3b3f52" ${st}/><rect x="-22" y="-106" width="44" height="6" rx="3" fill="#3b3f52" ${st} stroke-width="2.5"/><rect x="-14" y="-110" width="28" height="5" fill="${RED}"/>`
+};
+/* postava: o={p:póza,m:pusa,e:oči,f:otočit,shirt,pants,hat,mus:knír,r:náklon} */
+function person(x,y,s=1,o={}){
+  const sh=o.shirt||OR;
+  return g(x,y,s,o.f,`${legs(o.p,o.pants||'#2b3a67')}
+   <rect x="-17" y="-72" width="34" height="42" rx="10" fill="${sh}" ${st}/>
+   ${o.badge!==false&&o.hat==='cap'||!o.hat?`<circle cx="7" cy="-58" r="5" fill="${o.badge===0?'#c9ced9':YE}" ${st} stroke-width="1.5"/>`:''}
+   ${arms(o.p,sh)}
+   <circle cx="0" cy="-90" r="17" fill="${SK}" ${st}/>
+   ${HATS[o.hat||'cap']}
+   ${o.mus?`<path d="M-9,-85 q4.5,-5 9,0 q4.5,-5 9,0 q-4.5,4 -9,0 q-4.5,4 -9,0 Z" fill="#5a3a22"/>`:''}
+   ${face(o.m,o.e)}
+   ${o.sweat?`<path d="M20,-104 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}
+   ${o.wet?`<path d="M-24,-114 q3,6 0,8 q-3,-2 0,-8 Z M26,-110 q3,6 0,8 q-3,-2 0,-8 Z M0,-122 q3,6 0,8 q-3,-2 0,-8 Z" fill="#5aa9ff" ${st} stroke-width="1.2"/>`:''}`,o.r||0)}
+const adam=(x,y,s,o={})=>person(x,y,s,{hat:'cap',...o});
+const kid=(x,y,s,c,h,o={})=>person(x,y,s,{shirt:c,hat:h,pants:'#4a5b8f',badge:false,...o});
+
+/* straka */
+function straka(x,y,s=1,o={}){
+  const wing=o.fly?`<path d="M-4,-10 Q-20,-44 -2,-56 Q8,-34 8,-12 Z" fill="${K}"/><path d="M-2,-52 Q4,-40 6,-20" stroke="#5b8fd9" stroke-width="3" fill="none"/>`
+    :`<path d="M-14,-8 Q4,-24 18,-6 Q4,2 -14,-8 Z" fill="#2c3550"/><path d="M-8,-10 Q4,-18 14,-8" stroke="#5b8fd9" stroke-width="3" fill="none"/>`;
+  return g(x,y,s,o.f,`<path d="M14,-6 L52,4 L50,12 L12,4 Z" fill="${K}"/><path d="M20,-2 L48,6" stroke="#5b8fd9" stroke-width="2"/>
+   <ellipse cx="0" cy="-6" rx="20" ry="13" fill="${K}"/><ellipse cx="-4" cy="0" rx="12" ry="7" fill="#fff"/>
+   ${wing}
+   <circle cx="-18" cy="-20" r="11" fill="${K}"/><path d="M-28,-22 L-42,-18 L-28,-15 Z" fill="#3b3f52"/>
+   <circle cx="-21" cy="-22" r="3.6" fill="#fff"/><circle cx="-22" cy="-22" r="1.8" fill="${K}"/>
+   ${o.m==='open'?`<path d="M-28,-19 L-40,-12 L-28,-14 Z" fill="${RED}"/>`:''}
+   ${o.p==='perch'?`<path d="M-4,6 v8 M4,6 v8" stroke="#e0a43a" stroke-width="3"/>`:''}
+   ${o.item==='key'?g(-44,-14,.35,0,KEY):''}${o.item==='badge'?`<circle cx="-42" cy="-14" r="7" fill="${YE}" ${st} stroke-width="2"/>`:''}`)}
+
+const KEY=`<circle cx="-34" cy="0" r="20" fill="${YE}" ${st} stroke-width="4"/><circle cx="-34" cy="0" r="8" fill="#fff8d8" ${st} stroke-width="3"/><rect x="-14" y="-6" width="58" height="12" rx="3" fill="${YE}" ${st} stroke-width="4"/><rect x="28" y="6" width="9" height="14" fill="${YE}" ${st} stroke-width="3"/><rect x="12" y="6" width="9" height="10" fill="${YE}" ${st} stroke-width="3"/>`;
+const klic=(x,y,s=1,r=0)=>g(x,y,s,0,KEY+`<path d="M-56,-22 l-8,-8 M-34,-28 v-10 M-12,-22 l8,-8" ${st} stroke="#ffbe2e" stroke-width="4"/>`,r);
+const lesk=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,-14 L3,-3 L14,0 L3,3 L0,14 L-3,3 L-14,0 L-3,-3 Z" fill="#fff" stroke="${YE}" stroke-width="2"/>`);
+
+function van(x,y,s=1,o={}){
+  const drv=o.drv?`<circle cx="164" cy="-80" r="10" fill="${SK}" ${st} stroke-width="2.5"/><path d="M154,-82 A10,10 0 0 1 174,-82 Z" fill="${BL}" ${st} stroke-width="2.5"/><circle cx="168" cy="-80" r="1.6" fill="${K}"/>${o.drv==='open'?`<ellipse cx="170" cy="-74" rx="2.5" ry="3" fill="#8a2a2a"/>`:''}`:'';
+  const move=o.move?`<path d="M-8,-90 h-40 M-4,-64 h-56 M-8,-38 h-36" ${st} stroke-width="4" opacity=".55"/>`:'';
+  const flat=o.flat;
+  return g(x,y,s,o.f,`${move}
+   <g ${flat?'transform="rotate(4 160 -18)"':''}>
+   <path d="M8,-22 L8,-102 Q8,-112 18,-112 L168,-112 Q178,-112 182,-103 L199,-66 Q203,-58 203,-50 L203,-27 Q203,-22 198,-22 Z" fill="#f7f8fb" ${st}/>
+   <rect x="8" y="-54" width="195" height="12" fill="${OR}"/>
+   <path d="M30,-70 l14,-22 h10 l-8,14 h12 l-22,26 l6,-18 Z" fill="${YE}" ${st} stroke-width="2"/>
+   <text x="62" y="-74" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="${BL}">BLESK</text>
+   <path d="M8,-22 L8,-102 Q8,-112 18,-112 L168,-112 Q178,-112 182,-103 L199,-66 Q203,-58 203,-50 L203,-27 Q203,-22 198,-22 Z" fill="none" ${st}/>
+   ${drv}
+   <path d="M152,-102 L176,-102 L193,-68 L152,-68 Z" fill="#bfe3ff" fill-opacity="${o.drv?.5:1}" ${st} stroke-width="2.5"/>
+   ${o.win?`<path d="M152,-102 L176,-102 L193,-68 L152,-68 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`:''}
+   <path d="M148,-108 V-26" ${st} stroke-width="2"/><rect x="135" y="-64" width="9" height="4" rx="2" fill="${K}"/>
+   <rect x="190" y="-50" width="12" height="9" rx="3" fill="#ffe27a" ${st} stroke-width="2"/>
+   ${o.lights?`<path d="M204,-46 l40,-14 v28 Z" fill="#fff3a0" opacity=".7"/>`:''}
+   <rect x="176" y="-36" width="27" height="10" rx="3" fill="#9aa3b5" ${st} stroke-width="2"/>
+   <text x="188" y="-28" font-family="Arial,sans-serif" font-size="6.5" font-weight="700" fill="${BL}" text-anchor="middle">IVECO</text>
+   ${o.mirror?`<rect x="196" y="-86" width="8" height="12" rx="2" fill="#3b3f52"/>`:''}
+   </g>
+   ${[48,160].map(cx=>flat&&cx===160?`<path d="M142,-6 Q160,-24 178,-6 Q160,2 142,-6 Z" fill="${K}"/>`:`<circle cx="${cx}" cy="-18" r="18" fill="${K}"/><circle cx="${cx}" cy="-18" r="7" fill="#c9ced9"/>`).join('')}`)}
+
+const auto=(x,y,s=1,c=RED)=>g(x,y,s,0,`<path d="M0,-14 L0,-34 Q0,-40 8,-40 L22,-40 L34,-58 L74,-58 L88,-40 L104,-40 Q112,-40 112,-32 L112,-14 Z" fill="${c}" ${st}/><path d="M38,-54 L52,-54 L52,-42 L30,-42 Z M58,-54 L72,-54 L82,-42 L58,-42 Z" fill="#bfe3ff" ${st} stroke-width="2"/><circle cx="24" cy="-12" r="11" fill="${K}"/><circle cx="90" cy="-12" r="11" fill="${K}"/>`);
+const tram=(x,y,s=1,o={})=>g(x,y,s,0,`<path d="M40,-150 L60,-170 L80,-150" fill="none" ${st}/><path d="M0,-170 H400" stroke="${K}" stroke-width="2"/>
+  <rect x="0" y="-150" width="240" height="134" rx="18" fill="#e2384d" ${st}/><rect x="0" y="-80" width="240" height="20" fill="#fff6e0"/><rect x="0" y="-150" width="240" height="134" rx="18" fill="none" ${st}/>
+  ${[16,70,124,178].map(wx=>`<rect x="${wx}" y="-136" width="44" height="44" rx="6" fill="#bfe3ff" ${st} stroke-width="2.5"/>`).join('')}
+  <text x="120" y="-66" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="${K}">17</text>
+  ${[40,200].map(cx=>`<circle cx="${cx}" cy="-12" r="13" fill="${K}"/>`).join('')}`);
+const strom=(x,y,s=1)=>g(x,y,s,0,`<rect x="-6" y="-40" width="12" height="40" fill="#8a5a33" ${st} stroke-width="2.5"/><circle cx="0" cy="-58" r="26" fill="#2f9e5b" ${st}/><circle cx="-16" cy="-44" r="16" fill="#38b067" ${st}/><circle cx="16" cy="-46" r="16" fill="#38b067" ${st}/>`);
+const jedle=(x,y,s=1)=>g(x,y,s,0,`<rect x="-5" y="-14" width="10" height="14" fill="#8a5a33"/><path d="M0,-90 L22,-50 H12 L28,-14 H-28 L-12,-50 H-22 Z" fill="#1f7a48" ${st}/>`);
+const vysilacka=(x,y,s=1)=>g(x,y,s,0,`<rect x="-26" y="-50" width="52" height="64" rx="10" fill="#3b3f52" ${st}/><rect x="14" y="-80" width="6" height="32" rx="3" fill="#3b3f52" ${st} stroke-width="2"/><rect x="-16" y="-40" width="32" height="18" rx="3" fill="#7be0a8"/>${[-12,0,12].map(cx=>`<circle cx="${cx}" cy="0" r="3" fill="#c9ced9"/>`).join('')}<path d="M34,-60 q10,14 0,28 M46,-68 q16,22 0,44 M-34,-60 q-10,14 0,28 M-46,-68 q-16,22 0,44" fill="none" stroke="${OR}" stroke-width="5" stroke-linecap="round"/>`);
+const hodiny=(x,y,s=1,h=8,m=0)=>{const ma=m/60*2*Math.PI-Math.PI/2,ha=(h%12+m/60)/12*2*Math.PI-Math.PI/2;
+  return g(x,y,s,0,`<circle r="52" fill="#fff" ${st} stroke-width="6"/>${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<circle cx="${42*Math.sin(a)}" cy="${-42*Math.cos(a)}" r="${i%3?2:4}" fill="${K}"/>`}).join('')}
+   <path d="M0,0 L${24*Math.cos(ha)},${24*Math.sin(ha)}" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M0,0 L${38*Math.cos(ma)},${38*Math.sin(ma)}" stroke="${RED}" stroke-width="5" stroke-linecap="round"/><circle r="6" fill="${K}"/>`)};
+const brana=(x,y,s=1,open)=>g(x,y,s,0,`<rect x="-150" y="-180" width="22" height="180" fill="#8a5a33" ${st}/><rect x="128" y="-180" width="22" height="180" fill="#8a5a33" ${st}/>
+  <path d="M-160,-180 Q0,-240 160,-180 L160,-160 Q0,-218 -160,-160 Z" fill="#2f9e5b" ${st}/><text x="0" y="-186" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="${K}" stroke-width="1.5">ZOO</text>
+  ${open?`<path d="M-128,-140 L-180,-128 L-180,-10 L-128,0 Z M128,-140 L180,-128 L180,-10 L128,0 Z" fill="#c79a6b" ${st}/>`
+  :`<rect x="-128" y="-140" width="256" height="140" fill="none"/>${Array.from({length:11},(_,i)=>`<path d="M${-120+i*24},-140 V0" stroke="#3b3f52" stroke-width="6"/>`).join('')}<path d="M-128,-140 H128 M-128,-70 H128" stroke="#3b3f52" stroke-width="6"/><rect x="-14" y="-84" width="28" height="30" rx="4" fill="${YE}" ${st}/><circle cx="0" cy="-72" r="5" fill="${K}"/><rect x="-2" y="-72" width="4" height="10" fill="${K}"/>`}`);
+const slon=(x,y,s=1,o={})=>g(x,y,s,o.f,`${[-50,-20,30,56].map(lx=>`<rect x="${lx}" y="-60" width="24" height="60" rx="6" fill="#8e94a8" ${st}/>`).join('')}
+  <ellipse cx="10" cy="-80" rx="80" ry="50" fill="#9aa1b6" ${st}/><path d="M86,-90 q18,10 10,34" fill="none" ${st} stroke-width="4"/>
+  <ellipse cx="-62" cy="-104" rx="38" ry="36" fill="#9aa1b6" ${st}/>
+  <path d="M-46,-136 Q-6,-150 -4,-100 Q-8,-64 -40,-74 Z" fill="#b5bbcd" ${st}/>
+  <path d="M-92,-96 ${o.up?'Q-128,-110 -128,-150 Q-128,-162 -116,-160':'Q-112,-60 -100,-20 Q-96,-10 -86,-14'}" fill="none" stroke="#9aa1b6" stroke-width="20" stroke-linecap="round"/>
+  <path d="M-92,-96 ${o.up?'Q-128,-110 -128,-150 Q-128,-162 -116,-160':'Q-112,-60 -100,-20 Q-96,-10 -86,-14'}" fill="none" ${st} stroke-width="3" opacity=".0"/>
+  <circle cx="-74" cy="-112" r="4" fill="${K}"/><path d="M-88,-80 q10,10 22,2" fill="none" ${st}/>
+  ${o.up?`<path d="M-118,-170 q-30,-30 -60,-10 M-114,-172 q-10,-40 -50,-50 M-110,-166 q20,-40 -10,-70" fill="none" stroke="#5aa9ff" stroke-width="6" stroke-linecap="round"/>`:''}`);
+const jerab=(x,y,s=1)=>g(x,y,s,0,`<rect x="-14" y="-380" width="28" height="380" fill="none" stroke="${YE}" stroke-width="6"/>${Array.from({length:19},(_,i)=>`<path d="M-14,${-i*20} L14,${-i*20-20}" stroke="${YE}" stroke-width="4"/>`).join('')}
+  <path d="M-80,-380 H220 M-80,-396 H220" stroke="${YE}" stroke-width="6"/>${Array.from({length:15},(_,i)=>`<path d="M${-80+i*20},-380 L${-70+i*20},-396" stroke="${YE}" stroke-width="3"/>`).join('')}
+  <rect x="-80" y="-392" width="40" height="30" fill="#8e94a8" ${st} stroke-width="2"/><rect x="12" y="-374" width="30" height="26" rx="4" fill="#bfe3ff" ${st} stroke-width="2"/>`);
+const kos=(x,y,s=1,who='')=>g(x,y,s,0,`<path d="M0,-200 V-60" stroke="${K}" stroke-width="3"/><path d="M-30,-60 L0,-74 L30,-60" fill="none" ${st}/>${who}<path d="M-34,-60 H34 L28,-20 H-28 Z" fill="${OR}" ${st}/><path d="M-30,-48 H30 M-29,-34 H29" stroke="${K}" stroke-width="2"/>`);
+const hnizdo=(x,y,s=1,babies=true)=>g(x,y,s,0,`${babies?[-28,0,28].map((cx,i)=>`<g transform="translate(${cx} -26)"><ellipse cx="0" cy="0" rx="13" ry="14" fill="${K}"/><ellipse cx="0" cy="5" rx="8" ry="7" fill="#fff"/><circle cx="-4" cy="-4" r="3" fill="#fff"/><circle cx="-4" cy="-4" r="1.5" fill="${K}"/><path d="M-6,-14 L-2,-26 L4,-14 Z" fill="${YE}" ${st} stroke-width="1.5" transform="rotate(${i*20-20})"/></g>`).join(''):''}
+  <circle cx="44" cy="-24" r="8" fill="#c9ced9" ${st} stroke-width="2"/><rect x="-60" y="-34" width="10" height="26" rx="4" fill="#c9ced9" ${st} stroke-width="2" transform="rotate(-30 -55 -21)"/>
+  <ellipse cx="0" cy="-6" rx="66" ry="20" fill="#a5702e" ${st}/>${[-50,-30,-10,10,30,50].map(cx=>`<path d="M${cx-14},-14 L${cx+14},2 M${cx-14},2 L${cx+14},-14" stroke="#7a4f1e" stroke-width="3"/>`).join('')}`);
+const odznak=(x,y,s=1)=>g(x,y,s,0,`<path d="M-10,-18 L-16,-42 M10,-18 L16,-42" stroke="${RED}" stroke-width="8"/><circle r="22" fill="${YE}" ${st} stroke-width="4"/><path d="M0,-12 L3.5,-4 L12,-4 L5,1 L8,10 L0,5 L-8,10 L-5,1 L-12,-4 L-3.5,-4 Z" fill="#fff" ${st} stroke-width="1.5"/>`);
+const kolo=(x,y,s=1)=>g(x,y,s,0,`<circle r="34" fill="${K}"/><circle r="14" fill="#c9ced9" ${st} stroke-width="2"/>${[0,1,2,3,4].map(i=>`<circle cx="${8*Math.cos(i*1.256)}" cy="${8*Math.sin(i*1.256)}" r="2" fill="${K}"/>`).join('')}`);
+const hever=(x,y,s=1)=>g(x,y,s,0,`<path d="M-30,0 L0,-30 L30,0" fill="none" stroke="${RED}" stroke-width="7"/><rect x="-36" y="-4" width="72" height="8" fill="${RED}" ${st} stroke-width="2"/>`);
+const klicHasak=(x,y,s=1,r=0)=>g(x,y,s,0,`<rect x="-30" y="-4" width="60" height="8" rx="3" fill="#8e94a8" ${st} stroke-width="2"/><circle cx="34" cy="0" r="9" fill="none" stroke="#8e94a8" stroke-width="6"/>`,r);
+const lezStrom=(x,y,s=1)=>g(x,y,s,0,`<path d="M-120,-10 L130,-30 L136,-6 L-118,14 Z" fill="#8a5a33" ${st}/><path d="M-100,-4 L-60,-6 M-20,-12 L40,-16 M70,-20 L110,-22" stroke="#6b4426" stroke-width="3"/><circle cx="150" cy="-60" r="44" fill="#2f9e5b" ${st}/><circle cx="120" cy="-30" r="30" fill="#38b067" ${st}/><circle cx="176" cy="-20" r="30" fill="#38b067" ${st}/><path d="M-40,-14 L-60,-60 M30,-20 L50,-70" stroke="#8a5a33" stroke-width="8" stroke-linecap="round"/><circle cx="-60" cy="-70" r="18" fill="#38b067" ${st}/><circle cx="52" cy="-80" r="18" fill="#38b067" ${st}/>`);
+const vstupenka=(x,y,s=1,r=-10)=>g(x,y,s,0,`<path d="M-50,-26 H50 V-8 a8,8 0 0 0 0,16 V26 H-50 V8 a8,8 0 0 0 0,-16 Z" fill="${YE}" ${st}/><text x="0" y="8" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="${K}">ZOO</text>`,r);
+const prask=(x,y,s=1,c=YE)=>g(x,y,s,0,`<path d="M0,-50 L12,-18 L44,-30 L24,-4 L52,14 L18,14 L22,46 L0,22 L-22,46 L-18,14 L-52,14 L-24,-4 L-44,-30 L-12,-18 Z" fill="${c}" ${st}/>`);
+const kapky=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,0 q-5,8 0,12 q5,-4 0,-12 Z M14,-14 q-5,8 0,12 q5,-4 0,-12 Z M-14,-10 q-5,8 0,12 q5,-4 0,-12 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`);
+const rychlost=(x,y,c='#fff')=>`<path d="M${x},${y} h-60 M${x+8},${y+20} h-80 M${x},${y+40} h-50" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
+const sipka=(x1,y1,x2,y2)=>`<path d="M${x1},${y1} Q${(x1+x2)/2},${Math.min(y1,y2)-40} ${x2},${y2}" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="7 7"/>`;
+const konfety=()=>[[40,-40,RED],[90,-90,BL],[150,-20,YE],[230,-80,'#16936a'],[300,-30,'#ee6aa7'],[360,-100,OR],[70,30,YE],[330,10,BL],[200,-110,'#ee6aa7']].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/>`).join('');
+
+/* pozadí */
+const skyR=(c='#bfe3ff')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>`;
+const sky=(c)=>skyR(c)+`<circle cx="350" cy="-30" r="22" fill="${YE}"/>`;
+const road=`<rect y="196" width="400" height="70" fill="#8ccf6a"/><rect y="206" width="400" height="40" fill="#6b6f7a"/><path d="M0,226 H400" stroke="#fff" stroke-width="4" stroke-dasharray="22 18"/>`;
+const domy=(c1='#f4c27a',c2='#e88b6a')=>[[0,90,c1],[90,70,c2],[160,100,'#e9d6b0'],[260,60,c1],[320,90,c2]].map(([x,h,c],i)=>`<rect x="${x}" y="${196-h-20}" width="${i===2?100:80}" height="${h+20}" fill="${c}" ${st} stroke-width="2.5"/><path d="M${x-4},${196-h-20} L${x+(i===2?50:40)},${196-h-56} L${x+(i===2?104:84)},${196-h-20} Z" fill="#c8553d" ${st} stroke-width="2.5"/>${[14,48].map(wx=>`<rect x="${x+wx}" y="${196-h}" width="18" height="22" fill="#bfe3ff" ${st} stroke-width="2"/>`).join('')}`).join('');
+const BG={
+  road:()=>sky()+`<ellipse cx="80" cy="206" rx="140" ry="50" fill="#a6db85"/><ellipse cx="330" cy="210" rx="150" ry="44" fill="#9bd47a"/>`+road,
+  city:()=>sky()+domy()+road,
+  park:()=>sky()+`<rect y="150" width="400" height="120" fill="#8ccf6a"/>`+[30,110,300,380].map(x=>strom(x,196,1.1)).join('')+`<rect y="206" width="400" height="40" fill="#e3c88f"/>`,
+  river:()=>sky()+`<rect y="120" width="400" height="150" fill="#5aa9ff"/><path d="M0,170 q25,-8 50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0 t50,0" fill="none" stroke="#bfe3ff" stroke-width="4"/><path d="M0,120 L60,40 L90,70 L140,10 L180,120 Z" fill="#9bb0c9" opacity=".6"/>`,
+  bridge:()=>sky()+`<rect y="200" width="400" height="70" fill="#5aa9ff"/><rect y="172" width="400" height="20" fill="#6b6f7a"/><rect y="190" width="400" height="12" fill="#c79a6b" ${st} stroke-width="2"/>${[40,160,280].map(x=>`<path d="M${x},202 q40,-60 80,0" fill="#c79a6b" ${st}/>`).join('')}<path d="M0,150 H400" stroke="#8a5a33" stroke-width="4"/>${Array.from({length:11},(_,i)=>`<path d="M${i*40},150 V172" stroke="#8a5a33" stroke-width="4"/>`).join('')}`,
+  stavba:()=>sky()+`<rect y="196" width="400" height="70" fill="#d9c6a5"/><rect x="230" y="60" width="150" height="136" fill="#c9ced9" ${st}/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${244+c*46}" y="${74+r*40}" width="30" height="26" fill="#6b6f7a"/>`).join('')).join('')}<path d="M0,250 L60,226 L120,250 Z" fill="#e3c88f" ${st} stroke-width="2"/>`,
+  high:()=>skyR('#9fd0ff')+`<rect y="150" width="400" height="120" fill="#a6db85"/>`+[[10,30],[60,24],[110,40],[180,28],[230,34],[290,22],[340,36]].map(([x,h])=>`<rect x="${x}" y="${190-h}" width="38" height="${h}" fill="#f4c27a" ${st} stroke-width="1.5"/><path d="M${x-2},${190-h} L${x+19},${174-h} L${x+40},${190-h} Z" fill="#c8553d"/>`).join('')+`<path d="M0,215 q100,-20 200,0 t200,0" fill="none" stroke="#5aa9ff" stroke-width="12"/><path d="M250,150 l10,-30 h10 l6,-20 l6,20 h10 l10,30 Z" fill="#9bb0c9" ${st} stroke-width="2"/>`,
+  nest:()=>skyR('#9fd0ff')+`<ellipse cx="80" cy="-60" rx="50" ry="18" fill="#fff"/><path d="M-10,150 H410 M-10,166 H410" stroke="${YE}" stroke-width="10"/>${Array.from({length:21},(_,i)=>`<path d="M${i*20},150 L${i*20+10},166" stroke="${YE}" stroke-width="5"/>`).join('')}`,
+  field:()=>sky()+`<rect y="120" width="400" height="90" fill="#f5d76e"/>${[140,156,172,188].map(y=>`<path d="M0,${y} H400" stroke="#e5bd3f" stroke-width="3"/>`).join('')}<rect y="196" width="400" height="70" fill="#8ccf6a"/><path d="M-10,250 Q150,200 410,214 L410,236 Q160,226 -10,270 Z" fill="#d6b77c"/>`,
+  zoo:()=>sky()+`<rect y="170" width="400" height="100" fill="#8ccf6a"/>`+[20,380].map(x=>strom(x,180,1.2)).join('')+`<rect y="206" width="400" height="60" fill="#e3c88f"/>`,
+  zooin:()=>sky()+`<rect y="150" width="400" height="120" fill="#c5e59a"/><path d="M0,200 H400" stroke="#8a5a33" stroke-width="5"/>${Array.from({length:11},(_,i)=>`<path d="M${i*40},180 V210" stroke="#8a5a33" stroke-width="5"/>`).join('')}`,
+  plain:(c='#fff3c4')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M200,80 L${200+500*Math.cos(a)},${80+500*Math.sin(a)} L${200+500*Math.cos(a+.26)},${80+500*Math.sin(a+.26)} Z" fill="#fff" opacity=".45"/>`}).join('')}`,
+  action:()=>BG.plain('#ffd0b5'),
+  dusk:()=>`<rect x="-10" y="-150" width="420" height="420" fill="#ffc98a"/><rect x="-10" y="-150" width="420" height="160" fill="#ffb27a"/><circle cx="300" cy="170" r="50" fill="#ff8f5a"/><rect y="186" width="400" height="84" fill="#7cbf5c"/><rect y="206" width="400" height="40" fill="#6b6f7a"/><path d="M0,226 H400" stroke="#fff" stroke-width="4" stroke-dasharray="22 18"/>`
+};
+
+/* ---------- Příběh. b: bubliny [druh, text] — n = vypravěč, l/r = mluví postava vlevo/vpravo, fx = zvuk.
+   rd = slovo, které čte dítě (jen písmena O S A M E L I U P J T D Y R + dlouhé). rr = rd vpravo. ---------- */
+const P=(bg,art,b,rd,rr)=>({bg,art,b,rd,rr});
+const pages=[
+ [P('road',van(20,236,1.15)+adam(320,240,1.15,{p:'wave'}),[['n','Tohle je kurýr Adam. A tohle je jeho dodávka. Jmenuje se Blesk.']],'A-DAM'),
+  P('plain',vysilacka(200,170,1.6),[['l','Adame! Tady Věra z centrály! Mám pro tebe nejdůležitější balík na světě!']],'JÉ!','rr'),
+  P('plain',klic(200,150,1.6,-12)+lesk(110,80)+lesk(300,190,.8),[['l','Je v něm zlatý klíč od zoo. Bez něj bránu nikdo neotevře!']]),
+  P('zoo',brana(200,236,.9)+kid(120,250,.55,'#ee6aa7','pig',{m:'sad'})+kid(170,250,.55,'#16936a','dark',{m:'sad'})+kid(230,250,.55,YE,'hair',{m:'sad'})+kid(280,250,.55,'#7a3fb8','pig',{m:'sad'}),[['n','U brány už čekají děti. A zvířátka mají hlad.']]),
+  P('road',hodiny(110,140,1.1,8,0)+adam(290,248,1.4,{p:'point',m:'open'}),[['l','Musíš tam být v devět! Ani o minutu později!'],['r','Rozumím! Jedu!']]),
+  P('road',van(150,236,1.1,{drv:1,move:1}),[['n','A Blesk vyrazil.']],'TÚ TÚ!')],
+
+ [P('city',tram(240,236,.75)+auto(20,236,.8,BL),[['n','V Praze je ráno pořádně rušno. Tramvaje, auta, autobusy…']]),
+  P('city',auto(-20,236,.8,'#16936a')+van(80,236,.85,{drv:'open'})+auto(270,236,.8,YE),[['r','Zácpa! Tudy to nepůjde.'],['fx','TÚÚÚ!']],'STOP!'),
+  P('park',van(100,236,.9,{drv:1,move:1}),[['n','Zkusím to zkratkou přes park!']]),
+  P('park',van(40,236,1.1,{drv:1,win:1})+klic(250,150,.35,-10)+lesk(250,140,.5)+straka(340,110,.7,{p:'perch'}),[['n','Adam si otevřel okýnko. Svítilo sluníčko a klíč na sedadle se leskl…']]),
+  P('plain',straka(200,170,2.4,{p:'perch'})+lesk(110,100,.8)+lesk(300,80,.6),[['n','…a to byla chyba. Na stromě totiž někdo číhal.'],['r','Co se to tam tak krásně leskne?']],'PSST!'),
+  P('action',straka(230,120,1.8,{fly:1,m:'open'})+rychlost(380,60,'#fff')+van(-160,236,1.2,{win:1}),[['fx','FRNK!'],['n','Straka vletěla oknem dovnitř!']])],
+
+ [P('park',straka(300,70,1.3,{fly:1,item:'key'})+van(-40,236,1.1,{drv:'open',win:1}),[['n','A už letěla pryč. I se zlatým klíčem!']]),
+  P('plain',adam(200,262,1.9,{p:'head',m:'open',e:'big'}),[['l','Hej! Vrať to! To je klíč od zoo!']],'STOP!'),
+  P('park',adam(170,246,1.3,{p:'run',m:'open'})+rychlost(110,140,'#3b3f52')+straka(330,40,.9,{fly:1,item:'key'}),[['n','Adam vyskočil z auta a rozběhl se za ní.']],'DUP DUP!'),
+  P('park',`<ellipse cx="200" cy="226" rx="90" ry="22" fill="#5aa9ff" ${st}/><rect x="190" y="160" width="20" height="60" fill="#c9ced9" ${st}/><path d="M200,160 q-30,-40 -50,0 M200,160 q30,-40 50,0" fill="none" stroke="#5aa9ff" stroke-width="6"/>`+adam(90,230,1,{p:'run',m:'open'})+straka(320,60,.8,{fly:1,item:'key'}),[['n','Straka letěla přes park, přes kašnu, přes záhon…']]),
+  P('city',tram(60,236,.8)+straka(160,100,.7,{p:'perch',item:'key'}),[['n','…a pak si sedla na střechu tramvaje!'],['fx','CINK CINK!']]),
+  P('city',tram(170,236,.75)+straka(260,84,.6,{p:'perch',item:'key'})+adam(70,246,1.2,{p:'point',m:'open'}),[['l','To snad ne! Ona mi ujíždí!']],'TAM JE!')],
+
+ [P('park',van(20,236,1.15,{drv:'open'})+adam(330,246,1.1,{p:'run',m:'open',f:1}),[['r','Blesku, honem! Jedeme za ní!']]),
+  P('city',tram(200,236,.65)+van(-30,236,.85,{drv:1,move:1}),[['n','Blesk uháněl za tramvají. Ulicí, za roh, přes náměstí!']],'TÚ TÚ!'),
+  P('plain',straka(200,180,2.2,{p:'perch',m:'open',item:'key'}),[['n','Straka se otočila a vysmála se mu.'],['r','Čiri čiri čí! Nechytíš mě!']]),
+  P('river',straka(250,40,1,{fly:1,item:'key'})+sipka(80,120,240,30),[['n','A pak odletěla přes řeku Vltavu.']]),
+  P('bridge',van(150,192,.8,{drv:1,move:1}),[['n','Adam za ní přejel most…']],'MOST'),
+  P('stavba',jerab(110,236,.95)+straka(170,-120,.4,{fly:1})+van(-120,236,.8,{drv:'open'}),[['r','Letí na stavbu! Na ten obří jeřáb!']],'TAM!','rr')],
+
+ [P('nest',hnizdo(200,150,1.6)+straka(310,70,1,{p:'perch',item:'key'}),[['n','Straka sedla úplně nahoru. Až na špičku jeřábu. Měla tam hnízdo!']]),
+  P('stavba',adam(170,250,1.5,{p:'point',m:'open',e:'big',r:-8})+jerab(330,236,.95),[['l','Tam nevylezu. To je moc vysoko!']],'JÉ!','rr'),
+  P('stavba',person(220,252,1.6,{hat:'helmet',shirt:'#16936a',p:'wave',badge:false})+`<rect x="40" y="120" width="60" height="50" rx="6" fill="#bfe3ff" ${st}/>`,[['r','Potřebuješ pomoct, kurýre? Já jsem Jana. Řídím tenhle jeřáb.']]),
+  P('stavba',kos(200,236,1.3)+person(320,250,1.1,{hat:'helmet',shirt:'#16936a',p:'point',f:1,badge:false}),[['r','Nasedni do koše. Vytáhnu tě nahoru!']]),
+  P('high',kos(200,180,1,adam(0,-50,.55,{p:'up',m:'open'}))+rychlost(240,90,'#fff'),[['n','Jeřáb zabzučel a koš letěl nahoru. Výš a výš a výš!']],'DRR!'),
+  P('high',kos(200,250,1.3,adam(0,-50,.75,{p:'wave',m:'laugh'})),[['l','Jééé! Já vidím celou Prahu!']],'SUPER!','rr')],
+
+ [P('nest',hnizdo(200,150,1.7),[['n','Nahoře v hnízdě seděla tři malá strakáčata. A kolem samé lesklé věci: lžička, šroubek, knoflík… a zlatý klíč.']]),
+  P('nest',straka(200,110,2,{p:'perch',m:'open'})+klic(330,140,.4,10),[['r','Čí! Nedám! To je pro moje děti!']]),
+  P('nest',adam(140,210,1.4,{p:'give'})+straka(320,120,1,{p:'perch'}),[['l','Já vím. Ale klíč potřebují jiné děti. Co kdybychom se vyměnili?']]),
+  P('plain',odznak(200,110,2.4)+lesk(120,40)+lesk(300,170,.9),[['n','Adam si sundal svůj kurýrský odznak. Leskl se ještě víc než klíč!']],'JÉ!','rr'),
+  P('nest',straka(200,110,2,{p:'perch',m:'open',item:'badge'})+hnizdo(200,170,.9),[['r','Čiri čí! Platí!']]),
+  P('nest',adam(200,220,1.6,{p:'up',m:'laugh',badge:0})+klic(200,30,.55,-10)+lesk(130,10)+lesk(270,40,.7),[['n','A Adam měl klíč zpátky!']],'SUPER!')],
+
+ [P('stavba',kos(200,236,1.2,adam(0,-50,.7,{p:'wave'}))+person(340,250,1,{hat:'helmet',shirt:'#16936a',p:'wave',f:1,badge:false}),[['l','Děkuju, Jano!'],['r','Šťastnou cestu!']],'DOLŮ!'),
+  P('plain',hodiny(200,120,1.9,8,40),[['n','Adam se podíval na hodinky. Je osm čtyřicet!']]),
+  P('road',van(140,236,1.1,{drv:'open',move:1})+rychlost(110,90,'#fff'),[['l','Ještě dvacet minut. Blesku, leť!']],'AUTO JEDE!'),
+  P('action',van(70,236,1.2,{drv:'open',flat:1})+prask(290,150,1.3),[['n','A pak se to stalo.'],['fx','PRÁSK!']]),
+  P('road',kolo(300,214,1.25)+`<path d="M264,236 Q300,216 336,236" fill="${K}"/>`+adam(150,232,1.3,{p:'head',m:'open',e:'big'}),[['r','Píchlé kolo! To snad není pravda!']],'AJ AJ AJ!'),
+  P('road',van(-60,236,1.05,{flat:1})+hever(220,236,1)+kolo(320,220,.6)+klicHasak(280,130,1.2,-30),[['n','Ale kurýr se nikdy nevzdává. Adam vytáhl rezervu a zvedák.']])],
+
+ [P('road',adam(110,250,1.3,{p:'work',m:'angry',sweat:1})+kolo(205,214,.75)+klicHasak(170,195,.8,20),[['n','Šroubky ven, staré kolo dolů, nové kolo nahoru. Rychle, rychle!']],'RUP! RUP!','rr'),
+  P('road',van(-20,236,1)+adam(310,250,1.3,{p:'up',m:'laugh'}),[['r','Hotovo! Tomu se říká rekord!']],'SUPER!'),
+  P('road',lezStrom(220,236,1)+van(-90,236,1,{drv:'open',lights:1}),[['n','Jenže za zatáčkou ležel přes silnici obrovský spadlý strom!']],'STOP!','rr'),
+  P('road',lezStrom(260,236,.7)+adam(130,250,1.4,{p:'head',m:'sad'}),[['l','Tudy neprojedu. A objížďka trvá celou hodinu…']]),
+  P('road',adam(110,250,1.3,{p:'point',m:'open'})+straka(300,70,1.2,{fly:1,m:'open',item:'badge'}),[['n','Vtom se něco mihlo nad hlavou. Straka!'],['r','Čiri čí! Leť za mnou!']],'JÉ!'),
+  P('field',van(70,240,.8,{drv:1,move:1})+straka(320,60,.8,{fly:1}),[['n','Straka ho vedla úzkou cestičkou kolem pole. Kde to znala jen ona.']],'TAM!','rr')],
+
+ [P('zoo',brana(290,236,.55)+van(-20,236,.8,{drv:1,move:1})+hodiny(80,-30,.6,8,59),[['n','Už je vidět zoo! A hodiny ukazují osm padesát devět!']]),
+  P('zoo',kid(70,212,.85,'#ee6aa7','pig',{p:'up',m:'open'})+kid(160,212,.85,'#16936a','dark',{p:'up',m:'open'})+kid(250,212,.85,YE,'hair',{p:'wave',m:'open'})+kid(340,212,.85,'#7a3fb8','pig',{p:'up',m:'laugh'}),[['n','Děti začaly křičet:'],['r','Adam! Jede kurýr Adam!']],'ADAM JEDE!'),
+  P('zoo',person(250,252,1.6,{hat:'boss',shirt:'#3b3f52',mus:1,m:'flat',badge:false}),[['r','Dobrý den. Já jsem ředitel zoo. Máte ho?']]),
+  P('zoo',adam(120,250,1.4,{p:'give',m:'laugh',badge:0})+klic(250,140,.45,-10)+person(330,252,1.3,{hat:'boss',shirt:'#3b3f52',mus:1,f:1,m:'open',badge:false}),[['l','Mám! Jeden zlatý klíč. Doručeno!']]),
+  P('zoo',brana(200,236,.9,1)+hodiny(200,-30,.55,9,0),[['fx','CVAK!'],['n','Brána se otevřela. Přesně v devět!']]),
+  P('zoo',brana(200,236,.9,1)+konfety()+kid(110,252,.8,'#ee6aa7','pig',{p:'up',m:'laugh'})+kid(200,252,.8,'#16936a','dark',{p:'up',m:'laugh'})+kid(290,252,.8,YE,'hair',{p:'up',m:'laugh'}),[['fx','HURÁÁÁ!']],'JU-PÍ!')],
+
+ [P('zooin',slon(220,236,1.1),[['n','Zvířátka konečně dostala snídani. Slonice Mína měla obrovský hlad.']]),
+  P('zooin',slon(280,236,1,{up:1})+adam(70,250,1.1,{badge:0}),[['n','A pak Adamovi poděkovala. Po svém.']]),
+  P('zooin',adam(200,262,1.9,{p:'up',m:'laugh',wet:1,badge:0})+kapky(80,60,1.5)+kapky(320,90,1.5)+kapky(250,0,1.2),[['fx','ŠPLÍCH!'],['n','Adam byl mokrý jako myš. A smál se.']],'JÉ!'),
+  P('zoo',person(110,252,1.4,{hat:'boss',shirt:'#3b3f52',mus:1,p:'give',m:'smile',badge:false})+vstupenka(230,140,.9)+adam(330,250,1.25,{f:1,m:'open',badge:0}),[['l','Za odměnu můžete chodit do zoo zadarmo. Napořád!']]),
+  P('zoo',adam(200,252,1.6,{m:'laugh',badge:0})+straka(256,140,.65,{p:'perch',item:'badge'})+person(340,252,1,{hat:'boss',shirt:'#3b3f52',mus:1,f:1,badge:false}),[['l','A straka taky?'],['r','Straka taky!']]),
+  P('dusk',van(40,236,1.2,{drv:1,mirror:1})+straka(282,124,.5,{p:'perch',item:'badge'})+lesk(282,105,.4),[['n','Večer jel Blesk domů. Na zrcátku seděla straka. Konec.']],'A JE TO!')]
+];
+
+const OKR=/^[OÓSAÁMEÉLIÍUÚŮPJTDYÝR\s\-.,!?]+$/;
+pages.flat().forEach((p,i)=>{if(p.rd&&!OKR.test(p.rd))console.warn('Slovo pro dítě má nové písmeno:',p.rd,i)});
+
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sylls=t=>t.split(' ').map(w=>{const m=w.match(/^(.*?)([.,!?]*)$/);let i=0;
+  return `<span class="w">${m[1].split('-').map(s=>`<span class="s ${i++%2?'b':'a'}">${s}</span>`).join('')}${m[2]}</span>`}).join(' ');
+const panel=p=>`<div class="panel"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[p.bg]()}${p.art}</svg>
+  <div class="bub">${p.b.map(([k,t])=>`<div class="${k}">${esc(t)}</div>`).join('')}</div>
+  ${p.rd?`<div class="rd${p.rr?' rt':''}" aria-label="Čte dítě: ${p.rd.replace(/-/g,'')}">${sylls(p.rd)}</div>`:''}</div>`;
+
+const cover=`<section class="sheet"><div class="page cover"><h1>Kurýr Adam <span>a zlatý klíč</span></h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.city()}${van(20,236,1.15,{drv:'open',move:1})}${straka(300,20,1.3,{fly:1,item:'key',m:'open'})}${lesk(250,0,.8)}</svg></div>
+  <p>Čteme spolu: vy čtete bubliny, dítě čte slova se žlutým puntíkem <span class="rd">${sylls('TÚ TÚ!')}</span></p></div></section>`;
+const end=`<section class="sheet"><div class="page cover"><h1>Konec</h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.zooin()}${slon(270,236,.9,{up:1})}${adam(110,250,1.3,{p:'up',m:'laugh',badge:0})}${straka(150,110,.6,{p:'perch',item:'badge'})}</svg></div>
+  <p>Zeptejte se: Proč straka sbírala lesklé věci? Jak Adam vyřešil píchlé kolo? Kdo mu nakonec pomohl?</p></div></section>`;
+
+const book=document.getElementById('book');
+book.innerHTML=cover+pages.map(pg=>`<section class="sheet"><div class="page">${pg.map(panel).join('')}</div></section>`).join('')+end;
+
+const sheets=[...book.children],pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const label=i=>i===0?'Obálka':i===sheets.length-1?'Konec':`${i} / ${pages.length}`;
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
+const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
+book.addEventListener('scroll',()=>requestAnimationFrame(sync));
+prev.addEventListener('click',()=>show(cur-1));next.addEventListener('click',()=>show(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+sync();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ema a ztracené jehňátko</title>
+<meta name="claude:search" content="Akční komiks ke společnému čtení: Ema se psem Pirátem hledá ztracené jehňátko Lili, které musí být ve stáji dřív, než v sedm přijde bouřka. Stopy rozšlapané kravami, jehňátko na vysoké skále a husy na cestě. Rodič čte bubliny, dítě čte velká barevná slova. Deset stran po šesti obrázcích.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#2e7a45;--paper:#fffdf6;--ink:#17233f;--a:#2f62d0;--b:#16936a;--muted:#5b6885;--sun:#ffbe2e;--cap:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden}
+.book{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.sheet{flex:none;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:10px 10px 76px;overflow-y:auto}
+.page{background:var(--paper);border-radius:20px;box-shadow:0 10px 30px #0004;padding:12px;width:min(100%,calc((100vh - 100px)*1.5));aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.panel{container-type:inline-size;position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#bfe3ff}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bub{position:absolute;inset:0 0 auto 0;padding:3.5cqw;display:flex;flex-direction:column;gap:2.6cqw;align-items:flex-start;pointer-events:none}
+.bub>div{font-weight:700;font-size:5.7cqw;line-height:1.12;text-transform:uppercase;letter-spacing:.01em;max-width:94%;padding:1.6cqw 3cqw;border:.7cqw solid var(--ink);position:relative}
+.bub .n{background:var(--cap);border-radius:1.5cqw}
+.bub .l,.bub .r{background:#fff;border-radius:5cqw}
+.bub .r{align-self:flex-end}
+.bub .l::after,.bub .r::after{content:"";position:absolute;bottom:-3.6cqw;width:5cqw;height:5cqw;background:#fff;border:.7cqw solid var(--ink);border-top:0;border-left:0;transform:skewY(35deg) rotate(45deg)}
+.bub .l::after{left:16%}.bub .r::after{right:16%}
+.bub .fx{background:none;border:0;padding:0;font-weight:800;font-size:11cqw;color:#e2384d;-webkit-text-stroke:.5cqw var(--ink);transform:rotate(-6deg);align-self:center}
+.rd{position:absolute;left:3cqw;bottom:3cqw;background:#fff;border:.9cqw solid var(--ink);border-radius:4cqw;padding:.6cqw 3.2cqw .2cqw 9.5cqw;font-weight:800;font-size:9.5cqw;line-height:1.05;white-space:nowrap;box-shadow:0 1cqw 0 var(--ink)}
+.rd.rt{left:auto;right:3cqw}
+.rd::before{content:"";position:absolute;left:2.6cqw;top:50%;width:5cqw;height:5cqw;margin-top:-2.7cqw;background:var(--sun);border:.6cqw solid var(--ink);border-radius:50%}
+.rd .w{display:inline-block;margin:0 .1em}
+.s.a{color:var(--a)}.s.b{color:var(--b)}
+.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center;padding:18px 22px}
+.cover h1{margin:0;font-weight:800;font-size:clamp(34px,6.4vw,92px);line-height:1;text-transform:uppercase}
+.cover h1 span{color:#e8731e}
+.cover .art{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:4px solid var(--ink)}
+.cover .art svg{position:absolute;inset:0;width:100%;height:100%}
+.cover p{margin:6px 0 0;font-size:clamp(15px,1.6vw,22px);color:var(--ink);font-weight:600}
+.cover .rd{position:relative;left:0;bottom:0;border-width:3px;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:inline-block;font-size:clamp(22px,2.4vw,34px);vertical-align:middle;padding-left:2.2em;margin:0 .3em}
+.cover .rd::before{left:.5em;width:1em;height:1em;margin-top:-.55em}
+.num{position:absolute;inset:auto 0 12px;display:flex;justify-content:center;align-items:center;gap:16px}
+.num button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 30px/1 "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0003}
+.num button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.num button:disabled{opacity:.35;cursor:default}
+.num span{color:#fff;font-weight:800;font-size:22px;min-width:5.5em;text-align:center}
+@media (max-aspect-ratio:1/1){
+  .sheet{place-items:start center}
+  .page{width:100%;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}
+  .panel{aspect-ratio:1/1}
+  .cover{grid-template-rows:auto auto auto}.cover .art{aspect-ratio:1/1}
+}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body{background:#fff;overflow:visible;height:auto}
+  .book{display:block;height:auto;overflow:visible}
+  .sheet{height:auto;padding:0;break-after:page;display:block;overflow:visible}
+  .page{width:100%;box-shadow:none;border-radius:0;aspect-ratio:auto;height:192mm;padding:0}
+  .num{display:none}
+}
+</style>
+</head>
+<body>
+<main class="book" id="book"></main>
+<nav class="num"><button id="prev" aria-label="Předchozí strana">‹</button><span id="pg"></span><button id="next" aria-label="Další strana">›</button></nav>
+<script>
+{
+/* ---------- Kresba. viewBox 0 -140 400 400: nahoře nebe pro bubliny, zem dole (nohy na y≈236) ---------- */
+const K='#1d2440', SK='#f2c49e', OR='#f28c28', BL='#2f62d0', RED='#e2384d', YE='#ffd34d', PK='#ee6aa7', PU='#7a3fb8', GOLD='#ff9a1f', HAY='#f2cf63';
+const g=(x,y,s,f,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${f?-s:s} ${s})">${body}</g>`;
+const st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+
+function face(m,e){
+  let eyes=e==='shut'?`<path d="M-10,-90 Q-6,-95 -2,-90 M2,-90 Q6,-95 10,-90" fill="none" ${st} stroke-width="2.5"/>`:e==='big'?`<circle cx="-6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="-5" cy="-92" r="2" fill="${K}"/><circle cx="7" cy="-92" r="2" fill="${K}"/>`:`<circle cx="-6" cy="-91" r="2.6" fill="${K}"/><circle cx="6" cy="-91" r="2.6" fill="${K}"/>`;
+  if(m==='sad') eyes+=`<path d="M-10,-98 L-3,-96 M10,-98 L3,-96" ${st} stroke-width="2.2"/>`;
+  const mouth={smile:`<path d="M-7,-83 Q0,-76 7,-83" fill="none" ${st}/>`,open:`<ellipse cx="0" cy="-81" rx="4.5" ry="5.5" fill="#8a2a2a" ${st} stroke-width="2"/>`,sad:`<path d="M-6,-78 Q0,-84 6,-78" fill="none" ${st}/>`,laugh:`<path d="M-8,-84 Q0,-72 8,-84 Z" fill="#8a2a2a" ${st} stroke-width="2"/>`}[m||'smile'];
+  return eyes+mouth+`<circle cx="-11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/><circle cx="11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/>`;
+}
+const ARMS={stand:[[-22,-36],[22,-36]],wave:[[-22,-36],[30,-104]],point:[[-22,-36],[46,-70]],up:[[-32,-104],[32,-104]],hold:[[-12,-50],[12,-50]],run:[[-28,-50],[26,-80]],runhold:[[-12,-50],[12,-50]],head:[[-14,-104],[14,-104]],wide:[[-42,-52],[42,-52]],push:[[26,-60],[36,-56]],throw:[[-22,-36],[38,-106]]};
+const arms=(p,col)=>ARMS[p||'stand'].map(([x,y],i)=>`<path d="M${i?13:-13},-64 L${x},${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${SK}" ${st} stroke-width="2"/>`).join('');
+const legs=(run,col)=>run?`<path d="M-4,-36 L-22,-6 M4,-36 L18,-14 L30,-18" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="-24" cy="-3" rx="9" ry="4" fill="${K}"/><ellipse cx="33" cy="-17" rx="8" ry="4" fill="${K}" transform="rotate(-30 33 -17)"/>`
+  :`<rect x="-12" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><rect x="2" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><ellipse cx="-8" cy="-1" rx="9" ry="4" fill="${K}"/><ellipse cx="9" cy="-1" rx="9" ry="4" fill="${K}"/>`;
+const fringe=c=>`<path d="M-17,-90 Q-16,-110 0,-108 Q16,-110 17,-90 Q8,-100 0,-99 Q-8,-100 -17,-90 Z" fill="${c}" ${st}/>`;
+/* slaměný klobouk, spodek krempy na y=0 */
+const STRAW=`<ellipse cx="0" cy="0" rx="30" ry="7" fill="#f2d27a" ${st}/><path d="M-16,0 Q-17,-22 0,-22 Q17,-22 16,0 Z" fill="#f2d27a" ${st}/><path d="M-16,-5 Q0,-1 16,-5" stroke="${RED}" stroke-width="4" fill="none"/>`;
+const HAT=o=>({hair:fringe('#8a5a33'),
+  ema:`<circle cx="-24" cy="-86" r="9" fill="${o.hair}" ${st}/><circle cx="24" cy="-86" r="9" fill="${o.hair}" ${st}/>`+fringe(o.hair)+`<circle cx="-19" cy="-97" r="4.5" fill="${YE}" ${st} stroke-width="2"/><circle cx="19" cy="-97" r="4.5" fill="${YE}" ${st} stroke-width="2"/>`,
+  straw:fringe('#d9d9e0')+g(0,-103,1,0,STRAW),
+  grey:fringe('#d9d9e0')})[o.hat||'hair'];
+const BEARD=`<path d="M-16,-88 Q-16,-60 0,-58 Q16,-60 16,-88 Q8,-78 0,-79 Q-8,-78 -16,-88 Z" fill="#f2f2f5" ${st} stroke-width="2"/>`;
+function CARRY(o){
+  if(o.carry==='lamb') return ovce(-4,-30,.42,{lamb:1,bow:1,e:o.le});
+  if(o.carry==='wool'){const [hx,hy]=ARMS[o.p][1];return chomac(hx+4,hy-8,.9)}
+  if(o.carry==='bale') return balik(0,-106,.6);
+  if(o.carry==='mug') return hrnek(0,-46,.55);
+  if(o.carry==='medal') return '';
+  return '';
+}
+/* postava: o={p:póza,m:pusa,e:oči,f:otočit,shirt,dress,hair,long,hat,beard,carry,r:náklon} */
+function person(x,y,s=1,o={}){
+  const sh=o.shirt||OR, run=o.p==='run'||o.p==='runhold';
+  const back=o.long?`<path d="M-19,-96 Q-27,-64 -25,-50 Q0,-42 25,-50 Q27,-64 19,-96 Z" fill="${o.hair}" ${st}/>`:'';
+  const body=o.dress?(run?`<path d="M-6,-12 L-20,-2 M10,-12 L26,-14" stroke="${SK}" stroke-width="7" stroke-linecap="round"/><ellipse cx="-22" cy="-1" rx="7" ry="4" fill="${K}"/><ellipse cx="28" cy="-14" rx="7" ry="4" fill="${K}"/><path d="M-15,-72 L15,-72 L36,-16 Q4,-6 -28,-12 Z" fill="${sh}" ${st}/>`
+      :`<ellipse cx="-10" cy="-2" rx="8" ry="4" fill="${K}"/><ellipse cx="10" cy="-2" rx="8" ry="4" fill="${K}"/><path d="M-15,-72 L15,-72 L33,-6 Q0,0 -33,-6 Z" fill="${sh}" ${st}/>`)+`<path d="M-11,-50 H11 L13,-28 H-13 Z" fill="#fff6e0" ${st} stroke-width="2"/><circle cx="0" cy="-40" r="3" fill="${RED}"/>`
+    :`${legs(run,o.pants||'#2b3a67')}<rect x="-17" y="-72" width="34" height="42" rx="10" fill="${sh}" ${st}/>`;
+  return g(x,y,s,o.f,`${back}${body}${o.carry==='medal'?rozeta(0,-56,.45):''}${CARRY(o)}${arms(o.p,sh)}
+   <circle cx="0" cy="-90" r="17" fill="${SK}" ${st}/>${HAT(o)}${o.beard?BEARD:''}${face(o.m,o.e)}
+   ${o.drop?kapka(0,-92,1.3):''}
+   ${o.sweat?`<path d="M20,-104 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}`,o.r||0)}
+const ema=(x,y,s,o={})=>person(x,y,s,{dress:1,shirt:'#ff7a2e',hair:'#7a4320',hat:'ema',...o});
+const deda=(x,y,s,o={})=>person(x,y,s,{shirt:'#3d7fd0',pants:'#6b4a2e',hat:'straw',beard:1,...o});
+
+/* pes Pirát (kouká doprava), zem y=0 */
+function pes(x,y,s=1,o={}){
+  const C='#e9c48a',D='#8a5a33';
+  const L=o.run?[[-30,-36,-58,-14],[-18,-36,-30,-2],[22,-36,46,-14],[32,-36,64,-26]]:[[-30,-36,-30,0],[-16,-36,-16,0],[20,-36,20,0],[32,-36,32,0]];
+  const lg=L.map(([a,b,c,d])=>`<path d="M${a},${b} L${c},${d}" stroke="${K}" stroke-width="14" stroke-linecap="round"/><path d="M${a},${b} L${c},${d}" stroke="${C}" stroke-width="8" stroke-linecap="round"/>`).join('');
+  const te=o.wag?'-50,-90':'-66,-74';
+  const tail=`<path d="M-40,-48 Q-64,-58 ${te}" fill="none" stroke="${K}" stroke-width="13" stroke-linecap="round"/><path d="M-40,-48 Q-64,-58 ${te}" fill="none" stroke="${C}" stroke-width="7" stroke-linecap="round"/>`;
+  const [hx,hy,hr]=o.sniff?[52,-30,24]:o.up?[44,-76,-24]:[44,-72,0];
+  const eye=o.e==='shut'?`<ellipse cx="6" cy="-6" rx="9" ry="8" fill="${K}"/><path d="M2,-6 q4,-4 8,0" fill="none" stroke="#fff" stroke-width="2"/>`:`<ellipse cx="6" cy="-6" rx="9" ry="8" fill="${K}"/><circle cx="7" cy="-6" r="3.6" fill="#fff"/><circle cx="8" cy="-6" r="1.8" fill="${K}"/>`;
+  const mouth=o.bark?`<path d="M14,15 Q24,28 36,13 Z" fill="#8a2a2a" ${st} stroke-width="2"/>`:`<path d="M18,17 q6,4 12,-1" fill="none" ${st} stroke-width="2"/>`;
+  const tongue=o.run||o.tongue?`<path d="M22,19 q1,12 8,10 q3,-6 0,-11" fill="${PK}" ${st} stroke-width="2"/>`:'';
+  const bone=o.bone?`<g transform="translate(26 16) rotate(-8)"><rect x="-22" y="-4" width="44" height="8" fill="#fff" ${st} stroke-width="2"/><circle cx="-24" cy="-5" r="5" fill="#fff" ${st} stroke-width="2"/><circle cx="-24" cy="5" r="5" fill="#fff" ${st} stroke-width="2"/><circle cx="24" cy="-5" r="5" fill="#fff" ${st} stroke-width="2"/><circle cx="24" cy="5" r="5" fill="#fff" ${st} stroke-width="2"/></g>`:'';
+  const head=g(hx,hy,1,0,`<circle cx="0" cy="0" r="22" fill="${C}" ${st}/><ellipse cx="20" cy="8" rx="15" ry="11" fill="${C}" ${st}/>${mouth}${tongue}<circle cx="33" cy="3" r="5.5" fill="${K}"/>${eye}
+     <path d="M-16,-14 Q-4,-26 2,-16 Q2,4 -10,10 Q-20,2 -16,-14 Z" fill="${D}" ${st}/>${bone}`,hr);
+  const sniff=o.sniff?`<path d="M100,-36 l12,-6 M102,-24 h14 M100,-12 l12,6" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`:'';
+  return g(x,y,s,o.f,`${lg}${tail}<ellipse cx="0" cy="-48" rx="46" ry="20" fill="${C}" ${st}/><ellipse cx="-14" cy="-56" rx="15" ry="8" fill="${D}"/>
+   <path d="M30,-64 L40,-46" stroke="${RED}" stroke-width="8" stroke-linecap="round"/><circle cx="38" cy="-42" r="4.5" fill="${YE}" ${st} stroke-width="1.5"/>${head}${sniff}
+   ${o.wet?`<path d="M-50,-80 q4,7 0,10 q-4,-3 0,-10 Z M60,-104 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}`)}
+
+/* ovce a jehňátko (kouká doprava), zem y=0 */
+function ovce(x,y,s=1,o={}){
+  const W='#fffdf4',F=o.lamb?'#f3d2b8':'#55556a';
+  const L=o.run?[[-24,-22,-42,-4],[-10,-22,-20,0],[14,-22,32,-6],[26,-22,46,-14]]:[[-24,-22,-24,0],[-10,-22,-10,0],[14,-22,14,0],[26,-22,26,0]];
+  const lg=o.sit?'':L.map(([a,b,c,d])=>`<path d="M${a},${b} L${c},${d}" stroke="${K}" stroke-width="12" stroke-linecap="round"/><path d="M${a},${b} L${c},${d}" stroke="${F}" stroke-width="6" stroke-linecap="round"/>`).join('');
+  const C=[[-28,-40,16],[-12,-50,18],[8,-50,18],[24,-42,16],[-22,-28,15],[16,-28,15],[-2,-30,18]];
+  const dy=o.sit?14:0;
+  const fluff=C.map(([a,b,r])=>`<circle cx="${a}" cy="${b+dy}" r="${r}" fill="${W}" ${st}/>`).join('')+C.map(([a,b,r])=>`<circle cx="${a}" cy="${b+dy}" r="${r-3}" fill="${W}"/>`).join('');
+  const dark=!o.lamb;
+  const eyes=o.e==='shut'?`<path d="M-7,-4 q4,-4 8,0 M5,-4 q4,-4 8,0" fill="none" stroke="${dark?'#fff':K}" stroke-width="2.5" stroke-linecap="round"/>`
+    :o.e==='big'||dark?`<circle cx="-3" cy="-4" r="${o.e==='big'?5:4}" fill="#fff" ${st} stroke-width="1.5"/><circle cx="9" cy="-4" r="${o.e==='big'?5:4}" fill="#fff" ${st} stroke-width="1.5"/><circle cx="-2" cy="-3" r="2" fill="${K}"/><circle cx="10" cy="-3" r="2" fill="${K}"/>`
+    :`<circle cx="-3" cy="-4" r="2.8" fill="${K}"/><circle cx="9" cy="-4" r="2.8" fill="${K}"/><circle cx="-2" cy="-5" r="1" fill="#fff"/><circle cx="10" cy="-5" r="1" fill="#fff"/>`;
+  const brow=o.sad?`<path d="M-8,-12 L-1,-10 M14,-12 L7,-10" stroke="${dark?'#fff':K}" stroke-width="2" stroke-linecap="round"/>`:'';
+  const mouth=o.m==='open'?`<ellipse cx="4" cy="9" rx="4" ry="4.5" fill="#8a2a2a" ${st} stroke-width="1.5"/>`:`<path d="M0,8 q4,4 8,0" fill="none" stroke="${dark?'#fff':K}" stroke-width="2" stroke-linecap="round"/>`;
+  const head=g(40,-52+dy,1,0,`<ellipse cx="-12" cy="-6" rx="9" ry="4.5" transform="rotate(-25 -12 -6)" fill="${F}" ${st} stroke-width="2.5"/><ellipse cx="18" cy="-8" rx="9" ry="4.5" transform="rotate(25 18 -8)" fill="${F}" ${st} stroke-width="2.5"/>
+     <ellipse cx="3" cy="0" rx="13" ry="16" fill="${F}" ${st}/><circle cx="-2" cy="-15" r="7" fill="${W}" ${st} stroke-width="2"/><circle cx="7" cy="-16" r="7" fill="${W}" ${st} stroke-width="2"/>
+     ${eyes}${brow}${mouth}${o.lamb?`<circle cx="-6" cy="5" r="3" fill="#f59a9a" opacity=".8"/><circle cx="14" cy="5" r="3" fill="#f59a9a" opacity=".8"/>`:''}`,o.hr||10);
+  const bow=o.bow?`<path d="M26,${-30+dy} l-12,-8 v16 Z M26,${-30+dy} l12,-8 v16 Z" fill="${PK}" ${st} stroke-width="2"/><circle cx="26" cy="${-30+dy}" r="4" fill="${PK}" ${st} stroke-width="2"/>`:'';
+  const bell=o.bell?`<path d="M22,${-28+dy} q8,-14 16,0 Z" fill="${YE}" ${st} stroke-width="2"/><circle cx="30" cy="${-26+dy}" r="2.5" fill="${K}"/>`:'';
+  const tear=o.tear?`<path d="M58,-56 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:'';
+  return g(x,y,s,o.f,`${lg}<circle cx="-42" cy="${-40+dy}" r="7" fill="${W}" ${st} stroke-width="2.5"/>${fluff}${head}${bow}${bell}${tear}`)}
+
+/* husa (kouká doprava), zem y=0. p: up / hiss / eat */
+function husa(x,y,s=1,o={}){
+  const W='#ffffff';
+  const N={up:[[22,-44],[36,-66],[30,-86]],hiss:[[24,-42],[44,-50],[58,-54]],eat:[[24,-40],[42,-28],[48,-10]]}[o.p||'up'];
+  const [hx,hy]=N[2];
+  const wing=o.p==='hiss'?`<path d="M-16,-46 Q-36,-104 12,-98 Q0,-74 14,-50 Z" fill="${W}" ${st}/>`:`<path d="M-24,-38 Q0,-54 18,-38 Q0,-24 -24,-38 Z" fill="#eef0f4" ${st} stroke-width="2"/>`;
+  const beak=o.p==='hiss'?`<path d="M${hx+8},${hy-5} L${hx+26},${hy-10} L${hx+10},${hy} Z" fill="${GOLD}" ${st} stroke-width="2"/><path d="M${hx+8},${hy+3} L${hx+24},${hy+8} L${hx+9},${hy+7} Z" fill="${GOLD}" ${st} stroke-width="2"/><path d="M${hx-4},${hy-10} L${hx+8},${hy-6}" ${st} stroke-width="2.5"/>`
+    :`<path d="M${hx+8},${hy-5} L${hx+24},${hy+1} L${hx+8},${hy+5} Z" fill="${GOLD}" ${st} stroke-width="2"/>`;
+  const ribbon=o.g?`<path d="M18,-50 l-10,-7 v14 Z M18,-50 l10,-7 v14 Z" fill="${BL}" ${st} stroke-width="2"/><circle cx="18" cy="-50" r="3.5" fill="${BL}" ${st} stroke-width="1.5"/>`:'';
+  const hat=o.hat?g(hx,hy-8,.7,0,STRAW):'';
+  const wet=o.wet?`<path d="M-30,-70 q4,7 0,10 q-4,-3 0,-10 Z M${hx-14},${hy-22} q4,7 0,10 q-4,-3 0,-10 Z M40,-30 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:'';
+  return g(x,y,s,o.f,`<path d="M-6,-20 V0 M8,-20 V0" stroke="${GOLD}" stroke-width="5"/><ellipse cx="-2" cy="0" rx="9" ry="3.5" fill="${GOLD}" ${st} stroke-width="1.5"/><ellipse cx="12" cy="0" rx="9" ry="3.5" fill="${GOLD}" ${st} stroke-width="1.5"/>
+   <path d="M-28,-40 L-50,-56 L-36,-24 Z" fill="${W}" ${st}/><ellipse cx="0" cy="-34" rx="34" ry="20" fill="${W}" ${st}/>${wing}
+   <path d="M${N[0]} Q${N[1]} ${N[2]}" fill="none" stroke="${K}" stroke-width="17" stroke-linecap="round"/><path d="M${N[0]} Q${N[1]} ${N[2]}" fill="none" stroke="${W}" stroke-width="11" stroke-linecap="round"/>
+   <circle cx="${hx}" cy="${hy}" r="11" fill="${W}" ${st}/>${beak}<circle cx="${hx+3}" cy="${hy-3}" r="2.6" fill="${K}"/>${ribbon}${hat}${wet}`)}
+
+const slepice=(x,y,s=1,f=0)=>g(x,y,s,f,`<path d="M-4,-14 V0 M6,-14 V0" stroke="${GOLD}" stroke-width="4"/><path d="M-20,-32 L-36,-48 L-18,-22 Z" fill="#a8582a" ${st}/><ellipse cx="0" cy="-24" rx="22" ry="15" fill="#c9783a" ${st}/><circle cx="16" cy="-40" r="10" fill="#c9783a" ${st}/><path d="M10,-49 q3,-9 6,0 q3,-9 6,0" fill="${RED}" ${st} stroke-width="2"/><path d="M25,-43 l10,3 l-10,4 Z" fill="${YE}" ${st} stroke-width="1.5"/><circle cx="18" cy="-42" r="2" fill="${K}"/><path d="M22,-34 q3,5 0,8" fill="${RED}" stroke="${RED}" stroke-width="3"/>`);
+function krava(x,y,s=1,f=0){
+  const lg=[-36,-18,20,38].map(lx=>`<rect x="${lx-6}" y="-40" width="12" height="40" rx="4" fill="#fff" ${st} stroke-width="2.5"/><rect x="${lx-6}" y="-8" width="12" height="8" rx="2" fill="${K}"/>`).join('');
+  return g(x,y,s,f,`${lg}<path d="M-50,-70 Q-70,-50 -64,-28" fill="none" ${st} stroke-width="4"/><rect x="-52" y="-92" width="104" height="56" rx="22" fill="#fff" ${st}/>
+   <ellipse cx="-24" cy="-74" rx="16" ry="11" fill="${K}"/><ellipse cx="16" cy="-58" rx="12" ry="9" fill="${K}"/><ellipse cx="0" cy="-38" rx="12" ry="5" fill="#f5a3c0" ${st} stroke-width="2"/>
+   <path d="M52,-112 q-6,-12 2,-16 M78,-112 q6,-12 -2,-16" fill="none" stroke="#d9c6a0" stroke-width="6" stroke-linecap="round"/>
+   <ellipse cx="44" cy="-106" rx="10" ry="6" fill="#fff" ${st} stroke-width="2.5"/><ellipse cx="86" cy="-106" rx="10" ry="6" fill="#fff" ${st} stroke-width="2.5"/>
+   <ellipse cx="65" cy="-98" rx="20" ry="22" fill="#fff" ${st}/><ellipse cx="66" cy="-80" rx="18" ry="11" fill="#f5a3c0" ${st}/><circle cx="60" cy="-80" r="2.5" fill="${K}"/><circle cx="72" cy="-80" r="2.5" fill="${K}"/>
+   <circle cx="58" cy="-102" r="3" fill="${K}"/><circle cx="72" cy="-102" r="3" fill="${K}"/>`)}
+
+/* věci */
+const lesk=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,-14 L3,-3 L14,0 L3,3 L0,14 L-3,3 L-14,0 L-3,-3 Z" fill="#fff" stroke="${YE}" stroke-width="2"/>`);
+const srdce=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,12 C-32,-12 -18,-36 0,-20 C18,-36 32,-12 0,12 Z" fill="${PK}" ${st} stroke-width="2.5"/>`);
+const kvet=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}" ${st} stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="2" fill="${YE}"/>`;
+const chomac=(x,y,s=1)=>g(x,y,s,0,[[-8,0,8],[4,-6,9],[10,4,7],[-2,6,7]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" ${st} stroke-width="2"/>`).join('')+[[-8,0,6],[4,-6,7],[10,4,5],[-2,6,5]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff"/>`).join(''));
+const ker=(x,y,s=1)=>g(x,y,s,0,`<circle cx="-34" cy="-30" r="30" fill="#2f9e5b" ${st}/><circle cx="30" cy="-32" r="32" fill="#2f9e5b" ${st}/><circle cx="0" cy="-56" r="36" fill="#38b067" ${st}/><circle cx="-20" cy="-58" r="4" fill="${RED}"/><circle cx="26" cy="-40" r="4" fill="${RED}"/><circle cx="-40" cy="-28" r="4" fill="${RED}"/>`);
+const balik=(x,y,s=1)=>g(x,y,s,0,`<rect x="-32" y="-44" width="64" height="44" rx="6" fill="${HAY}" ${st}/><path d="M-30,-30 H30 M-30,-15 H30" stroke="#c99a2e" stroke-width="3"/><path d="M-12,-44 V0 M12,-44 V0" stroke="#a0522d" stroke-width="3.5"/><path d="M-34,-40 l-6,-6 M-34,-8 l-7,2 M34,-24 l7,-3 M20,-44 l3,-7" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/>`);
+const hrnek=(x,y,s=1)=>g(x,y,s,0,`<path d="M-6,-40 q-6,-10 0,-20 M8,-40 q-6,-10 0,-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22,-24 q18,0 14,14 q-4,10 -14,6" fill="none" ${st} stroke-width="6"/><rect x="-22" y="-34" width="44" height="40" rx="8" fill="${RED}" ${st}/><ellipse cx="0" cy="-32" rx="19" ry="5" fill="#8a5a33"/><circle cx="0" cy="-12" r="7" fill="#fff"/>`);
+const rozeta=(x,y,s=1)=>g(x,y,s,0,`<path d="M-12,10 L-22,56 L-8,48 L0,60 L4,14 Z M12,10 L22,56 L8,48 L0,60 L-4,14 Z" fill="${BL}" ${st} stroke-width="2.5"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${22*Math.cos(a)}" cy="${22*Math.sin(a)}" r="9" fill="${GOLD}" ${st} stroke-width="2"/>`}).join('')}<circle r="20" fill="${YE}" ${st}/><path d="M0,-11 L3,-3 L11,-3 L5,2 L7,10 L0,5 L-7,10 L-5,2 L-11,-3 L-3,-3 Z" fill="${RED}"/>`);
+const kapka=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,-12 q8,12 0,16 q-8,-4 0,-16 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`);
+const kukurice=(pts)=>pts.map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4.5" ry="3.5" fill="${YE}" stroke="${GOLD}" stroke-width="1.5"/>`).join('');
+const hrst=(x,y,s=1)=>g(x,y,s,0,`<rect x="-34" y="10" width="68" height="120" rx="18" fill="#ff7a2e" ${st}/>${kukurice([[-30,-30],[-18,-40],[-4,-46],[10,-42],[24,-34],[34,-26],[-22,-24],[-8,-30],[6,-28],[20,-22],[-12,-50],[2,-56],[16,-50]].map(([a,b])=>[a,b]))}
+  <path d="M-60,-24 Q-60,40 0,40 Q60,40 60,-24 Q30,-10 0,-12 Q-30,-10 -60,-24 Z" fill="${SK}" ${st}/><path d="M-42,-14 Q-40,10 -30,22 M-14,-10 Q-14,16 -8,28 M14,-10 Q14,16 8,28" fill="none" stroke="#d99a72" stroke-width="3"/>
+  <path d="M56,-20 Q78,-40 70,-56 Q60,-62 52,-44 Z" fill="${SK}" ${st}/>`);
+/* kopýtka */
+const kopyto=(x,y,s=1,r=0,c='#5a3a1e')=>g(x,y,s,0,`<ellipse cx="-4" cy="0" rx="3.6" ry="6.5" fill="${c}"/><ellipse cx="4" cy="0" rx="3.6" ry="6.5" fill="${c}"/>`,r);
+const stopy=(pts,s=1,c)=>pts.map(([x,y,r])=>kopyto(x,y,s,r||0,c)).join('');
+const rychlost=(x,y,c='#fff')=>`<path d="M${x},${y} h-60 M${x+8},${y+20} h-80 M${x},${y+40} h-50" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+const konfety=()=>[[40,-40,RED],[90,-90,BL],[150,-20,YE],[230,-80,'#16936a'],[300,-30,PK],[360,-100,OR],[70,30,YE],[330,10,BL],[200,-110,PK]].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/>`).join('');
+const dest=(c='#cfe2ff')=>[[20,-60],[80,-20],[140,-70],[200,-30],[260,-80],[320,-40],[380,-70],[50,40],[110,80],[170,30],[230,90],[290,50],[350,100],[30,150],[150,140],[270,150],[380,160],[90,200],[330,200]].map(([x,y])=>`<path d="M${x},${y} l-7,18" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`).join('');
+/* bouřkový mrak */
+const mrak=(x,y,s=1,o={})=>{const c=o.dark?'#5d6478':'#a3aabd';return g(x,y,s,0,`${o.rain?[[-50,20],[-20,30],[10,20],[40,30],[60,16]].map(([a,b])=>`<path d="M${a},${b} l-7,18" stroke="#8fb8ff" stroke-width="4" stroke-linecap="round"/>`).join(''):''}
+  ${o.bolt?`<path d="M2,4 L-16,44 L0,42 L-10,78 L22,30 L6,32 L16,4 Z" fill="${YE}" ${st} stroke-width="2.5"/>`:''}
+  <path d="M-62,10 Q-84,8 -78,-12 Q-80,-36 -52,-36 Q-46,-62 -16,-58 Q2,-82 30,-64 Q62,-72 64,-40 Q88,-36 82,-10 Q82,10 60,10 Z" fill="${c}" ${st}/><path d="M-40,-16 Q-20,-6 0,-16 M16,-24 Q36,-14 54,-24" fill="none" stroke="${o.dark?'#4a5064':'#8d94a8'}" stroke-width="3"/>`)};
+/* budík: h, m */
+function hodiny(x,y,s,h,m){const ma=m/60*2*Math.PI-Math.PI/2,ha=(h%12+m/60)/12*2*Math.PI-Math.PI/2;
+  return g(x,y,s,0,`<path d="M-30,56 l-12,18 M30,56 l12,18" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M-62,-48 a22,22 0 0 1 30,-26 Z M62,-48 a22,22 0 0 0 -30,-26 Z" fill="${YE}" ${st}/><path d="M0,-70 v-10" stroke="${K}" stroke-width="6"/><circle cy="-84" r="6" fill="${YE}" ${st} stroke-width="2"/>
+   <circle r="70" fill="${GOLD}" ${st}/><circle r="58" fill="#fff" ${st} stroke-width="2.5"/>
+   ${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<circle cx="${48*Math.sin(a)}" cy="${-48*Math.cos(a)}" r="${i%3?2.5:4.5}" fill="${K}"/>`}).join('')}
+   <path d="M0,0 L${26*Math.cos(ha)},${26*Math.sin(ha)}" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M0,0 L${42*Math.cos(ma)},${42*Math.sin(ma)}" stroke="${RED}" stroke-width="5" stroke-linecap="round"/><circle r="6" fill="${K}"/>`)}
+/* stáj, zem y=0 */
+const stodola=(x,y,s=1,o={})=>g(x,y,s,0,`<rect x="-90" y="-120" width="180" height="120" fill="#d4473a" ${st}/><path d="M-104,-116 L0,-190 L104,-116 Z" fill="#8a3a2e" ${st}/><rect x="-18" y="-168" width="36" height="28" fill="${HAY}" ${st} stroke-width="2.5"/>
+  ${o.open?`<rect x="-40" y="-84" width="80" height="84" fill="#3a2a2a" ${st}/><path d="M-40,-84 L-72,-76 L-72,0 L-40,0 Z M40,-84 L72,-76 L72,0 L40,0 Z" fill="#fff3e0" ${st}/>`
+    :`<rect x="-40" y="-84" width="80" height="84" fill="#fff3e0" ${st}/><path d="M-40,-84 L0,0 M0,-84 L-40,0 M0,-84 L40,0 M40,-84 L0,0 M0,-84 V0" ${st} fill="none"/>`}
+  ${[-68,52].map(wx=>`<rect x="${wx}" y="-104" width="16" height="16" fill="${o.lit?'#ffe27a':'#fff3e0'}" ${st} stroke-width="2"/>`).join('')}`);
+const plot=(y)=>`<path d="M-10,${y-26} H410 M-10,${y-10} H410" stroke="#a0703e" stroke-width="6"/>`+Array.from({length:9},(_,i)=>`<rect x="${i*50}" y="${y-36}" width="10" height="38" fill="#c08a4e" ${st} stroke-width="2"/>`).join('');
+const duha=()=>[['#e2384d',150],['#f28c28',136],['#ffd34d',122],['#5cc45c',108],['#2f62d0',94]].map(([c,r])=>`<path d="M${200-r*1.6},200 A${r*1.6},${r*1.3} 0 0 1 ${200+r*1.6},200" fill="none" stroke="${c}" stroke-width="15"/>`).join('');
+
+/* pozadí */
+const skyR=(c='#bfe3ff')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>`;
+const sky=(c)=>skyR(c)+`<circle cx="350" cy="-30" r="22" fill="${YE}"/>`;
+const grass=(y=196,c='#8ccf6a')=>`<rect y="${y}" width="400" height="${270-y}" fill="${c}"/>`;
+const path=`<path d="M-10,250 Q200,214 410,230 L410,246 Q200,232 -10,270 Z" fill="#e3c88f"/>`;
+const hills=(a='#a6db85',b='#9bd47a')=>`<ellipse cx="80" cy="206" rx="160" ry="50" fill="${a}"/><ellipse cx="330" cy="210" rx="150" ry="44" fill="${b}"/>`;
+const rock=(c='#a3a9bb',t=0)=>g(0,t,1,0,`<path d="M288,262 L292,116 Q294,98 312,100 L420,96 L420,262 Z" fill="${c}" ${st}/><path d="M312,140 l20,14 l-6,22 M360,120 l-8,30 M380,190 l20,-10" fill="none" stroke="#7d8396" stroke-width="3"/><path d="M300,100 q8,-10 14,0 M392,96 q6,-10 12,0" fill="#5cb85c" stroke="#2f7a3a" stroke-width="2"/>`);
+const barnIn=(win)=>`<rect x="-10" y="-150" width="420" height="420" fill="#d9a066"/>`+Array.from({length:11},(_,i)=>`<path d="M${i*40},-150 V206" stroke="#b97f45" stroke-width="3"/>`).join('')+`<path d="M-10,-20 H410" stroke="#8a5a33" stroke-width="14"/>
+  <rect x="150" y="40" width="100" height="80" fill="${win||'#bfe3ff'}" ${st} stroke-width="4"/><path d="M200,40 V120 M150,80 H250" ${st} stroke-width="4"/>
+  <rect y="206" width="400" height="70" fill="#e8c27a"/><path d="M20,230 l10,-6 M80,250 l12,-4 M160,236 l10,4 M250,252 l12,-6 M330,238 l10,4" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-10,206 Q20,140 70,150 Q100,130 120,206 Z" fill="${HAY}" ${st}/>`;
+const BG={
+  farm:()=>sky()+hills()+stodola(80,204,.62)+grass(206)+plot(236)+path,
+  farmEve:()=>skyR('#ffc98a')+`<rect x="-10" y="-150" width="420" height="120" fill="#ffb27a"/>`+hills('#9bcf78','#8cc46c')+stodola(305,206,.72,{open:1,lit:1})+grass(206,'#7cbf5a')+path,
+  meadow:()=>sky()+hills()+grass(206)+path+kvet(30,262,PK)+kvet(380,256,YE)+kvet(200,258,'#fff'),
+  mudClose:()=>`<rect x="-10" y="-150" width="420" height="420" fill="#8ccf6a"/><path d="M-10,0 Q60,-80 200,-60 Q360,-40 410,40 L410,270 Q200,230 -10,270 Z" fill="#b07a48"/><ellipse cx="300" cy="200" rx="60" ry="22" fill="#8a5a33" opacity=".6"/>`+[[30,-100],[360,-110],[20,100]].map(([x,y])=>`<path d="M${x},${y} l-6,-18 M${x+8},${y} l2,-20 M${x+16},${y} l8,-16" stroke="#2f7a3a" stroke-width="4" stroke-linecap="round"/>`).join(''),
+  trampled:()=>sky()+hills()+grass(206,'#93c96a')+`<ellipse cx="120" cy="240" rx="100" ry="22" fill="#b98d5c"/><ellipse cx="320" cy="248" rx="90" ry="18" fill="#b98d5c"/>`+stopy([[40,236,20],[80,250,-10],[130,232,30],[170,250,0],[210,240,-30],[260,252,10],[300,236,40],[340,252,-20],[380,240,0],[110,256,60],[240,228,-50]],1.6),
+  bush:()=>sky()+hills()+grass(206)+path+ker(300,236,1.1),
+  rock:()=>sky()+hills()+grass(206)+rock(),
+  rockSky:()=>skyR('#bfe3ff')+`<ellipse cx="80" cy="40" rx="60" ry="16" fill="#fff" opacity=".7"/><rect x="-10" y="200" width="420" height="80" fill="#a3a9bb" ${st}/><path d="M60,224 l20,10 M300,230 l-20,14" stroke="#7d8396" stroke-width="3"/>`,
+  field:()=>sky()+hills()+grass(206)+path,
+  road:()=>sky()+hills()+stodola(330,186,.32)+grass(206)+`<path d="M-10,270 Q160,230 300,196 L330,192 L344,196 Q240,240 120,270 Z" fill="#e3c88f"/>`,
+  roadDark:()=>skyR('#8a93b5')+hills('#86b46c','#7aa962')+stodola(330,186,.32)+grass(206,'#6fae5a')+`<path d="M-10,270 Q160,230 300,196 L330,192 L344,196 Q240,240 120,270 Z" fill="#d1b680"/>`,
+  meadowDark:()=>skyR('#8a93b5')+hills('#86b46c','#7aa962')+grass(206,'#6fae5a')+path,
+  storm:()=>skyR('#5d6680')+dest()+hills('#5f8a56','#567f4e')+grass(206,'#5a9450')+path,
+  stormBarn:()=>skyR('#5d6680')+dest()+hills('#5f8a56','#567f4e')+grass(206,'#5a9450')+stodola(220,214,.86,{lit:1})+path,
+  stormBarnOpen:()=>skyR('#5d6680')+dest()+hills('#5f8a56','#567f4e')+grass(206,'#5a9450')+stodola(220,214,.86,{open:1,lit:1})+path,
+  barnIn:()=>barnIn(),
+  barnStorm:()=>barnIn('#4a5270')+`<path d="M196,46 L184,78 L198,76 L188,112 L214,70 L200,72 L208,46 Z" fill="${YE}" ${st} stroke-width="2"/>`,
+  barnDoor:()=>barnIn('#4a5270')+`<rect x="90" y="-60" width="220" height="268" fill="#fff3e0" ${st} stroke-width="4"/><path d="M90,-60 L310,208 M310,-60 L90,208 M200,-60 V208" ${st} stroke-width="4"/>`,
+  doorOut:()=>barnIn('#4a5270')+`<rect x="190" y="-60" width="230" height="268" fill="#5d6680" ${st} stroke-width="4"/>`+`<g clip-path="none">${[[220,-30],[270,10],[330,-40],[380,0],[240,80],[300,110],[360,70],[400,140],[230,160]].map(([x,y])=>`<path d="M${x},${y} l-7,18" stroke="#cfe2ff" stroke-width="3.5" stroke-linecap="round"/>`).join('')}</g><rect x="190" y="180" width="230" height="30" fill="#5a9450"/>`,
+  rainbow:()=>skyR('#cfeeff')+duha()+hills()+stodola(95,200,.45)+grass(206)+path+kvet(40,256,PK)+kvet(250,262,YE),
+  plain:(c='#fff3c4')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M200,80 L${200+500*Math.cos(a)},${80+500*Math.sin(a)} L${200+500*Math.cos(a+.26)},${80+500*Math.sin(a+.26)} Z" fill="#fff" opacity=".45"/>`}).join('')}`,
+  mint:()=>BG.plain('#d4f2c4'),
+  action:()=>BG.plain('#ffd0b5'),
+  gold:()=>BG.plain('#ffc98a'),
+  day:()=>skyR('#bfe3ff')+grass(226),
+  dusk:()=>skyR('#a9b3cc')+grass(226,'#7cb05e'),
+  dark:()=>skyR('#6a7394')+grass(226,'#5a9450')
+};
+
+/* ---------- Příběh. b: bubliny [druh, text] — n = vypravěč, l/r = mluví postava vlevo/vpravo, fx = zvuk.
+   rd = slovo, které čte dítě (jen písmena O S A M E L I U P J T D Y R + dlouhé). rr = rd vpravo. ---------- */
+const P=(bg,art,b,rd,rr)=>({bg,art,b,rd,rr});
+const STAIRS=balik(194,236)+balik(258,236)+balik(258,192);
+const LAMB=(x,y,s,o={})=>ovce(x,y,s,{lamb:1,bow:1,...o});
+const corn1=kukurice([[214,232],[226,240],[238,226],[250,236],[262,230],[228,250]]);
+const pages=[
+ [P('farm',slepice(200,240,.8)+slepice(240,250,.7,1)+corn1+ema(310,248,1.15,{p:'point',f:1,m:'laugh'}),[['n','Tohle je Ema. Na prázdninách pomáhá dědovi na statku.']],'E-MA'),
+  P('mint',pes(186,208,1.75,{wag:1,tongue:1}),[['n','A tohle je pes Pirát. Má černou skvrnu přes oko jako pirát.']],'PI-RÁT','rr'),
+  P('farmEve',ovce(232,236,.55,{f:1})+ovce(290,240,.5,{f:1})+deda(95,250,1.15,{p:'point',m:'open'}),[['n','Večer se ovce vracely z pastviny do stáje.'],['l','Jedna, dvě, tři… Počkat! Jedna chybí!']]),
+  P('barnIn',ovce(200,222,1.6,{sad:1,bell:1,m:'open'}),[['fx','BÉÉÉ!'],['n','Chybí malé jehňátko Lili. Maminka ovce ho smutně volá.']],'LI-LI?','rr'),
+  P('farmEve',mrak(300,70,1,{dark:1})+deda(110,250,1.2,{p:'point',m:'open'}),[['l','V sedm přijde velká bouřka. Lili musí být do té doby ve stáji!']]),
+  P('farm',ema(255,250,1.3,{p:'up',m:'laugh'})+pes(120,236,.8,{wag:1,bark:1}),[['l','Já ji najdu, dědo! Pirát, jdeme!']],'JDE-ME!')],
+
+ [P('meadow',ema(270,248,1.2,{p:'run',m:'laugh'})+pes(345,236,.55,{run:1})+rychlost(185,110),[['n','Ema a Pirát běželi na pastvinu hledat Lili.']],'DUP DUP!'),
+  P('day',hodiny(150,120,1.15,5,0)+mrak(320,150,.5),[['n','Bylo pět hodin. Do bouřky zbývaly dvě hodiny.']]),
+  P('mudClose',stopy([[300,180,-30],[250,140,-30],[226,80,-25],[176,46,-30],[150,-10,-25]],3.2),[['n','U louže našla Ema malé stopy. Stopy jehňátka!']],'STO-PY!'),
+  P('meadow',stopy([[310,246,90],[345,240,90],[380,246,90]],1.3,'#7a4f2a')+ema(270,248,1.15,{p:'point',m:'open'})+pes(165,236,.7,{sniff:1}),[['n','Ema šla po stopách. Krok za krokem.']],'TU-DY!'),
+  P('trampled',krava(300,226,.75,1)+krava(80,200,.5),[['fx','BÚÚÚ!'],['n','Jenže tady se pásly krávy. Všude byly velké stopy!']]),
+  P('plain',ema(200,266,1.9,{p:'head',m:'sad'}),[['l','Kudy šla Lili? Její stopy jsou pryč!']],'AJ AJ AJ!')],
+
+ [P('bush',chomac(270,168,1.6)+ema(110,250,1.1,{p:'point',m:'open',e:'big'}),[['n','Vtom Ema uviděla na keři chomáček bílé vlny.']],'JÉ!','rr'),
+  P('plain',ema(200,266,1.9,{p:'up',m:'laugh',carry:'wool'})+lesk(80,60)+lesk(330,110,.8),[['l','Mám nápad! Pirát má přece nejlepší nos na světě!']],'SU-PER!'),
+  P('meadow',pes(140,236,.9,{})+ema(275,250,1.1,{p:'point',f:1,carry:'wool'}),[['r','Pirát, čichej! Hledej Lili!'],['fx','ČICH ČICH!']]),
+  P('meadow',pes(270,236,.9,{run:1,sniff:1})+ema(110,248,1,{p:'run',m:'laugh'})+rychlost(200,120),[['fx','HAF HAF!'],['n','Pirát čichal a čichal. A pak vyrazil!']]),
+  P('day',hodiny(150,120,1.15,5,45)+mrak(310,130,.7),[['n','Tři čtvrtě na šest. Mraky se blížily.']]),
+  P('rock',pes(235,236,.8,{bark:1,up:1})+ema(150,248,1.05,{p:'point',m:'open'}),[['fx','HAF! HAF!'],['n','Pirát doběhl k vysoké skále a štěkal nahoru.']],'TAM?')],
+
+ [P('rock',LAMB(345,100,.75,{f:1,e:'big'})+ema(150,250,1.25,{p:'up',m:'open',e:'big'}),[['n','Nahoře na skále stála Lili! Vylezla tam a teď se bojí dolů.']],'TAM JE!','rr'),
+  P('rockSky',LAMB(200,204,2,{sad:1,m:'open',e:'big'}),[['fx','BÉÉ!'],['n','Skála byla moc vysoká a strmá.']],'LI-LI!'),
+  P('rock',LAMB(350,100,.75,{f:1,e:'big'})+ema(250,248,1.1,{p:'up',m:'open',e:'big'}),[['l','Je to moc vysoko. Tam nedosáhnu!']],'Ó JÉ!'),
+  P('dusk',hodiny(150,120,1.15,6,0)+mrak(310,120,.85,{dark:1,bolt:1}),[['fx','BRUM!'],['n','Šest hodin. V dálce zahřmělo.']]),
+  P('field',balik(250,232,1.1)+balik(330,244,1.1)+ema(110,250,1.25,{p:'point',m:'open'}),[['n','Ema se rozhlédla. Na poli ležely balíky sena.']]),
+  P('plain',ema(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,60)+lesk(330,110,.8),[['l','Mám nápad! Postavím Lili schody!']],'MÁM TO!')],
+
+ [P('action',balik(262,236,1.3)+ema(170,250,1.3,{p:'push',sweat:1,m:'open'})+pes(352,236,.5,{f:1,bark:1,wag:1}),[['fx','HÓ RUK!'],['n','Ema tlačila balík ke skále. Pirát ji povzbuzoval.']],'DÁL!'),
+  P('rock',balik(194,236)+balik(258,236)+ema(95,248,1,{p:'up',carry:'bale',m:'open'})+LAMB(350,100,.65,{f:1}),[['n','Jeden balík. Druhý balík. A ještě jeden navrch!']]),
+  P('rock',STAIRS+LAMB(350,100,.65,{f:1,e:'big'})+ema(90,248,1,{p:'up',m:'laugh'})+lesk(150,150,.8),[['n','A byly tu schody ze sena!']]),
+  P('rock',STAIRS+LAMB(350,100,.65,{f:1,e:'big'})+ema(95,250,1.1,{p:'wave',m:'open'}),[['l','Lili, pojď! Hop, hop, dolů!']],'DO-LŮ!','rr'),
+  P('rock',STAIRS+LAMB(252,140,.6,{f:1,run:1,m:'open'})+`<path d="M318,90 Q290,70 270,110" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="7 7"/>`,[['fx','HOP!'],['n','Lili skočila na první schod. Pak na druhý…']],'PO-MA-LU!'),
+  P('meadow',ema(110,250,1.45,{p:'hold',carry:'lamb',m:'laugh'})+srdce(260,90)+srdce(296,56,.7),[['n','…a už byla Emě v náruči!'],['l','Ty moje malá Lili!']],'MÁ-ME JI!','rr')],
+
+ [P('meadow',ema(150,250,1.25,{p:'hold',carry:'lamb',m:'laugh',e:'shut'})+pes(310,236,.8,{f:1,wag:1,tongue:1})+srdce(240,70),[['n','Lili se k Emě přitulila. Pirát vrtěl ocasem.']],'JU-PÍ!','rr'),
+  P('dusk',hodiny(150,120,1.15,6,20)+mrak(305,110,1,{dark:1,bolt:1}),[['fx','BRUM BRUM!'],['n','Dvacet minut po šesté. Bouřka už je blízko!']]),
+  P('meadowDark',ema(140,248,1.25,{p:'runhold',carry:'lamb',m:'open'})+rychlost(80,100),[['n','Rychle domů! Ema nesla Lili a běžela. Pirát za ní.']],'DUP DUP!','rr'),
+  P('roadDark',ema(110,248,1.05,{p:'hold',carry:'lamb',m:'laugh'})+pes(200,236,.55,{wag:1}),[['n','Už viděla statek. Ještě kousek!']],'TAM!','rr'),
+  P('roadDark',husa(245,236,.85,{p:'hiss',f:1})+husa(325,230,.75,{p:'hiss',f:1,g:1})+ema(140,248,1.05,{p:'hold',carry:'lamb',e:'big',m:'open'}),[['fx','SSSSS!'],['n','Jenže na cestě stály husy. Nechtěly nikoho pustit!']],'SSS!'),
+  P('action',husa(250,226,2.1,{p:'hiss',f:1,g:1}),[['fx','GA GA GA!'],['n','Nejvíc se čepýřila husa Gertruda.']],'AJ AJ!','rr')],
+
+ [P('roadDark',ema(175,250,1.3,{p:'hold',carry:'lamb',m:'open'})+husa(315,236,1,{p:'hiss',f:1,g:1}),[['l','Husy, pusťte nás, prosím! Jde bouřka!'],['fx','GA GA!']],'PRO-SÍM!'),
+  P('gold',hrst(200,150,1.6)+lesk(90,70)+lesk(320,60,1.1),[['n','Ema sáhla do kapsy. Zbyla jí tam hrst kukuřice od slepic!']],'JÉ!'),
+  P('plain',ema(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,60)+lesk(330,110,.8),[['l','Mám nápad! Husy mají kukuřici nejradši!']],'JÓ!'),
+  P('roadDark',ema(110,248,1.05,{p:'throw',m:'laugh'})+LAMB(190,240,.48,{})+`<path d="M150,120 Q260,40 350,190" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 7"/>`+kukurice([[230,70],[262,66],[296,90],[324,130],[344,176],[356,196],[336,200]]),[['fx','ŠUP!'],['n','Ema hodila kukuřici daleko do trávy.']],'TAM!','rr'),
+  P('roadDark',husa(240,204,.8,{p:'eat'})+husa(310,212,.75,{p:'eat',g:1})+husa(362,200,.6,{p:'eat'})+kukurice([[292,206],[305,200],[350,198],[370,203],[286,212]]),[['n','Husy hned běžely za kukuřicí. Cesta byla volná!']],'PAP PAP!'),
+  P('roadDark',husa(300,196,.45,{p:'eat'})+husa(350,198,.42,{p:'up',g:1})+ema(150,248,1.15,{p:'runhold',carry:'lamb',m:'laugh'}),[['l','Pa pa, husy!']],'PA-PA!','rr')],
+
+ [P('dark',hodiny(150,120,1.15,6,50)+mrak(305,110,1.1,{dark:1,bolt:1,rain:1}),[['n','Deset minut do sedmi! Nebe bylo tmavé jako v noci.']]),
+  P('plain',ema(200,266,1.9,{e:'big',m:'open',drop:1}),[['fx','KAP!'],['n','A na nos jí ťukla první kapka.']],'JÉ!'),
+  P('stormBarnOpen',deda(330,250,1,{f:1,p:'point',m:'open'})+ovce(220,212,.35,{f:1}),[['n','Děda už zavíral vrata stáje.'],['r','Emo! Kde jsi? Už prší!']]),
+  P('storm',ema(270,248,1.15,{p:'runhold',carry:'lamb',m:'open'})+pes(355,236,.5,{run:1,wet:1})+rychlost(185,110),[['l','Počkej, dědo! Už jsme tady!']],'STOP!'),
+  P('stormBarnOpen',ema(205,222,.62,{p:'runhold',carry:'lamb',m:'laugh'})+pes(250,216,.36,{run:1})+deda(330,250,1,{f:1,p:'wave',m:'laugh'}),[['fx','FRRR!'],['n','Ema vběhla do stáje. Pirát hned za ní.']]),
+  P('barnStorm',hodiny(340,0,.42,6,59)+ema(205,250,1.25,{p:'hold',carry:'lamb',m:'laugh',e:'shut'})+deda(330,250,1.05,{f:1,p:'stand',m:'laugh'}),[['fx','PRÁSK! BUM!'],['n','Vrata se zavřela. A venku začala bouřka!']],'DO-MA!')],
+
+ [P('barnIn',ema(110,250,1.05,{p:'hold',carry:'lamb',m:'laugh'})+ovce(300,236,1,{f:1,e:'big',bell:1}),[['l','Lili, podívej, kdo tu na tebe čeká!']]),
+  P('barnIn',LAMB(248,236,.6,{run:1,m:'open'})+ovce(342,236,.95,{f:1,m:'open',bell:1}),[['fx','BÉÉ! BÉÉ!'],['n','Lili běžela k mamince.']],'MÁ-MA!'),
+  P('barnIn',LAMB(242,236,.6,{e:'shut'})+ovce(338,236,.95,{f:1,e:'shut',bell:1})+srdce(282,80)+srdce(314,46,.7),[['n','Maminka ji olízala od hlavy až k ocásku.']],'JU-PÍ!'),
+  P('barnIn',hodiny(200,120,1.25,6,59),[['n','Bylo za minutu sedm. Lili byla doma přesně včas!']]),
+  P('barnIn',ema(110,250,1.1,{m:'laugh'})+deda(300,250,1.2,{f:1,p:'point',m:'open'}),[['r','Jak jsi ji našla?'],['l','Pirát ji vyčmuchal a ze sena jsem postavila schody!']]),
+  P('barnIn',ema(140,250,1.25,{p:'up',m:'laugh',carry:'medal'})+deda(320,250,1.1,{f:1,p:'wave',m:'laugh'}),[['r','Jsi nejlepší pomocnice na celém statku!']],'SU-PER!','rr')],
+
+ [P('barnIn',pes(92,176,.75,{bone:1,wag:1})+ema(290,250,1.1,{p:'hold',carry:'mug',m:'laugh'}),[['n','Pirát dostal velkou kost. A Ema hrnek teplého kakaa.']],'TÝ-JO!'),
+  P('barnIn',konfety()+ovce(318,236,.8,{f:1,e:'shut',bell:1})+LAMB(250,236,.5,{f:1,m:'open'})+ema(180,250,1.1,{p:'up',m:'laugh'})+slepice(62,164,.6),[['n','Celá stáj slavila. Ovce bečely a slepice kdákaly.']],'JU-PÍ!'),
+  P('barnDoor',`<path d="M70,20 l-20,-8 M66,50 h-22 M330,20 l20,-8 M334,50 h22" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`,[['fx','ŤUK ŤUK!'],['n','Vtom někdo zaťukal na vrata…']],'PSST!'),
+  P('doorOut',husa(270,236,.85,{f:1,wet:1})+husa(345,236,.8,{f:1,wet:1,g:1})+deda(150,250,1.15,{p:'stand',m:'open',e:'big'}),[['n','Za vraty stály husy. Úplně mokré!'],['r','Ga ga! Máte ještě kukuřici?']],'JÉ!'),
+  P('barnIn',husa(280,236,1.3,{f:1,g:1,hat:1})+deda(110,250,1.15,{hat:'grey',m:'laugh',p:'head'}),[['n','Husa Gertruda si vzala dědův klobouk. Moc jí slušel!']],'AJ AJ AJ!'),
+  P('rainbow',husa(165,196,.4,{f:1,g:1,hat:1})+ema(250,250,1.15,{p:'wave',m:'laugh'})+LAMB(340,236,.55,{f:1}),[['n','Ráno po bouřce svítila duha. A Lili teď chodí s Emou všude.']],'A JE TO!')]
+];
+
+const OKR=/^[OÓSAÁMEÉLIÍUÚŮPJTDYÝR\s\-.,!?]+$/;
+pages.flat().forEach((p,i)=>{if(p.rd&&!OKR.test(p.rd))console.warn('Slovo pro dítě má nové písmeno:',p.rd,i)});
+
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sylls=t=>t.split(' ').map(w=>{const m=w.match(/^(.*?)([.,!?]*)$/);let i=0;
+  return `<span class="w">${m[1].split('-').map(s=>`<span class="s ${i++%2?'b':'a'}">${s}</span>`).join('')}${m[2]}</span>`}).join(' ');
+const panel=p=>`<div class="panel"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[p.bg]()}${p.art}</svg>
+  <div class="bub">${p.b.map(([k,t])=>`<div class="${k}">${esc(t)}</div>`).join('')}</div>
+  ${p.rd?`<div class="rd${p.rr?' rt':''}" aria-label="Čte dítě: ${p.rd.replace(/-/g,'')}">${sylls(p.rd)}</div>`:''}</div>`;
+
+const cover=`<section class="sheet"><div class="page cover"><h1>Ema <span>a ztracené jehňátko</span></h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${sky()+hills()+grass(206)+rock(undefined,56)}${mrak(250,130,.55,{dark:1})}${ovce(352,156,.62,{lamb:1,bow:1,f:1,e:'big'})}${ema(175,248,1.1,{p:'run',m:'laugh'})}${pes(70,236,.6,{run:1})}${rychlost(120,110)}</svg></div>
+  <p>Čteme spolu: vy čtete bubliny, dítě čte slova se žlutým puntíkem <span class="rd">${sylls('DUP DUP!')}</span></p></div></section>`;
+const end=`<section class="sheet"><div class="page cover"><h1>Konec</h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.barnIn()}${pes(70,236,.6,{wag:1,tongue:1})}${ema(170,250,1.1,{p:'up',m:'laugh',carry:'medal'})}${ovce(250,236,.5,{lamb:1,bow:1})}${husa(345,236,.75,{f:1,g:1,hat:1})}</svg></div>
+  <p>Zeptejte se: Jak Ema poznala, kudy šla Lili? Jak dostala Lili ze skály dolů? Jak přechytračila husy?</p></div></section>`;
+
+const book=document.getElementById('book');
+book.innerHTML=cover+pages.map(pg=>`<section class="sheet"><div class="page">${pg.map(panel).join('')}</div></section>`).join('')+end;
+
+const sheets=[...book.children],pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const label=i=>i===0?'Obálka':i===sheets.length-1?'Konec':`${i} / ${pages.length}`;
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
+const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
+book.addEventListener('scroll',()=>requestAnimationFrame(sync));
+prev.addEventListener('click',()=>show(cur-1));next.addEventListener('click',()=>show(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+sync();
+}
+</script>
+</body>
+</html>

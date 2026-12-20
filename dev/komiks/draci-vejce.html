@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Princezna Míla a dračí vejce</title>
+<meta name="claude:search" content="Akční komiks ke společnému čtení: princezna Míla s poníkem Dupim veze dračí vejce zpátky k dračí mámě, než zapadne slunce. Rozbitý most, vejce kutálející se z kopce a zrcátko, kterým zavolá dračí mámu. Rodič čte bubliny, dítě čte velká barevná slova. Deset stran po šesti obrázcích.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#5b3a9c;--paper:#fffdf6;--ink:#17233f;--a:#2f62d0;--b:#16936a;--muted:#5b6885;--sun:#ffbe2e;--cap:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden}
+.book{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.sheet{flex:none;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:10px 10px 76px;overflow-y:auto}
+.page{background:var(--paper);border-radius:20px;box-shadow:0 10px 30px #0004;padding:12px;width:min(100%,calc((100vh - 100px)*1.5));aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.panel{container-type:inline-size;position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#bfe3ff}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bub{position:absolute;inset:0 0 auto 0;padding:3.5cqw;display:flex;flex-direction:column;gap:2.6cqw;align-items:flex-start;pointer-events:none}
+.bub>div{font-weight:700;font-size:5.7cqw;line-height:1.12;text-transform:uppercase;letter-spacing:.01em;max-width:94%;padding:1.6cqw 3cqw;border:.7cqw solid var(--ink);position:relative}
+.bub .n{background:var(--cap);border-radius:1.5cqw}
+.bub .l,.bub .r{background:#fff;border-radius:5cqw}
+.bub .r{align-self:flex-end}
+.bub .l::after,.bub .r::after{content:"";position:absolute;bottom:-3.6cqw;width:5cqw;height:5cqw;background:#fff;border:.7cqw solid var(--ink);border-top:0;border-left:0;transform:skewY(35deg) rotate(45deg)}
+.bub .l::after{left:16%}.bub .r::after{right:16%}
+.bub .fx{background:none;border:0;padding:0;font-weight:800;font-size:11cqw;color:#e2384d;-webkit-text-stroke:.5cqw var(--ink);transform:rotate(-6deg);align-self:center}
+.rd{position:absolute;left:3cqw;bottom:3cqw;background:#fff;border:.9cqw solid var(--ink);border-radius:4cqw;padding:.6cqw 3.2cqw .2cqw 9.5cqw;font-weight:800;font-size:9.5cqw;line-height:1.05;white-space:nowrap;box-shadow:0 1cqw 0 var(--ink)}
+.rd.rt{left:auto;right:3cqw}
+.rd::before{content:"";position:absolute;left:2.6cqw;top:50%;width:5cqw;height:5cqw;margin-top:-2.7cqw;background:var(--sun);border:.6cqw solid var(--ink);border-radius:50%}
+.rd .w{display:inline-block;margin:0 .1em}
+.s.a{color:var(--a)}.s.b{color:var(--b)}
+.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center;padding:18px 22px}
+.cover h1{margin:0;font-weight:800;font-size:clamp(34px,6.4vw,92px);line-height:1;text-transform:uppercase}
+.cover h1 span{color:#d6337a}
+.cover .art{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:4px solid var(--ink)}
+.cover .art svg{position:absolute;inset:0;width:100%;height:100%}
+.cover p{margin:6px 0 0;font-size:clamp(15px,1.6vw,22px);color:var(--ink);font-weight:600}
+.cover .rd{position:relative;left:0;bottom:0;border-width:3px;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:inline-block;font-size:clamp(22px,2.4vw,34px);vertical-align:middle;padding-left:2.2em;margin:0 .3em}
+.cover .rd::before{left:.5em;width:1em;height:1em;margin-top:-.55em}
+.num{position:absolute;inset:auto 0 12px;display:flex;justify-content:center;align-items:center;gap:16px}
+.num button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 30px/1 "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0003}
+.num button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.num button:disabled{opacity:.35;cursor:default}
+.num span{color:#fff;font-weight:800;font-size:22px;min-width:5.5em;text-align:center}
+@media (max-aspect-ratio:1/1){
+  .sheet{place-items:start center}
+  .page{width:100%;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}
+  .panel{aspect-ratio:1/1}
+  .cover{grid-template-rows:auto auto auto}.cover .art{aspect-ratio:1/1}
+}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body{background:#fff;overflow:visible;height:auto}
+  .book{display:block;height:auto;overflow:visible}
+  .sheet{height:auto;padding:0;break-after:page;display:block;overflow:visible}
+  .page{width:100%;box-shadow:none;border-radius:0;aspect-ratio:auto;height:192mm;padding:0}
+  .num{display:none}
+}
+</style>
+</head>
+<body>
+<main class="book" id="book"></main>
+<nav class="num"><button id="prev" aria-label="Předchozí strana">‹</button><span id="pg"></span><button id="next" aria-label="Další strana">›</button></nav>
+<script>
+{
+/* ---------- Kresba. viewBox 0 -140 400 400: nahoře nebe pro bubliny, zem dole (nohy na y≈236) ---------- */
+const K='#1d2440', SK='#f2c49e', OR='#f28c28', BL='#2f62d0', RED='#e2384d', YE='#ffd34d', PK='#ee6aa7', PU='#7a3fb8', MINT='#7be0a8', LIL='#b68be8';
+const g=(x,y,s,f,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${f?-s:s} ${s})">${body}</g>`;
+const st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+
+function face(m,e){
+  let eyes=e==='shut'?`<path d="M-10,-90 Q-6,-95 -2,-90 M2,-90 Q6,-95 10,-90" fill="none" ${st} stroke-width="2.5"/>`:e==='big'?`<circle cx="-6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="-5" cy="-92" r="2" fill="${K}"/><circle cx="7" cy="-92" r="2" fill="${K}"/>`:`<circle cx="-6" cy="-91" r="2.6" fill="${K}"/><circle cx="6" cy="-91" r="2.6" fill="${K}"/>`;
+  if(m==='sad') eyes+=`<path d="M-10,-98 L-3,-96 M10,-98 L3,-96" ${st} stroke-width="2.2"/>`;
+  const mouth={smile:`<path d="M-7,-83 Q0,-76 7,-83" fill="none" ${st}/>`,open:`<ellipse cx="0" cy="-81" rx="4.5" ry="5.5" fill="#8a2a2a" ${st} stroke-width="2"/>`,sad:`<path d="M-6,-78 Q0,-84 6,-78" fill="none" ${st}/>`,laugh:`<path d="M-8,-84 Q0,-72 8,-84 Z" fill="#8a2a2a" ${st} stroke-width="2"/>`}[m||'smile'];
+  return eyes+mouth+`<circle cx="-11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/><circle cx="11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/>`;
+}
+const ARMS={stand:[[-22,-36],[22,-36]],wave:[[-22,-36],[30,-104]],point:[[-22,-36],[46,-70]],up:[[-32,-104],[32,-104]],hold:[[-12,-50],[12,-50]],run:[[-28,-50],[26,-80]],head:[[-14,-104],[14,-104]],wide:[[-42,-52],[42,-52]]};
+const arms=(p,col)=>ARMS[p||'stand'].map(([x,y],i)=>`<path d="M${i?13:-13},-64 L${x},${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${SK}" ${st} stroke-width="2"/>`).join('');
+const legs=(p,col)=>p==='run'?`<path d="M-4,-36 L-22,-6 M4,-36 L18,-14 L30,-18" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="-24" cy="-3" rx="9" ry="4" fill="${K}"/><ellipse cx="33" cy="-17" rx="8" ry="4" fill="${K}" transform="rotate(-30 33 -17)"/>`
+  :`<rect x="-12" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><rect x="2" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><ellipse cx="-8" cy="-1" rx="9" ry="4" fill="${K}"/><ellipse cx="9" cy="-1" rx="9" ry="4" fill="${K}"/>`;
+const fringe=c=>`<path d="M-17,-90 Q-16,-110 0,-108 Q16,-110 17,-90 Q8,-100 0,-99 Q-8,-100 -17,-90 Z" fill="${c}" ${st}/>`;
+const crown=z=>`<g transform="translate(0 -103) scale(${z})"><path d="M-14,2 L-15,-18 L-7,-8 L0,-22 L7,-8 L15,-18 L14,2 Z" fill="${YE}" ${st} stroke-width="2.5"/><circle cx="0" cy="-5" r="3.2" fill="${RED}"/></g>`;
+const HAT=o=>({tiara:fringe(o.hair)+crown(.8),king:fringe(o.hair)+crown(1.2),
+  hair:fringe('#8a5a33'),
+  pig:`<circle cx="-21" cy="-94" r="8" fill="#e0a43a" ${st}/><circle cx="21" cy="-94" r="8" fill="#e0a43a" ${st}/>`+fringe('#e0a43a'),
+  dark:`<path d="M-17,-90 Q-18,-112 0,-109 Q18,-112 17,-90 Q6,-102 -17,-90 Z" fill="#2b2b33" ${st}/>`})[o.hat||'hair'];
+const BEARD=`<path d="M-16,-88 Q-16,-60 0,-58 Q16,-60 16,-88 Q8,-78 0,-79 Q-8,-78 -16,-88 Z" fill="#f2f2f5" ${st} stroke-width="2"/>`;
+const MIRROR=`<rect x="-4" y="8" width="8" height="26" rx="4" fill="${YE}" ${st} stroke-width="2"/><ellipse cx="0" cy="-6" rx="15" ry="18" fill="${YE}" ${st} stroke-width="2.5"/><ellipse cx="0" cy="-6" rx="10" ry="13" fill="#dff4ff" stroke="${K}" stroke-width="1.5"/><path d="M-4,-13 l6,-5" stroke="#fff" stroke-width="2.5"/>`;
+function CARRY(o){
+  if(o.carry==='bundle') return vejce(0,-40,.42,{crack:o.crack})+`<path d="M-26,-56 Q0,-44 26,-56 L22,-28 Q0,-20 -22,-28 Z" fill="${PU}" ${st}/>`;
+  if(o.carry==='net') return `<path d="M-42,-54 Q0,-40 42,-54 L48,-2 Q0,8 -48,-2 Z" fill="${PU}" ${st}/>`;
+  if(o.carry==='netegg') return `<path d="M-42,-54 Q0,-30 42,-54 L48,-2 Q0,8 -48,-2 Z" fill="${PU}" ${st}/>`+vejce(0,-40,.42)+`<path d="M-46,-30 Q0,-12 46,-30 L48,-2 Q0,8 -48,-2 Z" fill="${PU}" ${st}/>`;
+  if(o.carry==='mirror'){const [hx,hy]=ARMS[o.p][1];return g(hx+2,hy-14,1,0,MIRROR)}
+  return '';
+}
+/* postava: o={p:póza,m:pusa,e:oči,f:otočit,shirt,dress,hair,long,hat,cape,beard,carry,r:náklon} */
+function person(x,y,s=1,o={}){
+  const sh=o.shirt||OR, run=o.p==='run';
+  const cape=o.cape?(run?`<path d="M-12,-72 L-60,-28 Q-42,-8 -22,-10 L14,-72 Z" fill="${o.cape}" ${st}/>`:`<path d="M-14,-72 L-40,-4 Q0,4 40,-4 L14,-72 Z" fill="${o.cape}" ${st}/>`):'';
+  const back=o.long?`<path d="M-19,-96 Q-27,-64 -25,-50 Q0,-42 25,-50 Q27,-64 19,-96 Z" fill="${o.hair}" ${st}/>`:'';
+  const body=o.dress?(run?`<path d="M-6,-12 L-20,-2 M10,-12 L26,-14" stroke="${SK}" stroke-width="7" stroke-linecap="round"/><ellipse cx="-22" cy="-1" rx="7" ry="4" fill="${K}"/><ellipse cx="28" cy="-14" rx="7" ry="4" fill="${K}"/><path d="M-15,-72 L15,-72 L36,-16 Q4,-6 -28,-12 Z" fill="${sh}" ${st}/>`
+      :`<ellipse cx="-10" cy="-2" rx="8" ry="4" fill="${K}"/><ellipse cx="10" cy="-2" rx="8" ry="4" fill="${K}"/><path d="M-15,-72 L15,-72 L33,-6 Q0,0 -33,-6 Z" fill="${sh}" ${st}/>`)+`<path d="M-18,-50 Q0,-45 18,-50" stroke="#fff" stroke-width="4" fill="none"/>`
+    :`${legs(o.p,o.pants||'#2b3a67')}<rect x="-17" y="-72" width="34" height="42" rx="10" fill="${sh}" ${st}/>`;
+  return g(x,y,s,o.f,`${cape}${back}${body}${CARRY(o)}${arms(o.p,sh)}
+   <circle cx="0" cy="-90" r="17" fill="${SK}" ${st}/>${HAT(o)}${o.beard?BEARD:''}${face(o.m,o.e)}
+   ${o.sweat?`<path d="M20,-104 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}`,o.r||0)}
+const mila=(x,y,s,o={})=>person(x,y,s,{dress:1,shirt:PK,hair:'#b5652e',long:1,hat:'tiara',cape:PU,...o});
+const king=(x,y,s,o={})=>person(x,y,s,{dress:1,shirt:'#c8323f',hair:'#d9d9e0',hat:'king',cape:PU,beard:1,...o});
+const kid=(x,y,s,c,h,o={})=>person(x,y,s,{shirt:c,hat:h,pants:'#4a5b8f',...o});
+
+/* poník Dupi (kouká doprava) */
+function pony(x,y,s=1,o={}){
+  const B='#fffaf2',M='#ff8fc8';
+  const L=o.run?[[-40,-44,-68,-14],[-26,-44,-36,-4],[30,-44,56,-16],[44,-44,78,-34]]:[[-40,-44,-42,0],[-24,-44,-24,0],[28,-44,28,0],[44,-44,44,0]];
+  const lg=L.map(([a,b,c,d])=>`<path d="M${a},${b} L${c},${d}" stroke="${K}" stroke-width="15" stroke-linecap="round"/><path d="M${a},${b} L${c},${d}" stroke="${B}" stroke-width="9" stroke-linecap="round"/><circle cx="${c}" cy="${d}" r="6.5" fill="${LIL}" ${st} stroke-width="2"/>`).join('');
+  const rider=o.rider?mila(-4,-40,.8,{p:o.rp||'stand',m:o.rm,e:o.re,carry:o.rc,cape:o.rcape===false?false:PU}):'';
+  const leg=o.rider?`<path d="M4,-76 L10,-46" stroke="${PK}" stroke-width="11" stroke-linecap="round"/><ellipse cx="12" cy="-42" rx="7" ry="4" fill="${K}"/>`:'';
+  const eye=o.e==='big'?`<circle cx="74" cy="-117" r="5.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="73" cy="-117" r="2.6" fill="${K}"/>`:o.e==='shut'?`<path d="M69,-117 q5,-5 10,0" fill="none" ${st} stroke-width="2.5"/>`:`<circle cx="74" cy="-117" r="3.4" fill="${K}"/><circle cx="75" cy="-118" r="1" fill="#fff"/>`;
+  return g(x,y,s,o.f,`${lg}
+   <path d="M-52,-66 Q-94,-64 -86,-14 Q-74,-42 -54,-50 Z" fill="${M}" ${st}/>
+   ${rider}
+   <ellipse cx="0" cy="-60" rx="56" ry="26" fill="${B}" ${st}/>
+   <path d="M24,-70 L50,-120 L74,-112 L62,-58 Z" fill="${B}"/>
+   <path d="M28,-77 L50,-120 M62,-58 L72,-104" ${st} fill="none"/>
+   <ellipse cx="80" cy="-110" rx="26" ry="15" transform="rotate(30 80 -110)" fill="${B}" ${st}/>
+   <path d="M56,-124 L60,-148 L71,-127 Z" fill="${B}" ${st} stroke-width="2.5"/>
+   <path d="M52,-134 Q26,-112 20,-72 Q36,-92 44,-86 Q44,-108 64,-124 Z" fill="${M}" ${st} stroke-width="2.5"/>
+   <path d="M64,-128 q-14,6 -4,20" fill="${M}" ${st} stroke-width="2"/>
+   ${eye}<circle cx="98" cy="-97" r="2" fill="${K}"/><path d="M86,-90 q6,4 11,0" fill="none" ${st} stroke-width="2"/><circle cx="82" cy="-103" r="4" fill="#f59a9a" opacity=".7"/>
+   <path d="M-20,-84 Q2,-92 24,-84 L20,-68 L-16,-68 Z" fill="${PU}" ${st} stroke-width="2.5"/>
+   ${leg}
+   ${o.basket?g(-34,-40,.42,0,kosik(0,0,1,{})):''}
+   ${o.sweat?`<path d="M58,-142 q4,7 0,10 q-4,-3 0,-10 Z M44,-150 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}`)}
+
+/* vejce: základna na y=8 */
+function vejce(x,y,s=1,o={}){
+  const cr=o.crack?`<path d="M-30,-30 L-18,-40 L-8,-28 L4,-42 L14,-30 L28,-38" fill="none" ${st} stroke-width="3.5"/>`+(o.crack>1?`<path d="M-10,-56 L-2,-46 L-12,-38 M14,-30 L20,-14 L10,-4" fill="none" ${st} stroke-width="3"/><path d="M-6,-70 L4,-80 L10,-66 Z" fill="#fff4d6" ${st} stroke-width="2"/>`:''):'';
+  const gl=o.glow?`<path d="M-50,-60 l-14,-10 M-56,-30 h-18 M50,-60 l14,-10 M56,-30 h18 M0,-84 v-16" stroke="${OR}" stroke-width="5" stroke-linecap="round"/>`:'';
+  return g(x,y,s,0,`${gl}<path d="M0,-70 C24,-70 34,-34 34,-20 C34,0 18,8 0,8 C-18,8 -34,0 -34,-20 C-34,-34 -24,-70 0,-70 Z" fill="#fff4d6" ${st}/>
+   <circle cx="-14" cy="-44" r="7" fill="${MINT}"/><circle cx="12" cy="-22" r="9" fill="${LIL}"/><circle cx="16" cy="-52" r="5" fill="${LIL}"/><circle cx="-16" cy="-12" r="5" fill="${MINT}"/>${cr}`,o.r||0)}
+const kosik=(x,y,s=1,o={})=>g(x,y,s,0,`${o.egg===false?'':vejce(0,-34,.7,{r:o.wob?-14:0})}<path d="M-40,-34 Q0,-96 40,-34" fill="none" stroke="#8a5a33" stroke-width="6"/>
+  <path d="M-44,-34 H44 L34,0 H-34 Z" fill="#d9a86b" ${st}/><path d="M-40,-22 H40 M-37,-10 H37" stroke="#8a5a33" stroke-width="2.5"/>`);
+const uzlik=(x,y,s=1,o={})=>g(x,y,s,0,`${vejce(0,-30,1,{crack:o.crack})}<path d="M-52,-44 Q0,-22 52,-44 L42,4 Q0,16 -42,4 Z" fill="${PU}" ${st}/><path d="M-30,-20 Q0,-8 30,-20" stroke="#9b62d6" stroke-width="4" fill="none"/>${o.warm?`<path d="M-70,-60 q-10,-14 0,-28 M70,-60 q10,-14 0,-28 M-82,-30 q-10,-14 0,-28 M82,-30 q10,-14 0,-28" fill="none" stroke="${OR}" stroke-width="4" stroke-linecap="round"/>`:''}`);
+
+/* dračí hlava (kouká doleva), střed 0,0 */
+function drakHead(o={}){
+  const C=o.c||'#3fae6a';
+  const horns=o.baby?`<circle cx="6" cy="-30" r="7" fill="${YE}" ${st} stroke-width="2.5"/><circle cx="24" cy="-24" r="6" fill="${YE}" ${st} stroke-width="2.5"/>`:`<path d="M14,-26 L22,-56 L32,-22 Z M-8,-30 L-4,-60 L8,-28 Z" fill="${YE}" ${st} stroke-width="2.5"/>`;
+  const eye=o.e==='shut'?`<path d="M-16,-6 Q-5,-18 6,-6" fill="none" ${st} stroke-width="3.5"/>`
+    :`<ellipse cx="-4" cy="-8" rx="${o.baby?13:11}" ry="${o.baby?15:13}" fill="#fff" ${st} stroke-width="2"/><circle cx="-8" cy="-6" r="${o.baby?7:6}" fill="${K}"/><circle cx="-10" cy="-9" r="2.2" fill="#fff"/>`;
+  const lash=o.baby||o.e==='shut'?'':`<path d="M-13,-20 l-4,-7 M-4,-23 v-8 M5,-20 l4,-7" ${st} stroke-width="2"/>`;
+  const mouth=o.m==='open'?`<path d="M-60,16 Q-38,36 -16,16 Z" fill="#8a2a2a" ${st} stroke-width="2.5"/>`:`<path d="M-58,18 Q-38,30 -18,18" fill="none" ${st}/>`;
+  return `${horns}<ellipse cx="0" cy="0" rx="40" ry="32" fill="${C}" ${st}/><ellipse cx="-36" cy="10" rx="26" ry="19" fill="${C}" ${st}/>
+   <circle cx="-52" cy="4" r="3" fill="${K}"/><circle cx="-42" cy="1" r="3" fill="${K}"/>${mouth}${eye}${lash}<circle cx="16" cy="10" r="6" fill="#f59a9a" opacity=".7"/>
+   ${o.sniff?`<path d="M-66,-8 l-10,-6 M-68,4 h-12 M-64,14 l-10,6" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>`:''}
+   ${o.smoke?`<circle cx="-70" cy="-8" r="8" fill="#e5e5ea" ${st} stroke-width="1.5"/><circle cx="-82" cy="-22" r="11" fill="#e5e5ea" ${st} stroke-width="1.5"/>`:''}`;
+}
+/* dračí máma (kouká doleva), zem y=0 */
+function drak(x,y,s=1,o={}){
+  const C='#3fae6a',L='#c9f0b8',W='#2a8a52';
+  const wing=o.fly?`<path d="M20,-100 Q10,-250 150,-262 Q120,-222 140,-192 Q100,-192 104,-152 Q70,-162 60,-110 Z" fill="${W}" ${st}/>`
+    :`<path d="M10,-100 Q40,-190 120,-182 Q100,-152 108,-130 Q78,-132 76,-106 Q50,-114 40,-88 Z" fill="${W}" ${st}/>`;
+  const riders=o.riders?pony(70,-104,.36,{})+mila(36,-104,.5,{p:'wave',cape:false,m:'laugh'})+dracek(-2,-108,.5,{}):'';
+  return g(x,y,s,o.f,`${wing}
+   <path d="M60,-50 Q160,-36 176,-92 Q180,-110 198,-104 Q186,-10 50,-18 Z" fill="${C}" ${st}/><path d="M192,-104 l8,-16 l7,17 Z" fill="${YE}" ${st} stroke-width="2"/>
+   ${o.fly?'':`<rect x="-36" y="-40" width="26" height="40" rx="10" fill="${C}" ${st}/><rect x="34" y="-40" width="26" height="40" rx="10" fill="${C}" ${st}/>`}
+   ${[[22,-114],[52,-108],[78,-94]].map(([a,b])=>`<path d="M${a-11},${b+5} L${a},${b-14} L${a+11},${b+5} Z" fill="${YE}" ${st} stroke-width="2"/>`).join('')}
+   <ellipse cx="10" cy="-66" rx="72" ry="48" fill="${C}" ${st}/>
+   <ellipse cx="-14" cy="-56" rx="40" ry="34" fill="${L}" ${st} stroke-width="2.5"/>
+   ${[-70,-56,-42].map(yy=>`<path d="M-48,${yy} Q-14,${yy+8} 20,${yy}" stroke="#8fcf7e" stroke-width="3" fill="none"/>`).join('')}
+   ${riders}
+   <path d="M-46,-92 L-82,-162 L-44,-178 L-6,-106 Z" fill="${C}"/><path d="M-46,-92 L-80,-158 M-46,-174 L-6,-106" ${st} fill="none"/>
+   ${g(-70,-184,1,0,drakHead(o))}`,o.r||0)}
+/* dráček */
+function dracek(x,y,s=1,o={}){
+  const C='#7fd67a',L='#e3f9c8';
+  const sh=`<path d="M-38,-28 L-26,-42 L-14,-28 L0,-44 L14,-28 L26,-42 L38,-28 C38,-4 22,6 0,6 C-22,6 -38,-4 -38,-28 Z" fill="#fff4d6" ${st}/><circle cx="-16" cy="-12" r="5" fill="${MINT}"/><circle cx="14" cy="-8" r="6" fill="${LIL}"/>`;
+  const head=g(-8,o.peek?-60:-72,.6,0,drakHead({c:C,baby:1,e:o.e,m:o.m,sniff:o.sniff}));
+  if(o.peek) return g(x,y,s,o.f,head+sh);
+  return g(x,y,s,o.f,`<path d="M18,-14 Q50,-10 56,-36 Q62,-46 70,-38 Q60,0 16,-4 Z" fill="${C}" ${st}/>
+   <path d="M8,-48 Q30,-88 52,-76 Q42,-60 26,-42 Z" fill="#4fb85a" ${st} stroke-width="2.5"/>
+   <ellipse cx="0" cy="-30" rx="26" ry="30" fill="${C}" ${st}/><ellipse cx="-6" cy="-24" rx="15" ry="20" fill="${L}"/>
+   <ellipse cx="-14" cy="-2" rx="10" ry="5" fill="${C}" ${st} stroke-width="2"/><ellipse cx="12" cy="-2" rx="10" ry="5" fill="${C}" ${st} stroke-width="2"/>
+   ${head}${o.shell?sh:''}`);
+}
+
+/* věci */
+const lesk=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,-14 L3,-3 L14,0 L3,3 L0,14 L-3,3 L-14,0 L-3,-3 Z" fill="#fff" stroke="${YE}" stroke-width="2"/>`);
+const srdce=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,12 C-32,-12 -18,-36 0,-20 C18,-36 32,-12 0,12 Z" fill="${PK}" ${st} stroke-width="2.5"/>`);
+const strom=(x,y,s=1)=>g(x,y,s,0,`<rect x="-6" y="-40" width="12" height="40" fill="#8a5a33" ${st} stroke-width="2.5"/><circle cx="0" cy="-58" r="26" fill="#2f9e5b" ${st}/><circle cx="-16" cy="-44" r="16" fill="#38b067" ${st}/><circle cx="16" cy="-46" r="16" fill="#38b067" ${st}/>`);
+const jedle=(x,y,s=1,c='#1f7a48')=>g(x,y,s,0,`<rect x="-5" y="-14" width="10" height="14" fill="#8a5a33"/><path d="M0,-90 L22,-50 H12 L28,-14 H-28 L-12,-50 H-22 Z" fill="${c}" ${st}/>`);
+const kvet=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}" ${st} stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="2" fill="${YE}"/>`;
+/* kmen: pařez na x, koruna na konci (f = otočit doleva) */
+const kmen=(x,y,s=1,f=0)=>g(x,y,s,f,`<path d="M0,-30 L210,-26 L210,-4 L0,0 Z" fill="#8a5a33" ${st}/><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#d9a86b" ${st} stroke-width="2.5"/><path d="M30,-18 H90 M120,-14 H180" stroke="#6b4426" stroke-width="3"/><circle cx="236" cy="-34" r="30" fill="#2f9e5b" ${st}/><circle cx="262" cy="-14" r="22" fill="#38b067" ${st}/><circle cx="218" cy="-8" r="20" fill="#38b067" ${st}/>`);
+const lano=(x1,y1,x2,y2)=>`<path d="M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+10} ${x2},${y2}" fill="none" stroke="#5a3a1e" stroke-width="9"/><path d="M${x1},${y1} Q${(x1+x2)/2},${Math.max(y1,y2)+10} ${x2},${y2}" fill="none" stroke="#e0b070" stroke-width="4" stroke-dasharray="6 4"/>`;
+const zaba=(x,y,s=1)=>g(x,y,s,0,`<ellipse cx="0" cy="0" rx="36" ry="9" fill="#2f9e5b" ${st} stroke-width="2"/><ellipse cx="0" cy="-14" rx="18" ry="13" fill="#5cc45c" ${st}/><circle cx="-9" cy="-28" r="7" fill="#5cc45c" ${st} stroke-width="2"/><circle cx="9" cy="-28" r="7" fill="#5cc45c" ${st} stroke-width="2"/><circle cx="-9" cy="-28" r="3" fill="${K}"/><circle cx="9" cy="-28" r="3" fill="${K}"/><path d="M-8,-12 Q0,-6 8,-12" fill="none" ${st} stroke-width="2"/>`);
+const plamen=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,0 Q-40,-34 -96,-14 Q-62,-2 -104,20 Q-52,22 -84,48 Q-30,32 0,12 Z" fill="${OR}" ${st}/><path d="M-4,4 Q-30,-14 -62,-2 Q-32,10 -54,26 Q-20,20 -4,10 Z" fill="${YE}"/>`);
+const paprsek=(x1,y1,x2,y2)=>`<path d="M${x1},${y1-4} L${x2},${y2-16} L${x2},${y2+16} L${x1},${y1+4} Z" fill="#fff3a0" opacity=".9" ${st} stroke-width="1.5"/>`+lesk(x2,y2,1.6)+lesk(x1,y1,.8);
+const rychlost=(x,y,c='#fff')=>`<path d="M${x},${y} h-60 M${x+8},${y+20} h-80 M${x},${y+40} h-50" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+const kamen=(x,y,s=1)=>g(x,y,s,0,`<path d="M-40,0 Q-46,-30 -16,-40 Q20,-48 38,-24 Q46,-6 40,0 Z" fill="#9aa1b6" ${st}/>`);
+const konfety=()=>[[40,-40,RED],[90,-90,BL],[150,-20,YE],[230,-80,'#16936a'],[300,-30,PK],[360,-100,OR],[70,30,YE],[330,10,BL],[200,-110,PK]].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/>`).join('');
+/* sluníčko na cestě oblohou: f = 0 ráno, 1 západ */
+function slunce(x,y,s,f){const a=Math.PI*(1-f),sx=90*Math.cos(a),sy=-90*Math.sin(a);
+  return g(x,y,s,0,`<path d="M-90,0 A90,90 0 0 1 90,0" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="8 10"/>
+   <g transform="translate(${sx} ${sy})">${Array.from({length:8},(_,i)=>{const b=i*Math.PI/4;return `<path d="M${22*Math.cos(b)},${22*Math.sin(b)} L${32*Math.cos(b)},${32*Math.sin(b)}" stroke="${OR}" stroke-width="5" stroke-linecap="round"/>`}).join('')}<circle r="18" fill="${YE}" ${st}/></g>
+   <path d="M-125,2 Q-90,-26 -50,0 Q-10,-20 30,0 Q78,-30 125,2 Z" fill="#4f9a5e" ${st}/>
+   <path d="M86,-6 L104,-44 L122,-6 Z" fill="#a0806e" ${st} stroke-width="2"/><circle cx="106" cy="-54" r="5" fill="#e5e5ea"/><circle cx="112" cy="-64" r="7" fill="#e5e5ea"/>
+   <rect x="-112" y="-34" width="10" height="26" fill="#fbeef5" ${st} stroke-width="2"/><path d="M-116,-34 L-107,-48 L-98,-34 Z" fill="${PU}" ${st} stroke-width="2"/>`)}
+/* zámek, zem y=0 */
+const zamek=(x,y,s=1,o={})=>{const W=o.night?'#ffe27a':'#bfe3ff';return g(x,y,s,0,`
+  ${[-110,110].map(tx=>`<rect x="${tx-26}" y="-200" width="52" height="200" fill="#f7e4ee" ${st}/><path d="M${tx-34},-200 L${tx},-262 L${tx+34},-200 Z" fill="${PU}" ${st}/><path d="M${tx},-262 V-290" ${st}/><path d="M${tx},-290 L${tx+24},-282 L${tx},-274 Z" fill="${PK}" ${st} stroke-width="2"/><rect x="${tx-9}" y="-172" width="18" height="28" rx="9" fill="${W}" ${st} stroke-width="2"/>`).join('')}
+  <rect x="-84" y="-150" width="168" height="150" fill="#fbeef5" ${st}/>
+  ${[-84,-52,-20,12,44].map(bx=>`<rect x="${bx+4}" y="-166" width="24" height="18" fill="#fbeef5" ${st} stroke-width="2.5"/>`).join('')}
+  <path d="M-30,0 V-52 A30,30 0 0 1 30,-52 V0 Z" fill="#8a5a33" ${st}/>
+  ${[-62,44].map(wx=>`<rect x="${wx}" y="-124" width="20" height="30" rx="10" fill="${W}" ${st} stroke-width="2"/>`).join('')}`)};
+const lampiony=lit=>`<path d="M-10,20 Q100,64 200,34 Q300,64 410,20" fill="none" stroke="${K}" stroke-width="2.5"/>`+[[40,34,RED],[105,44,YE],[165,38,PK],[235,38,'#5aa9ff'],[295,44,OR],[360,34,LIL]].map(([x,y,c])=>`${lit?`<circle cx="${x}" cy="${y+18}" r="30" fill="#fff3a0" opacity=".6"/>`:''}<rect x="${x-13}" y="${y+2}" width="26" height="34" rx="11" fill="${lit?c:'#8e86a8'}" ${st} stroke-width="2"/><rect x="${x-6}" y="${y-3}" width="12" height="6" fill="${K}"/>`).join('');
+const hvezdy=()=>[[30,-120],[90,-60],[150,-110],[240,-70],[320,-120],[370,-40],[60,10],[200,-20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('');
+
+/* pozadí */
+const skyR=(c='#bfe3ff')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>`;
+const sky=(c)=>skyR(c)+`<circle cx="350" cy="-30" r="22" fill="${YE}"/>`;
+const grass=(y=196,c='#8ccf6a')=>`<rect y="${y}" width="400" height="${270-y}" fill="${c}"/>`;
+const path=`<path d="M-10,250 Q200,214 410,230 L410,246 Q200,232 -10,270 Z" fill="#e3c88f"/>`;
+const mountBG=(c,dark)=>skyR(c)+`<path d="M30,196 L236,0 L262,16 L292,-8 L430,196 Z" fill="${dark?'#7d6458':'#a0806e'}" ${st}/><path d="M236,0 L262,16 L292,-8 L282,30 L246,36 Z" fill="${dark?'#9a7f70':'#c7a892'}"/><circle cx="262" cy="-24" r="12" fill="#e5e5ea"/><circle cx="276" cy="-44" r="16" fill="#e5e5ea"/>`+grass(196,'#b9a07a')+kamen(60,236,.6)+kamen(350,236,.5);
+const BG={
+  castle:()=>sky()+`<ellipse cx="200" cy="200" rx="260" ry="60" fill="#a6db85"/>`+zamek(200,196,.62)+grass(206)+path,
+  garden:()=>sky()+`<rect y="130" width="400" height="70" rx="30" fill="#2f9e5b"/>`+grass(196)+[[30,220,PK],[70,250,YE],[330,214,LIL],[370,250,PK],[200,252,YE]].map(([x,y,c])=>kvet(x,y,c)).join(''),
+  hall:()=>skyR('#efe2ff')+[60,200,340].map(x=>`<path d="M${x-30},120 V20 A30,30 0 0 1 ${x+30},20 V120 Z" fill="#bfe3ff" ${st}/>`).join('')+`<rect y="196" width="400" height="80" fill="#d9c6f0"/><path d="M150,196 L250,196 L300,270 L100,270 Z" fill="${RED}"/>`,
+  plain:(c='#fff3c4')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M200,80 L${200+500*Math.cos(a)},${80+500*Math.sin(a)} L${200+500*Math.cos(a+.26)},${80+500*Math.sin(a+.26)} Z" fill="#fff" opacity=".45"/>`}).join('')}`,
+  pink:()=>BG.plain('#ffd6ea'),
+  action:()=>BG.plain('#ffd0b5'),
+  gold:()=>BG.plain('#ffc98a'),
+  view:()=>sky()+`<path d="M180,196 L280,70 L300,84 L322,60 L420,196 Z" fill="#a0806e" ${st}/><circle cx="304" cy="40" r="10" fill="#e5e5ea"/><circle cx="314" cy="24" r="13" fill="#e5e5ea"/><ellipse cx="80" cy="206" rx="160" ry="50" fill="#a6db85"/>`+grass(206)+path,
+  meadow:()=>sky()+`<ellipse cx="80" cy="206" rx="140" ry="50" fill="#a6db85"/><ellipse cx="330" cy="210" rx="150" ry="44" fill="#9bd47a"/>`+grass(206)+path+kvet(30,262,PK)+kvet(380,256,YE),
+  day:()=>skyR('#bfe3ff'),
+  eve:()=>skyR('#ffc98a')+`<rect x="-10" y="-150" width="420" height="140" fill="#ffb27a"/>`,
+  forest:()=>skyR('#cfe8c8')+[[10,190,'#1f7a48'],[80,170,'#2a8a52'],[150,186,'#1f7a48'],[250,176,'#2a8a52'],[330,190,'#1f7a48'],[400,172,'#2a8a52']].map(([x,y,c])=>jedle(x,y,1.6,c)).join('')+grass(206,'#6fb05a')+path,
+  gap:()=>sky()+[20,370].map(x=>jedle(x,180,1.2)).join('')+`<rect x="136" y="200" width="140" height="80" fill="#3d8ad9"/><path d="M150,230 q15,-8 30,0 t30,0 t30,0 t30,0" fill="none" stroke="#bfe3ff" stroke-width="4"/><path d="M150,252 q15,-8 30,0 t30,0 t30,0 t30,0" fill="none" stroke="#bfe3ff" stroke-width="4"/><rect x="-10" y="196" width="150" height="80" fill="#8ccf6a" ${st}/><rect x="272" y="196" width="150" height="80" fill="#8ccf6a" ${st}/>`,
+  broken:()=>BG.gap()+`<path d="M96,192 H162 L174,214" fill="none" stroke="#8a5a33" stroke-width="10" stroke-linejoin="round"/><path d="M236,216 L250,192 H316" fill="none" stroke="#8a5a33" stroke-width="10" stroke-linejoin="round"/><rect x="190" y="238" width="34" height="8" fill="#8a5a33" transform="rotate(14 207 242)"/>`,
+  hill:()=>sky()+`<path d="M-10,44 L410,234 L410,280 L-10,280 Z" fill="#8ccf6a" ${st}/><path d="M-10,62 L410,252" stroke="#a6db85" stroke-width="8"/>`+kvet(60,120,PK)+kvet(330,250,YE),
+  pond:()=>sky()+`<ellipse cx="90" cy="200" rx="160" ry="40" fill="#a6db85"/>`+grass(196)+`<ellipse cx="380" cy="240" rx="110" ry="34" fill="#3d8ad9" ${st}/><path d="M300,240 q15,-6 30,0 t30,0 t30,0" stroke="#bfe3ff" stroke-width="3" fill="none"/><path d="M290,214 v-30 M298,214 v-38 M306,214 v-26" stroke="#2f7a3a" stroke-width="4"/>`,
+  mount:()=>mountBG('#ffe0b0'),
+  mountEve:()=>mountBG('#ffb88a',1),
+  cave:()=>skyR('#ffb27a')+`<rect x="-10" y="-40" width="420" height="320" fill="#a0806e"/><path d="M-10,-40 Q100,-70 200,-46 Q300,-74 410,-40" fill="none" ${st}/><path d="M80,240 Q80,50 200,50 Q320,50 320,240 Z" fill="#3a2a2a" ${st}/>`+kamen(40,250,.8)+kamen(370,250,.7),
+  horizon:()=>skyR('#ff9e6a')+`<rect x="-10" y="-150" width="420" height="150" fill="#ff7f72"/><circle cx="200" cy="196" r="56" fill="#ffd34d"/><path d="M-10,196 Q100,170 200,196 Q300,166 410,196 L410,280 L-10,280 Z" fill="#4f7a4e"/><path d="M250,196 L330,90 L350,104 L370,84 L420,196 Z" fill="#6b5148"/>`,
+  sky:()=>skyR('#ffb88a')+`<ellipse cx="80" cy="40" rx="60" ry="16" fill="#fff" opacity=".7"/><ellipse cx="320" cy="120" rx="70" ry="18" fill="#fff" opacity=".7"/>`,
+  night:()=>skyR('#2b3a78')+hvezdy()+`<circle cx="330" cy="-60" r="26" fill="#fff3c4"/><path d="M-10,200 Q100,150 200,190 Q300,150 410,190 L410,280 L-10,280 Z" fill="#2f5a46"/>`,
+  nightCastle:()=>skyR('#2b3a78')+hvezdy()+`<circle cx="340" cy="-70" r="24" fill="#fff3c4"/>`+zamek(120,200,.5,{night:1})+grass(200,'#3a6a50'),
+  fest:()=>skyR('#6b54b0')+hvezdy()+zamek(200,200,.6,{night:1})+grass(200,'#4a7a58')+lampiony(false),
+  festlit:()=>skyR('#6b54b0')+hvezdy()+zamek(200,200,.6,{night:1})+grass(200,'#4a7a58')+lampiony(true)
+};
+
+/* ---------- Příběh. b: bubliny [druh, text] — n = vypravěč, l/r = mluví postava vlevo/vpravo, fx = zvuk.
+   rd = slovo, které čte dítě (jen písmena O S A M E L I U P J T D Y R + dlouhé). rr = rd vpravo. ---------- */
+const P=(bg,art,b,rd,rr)=>({bg,art,b,rd,rr});
+const roll=`<path d="M150,70 l70,32 M136,96 l70,32 M168,48 l56,26" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
+const pages=[
+ [P('castle',pony(100,236,.95)+mila(300,244,1.15,{p:'wave'}),[['n','Tohle je princezna Míla. A tohle je její poník Dupi.']],'MÍ-LA','rr'),
+  P('garden',vejce(275,232,1.3,{glow:1})+mila(110,246,1.15,{p:'point',m:'open',e:'big'}),[['n','Jednou ráno našla Míla v zahradě obrovské vejce. Bylo celé teplé.']],'JÉ!'),
+  P('hall',`<path d="M50,240 Q110,214 170,240 Q110,256 50,240 Z" fill="${RED}" ${st}/>`+vejce(110,226,.85)+king(285,250,1.35,{p:'point',f:1,m:'open'}),[['r','To je dračí vejce! Spadlo až z Ohnivé hory.']]),
+  P('plain',vejce(200,205,2.2,{glow:1}),[['n','Až večer zapadne slunce, vylíhne se z něj dráček.'],['n','A dráček musí být u své maminky!']]),
+  P('view',mila(110,254,1.1,{p:'up',m:'open'})+king(300,252,1.2,{f:1,p:'point'}),[['r','Dračí máma bydlí na Ohnivé hoře. Je to daleko!'],['l','Já ho tam dovezu, tati! Než zapadne slunce!']]),
+  P('meadow',pony(180,236,1.3,{run:1,rider:1,rp:'run',rm:'laugh',basket:1})+rychlost(70,110),[['n','Míla dala vejce do košíku a vyrazila.']],'DUP DUP!','rr')],
+
+ [P('meadow',pony(140,236,1,{run:1,rider:1,rp:'run',rm:'laugh',basket:1})+rychlost(50,120)+kid(300,242,.65,'#16936a','dark',{p:'wave',f:1})+kid(360,242,.65,YE,'pig',{p:'up',f:1}),[['n','Dupi běžel jako vítr.'],['r','Ahoj, princezno!']],'DU-PI'),
+  P('day',slunce(200,200,1.6,.3),[['n','Slunce svítilo vysoko. Času bylo ještě dost.']]),
+  P('forest',pony(170,236,1,{rider:1,basket:1,e:'big',re:'big',rm:'open'}),[['n','Pak vjeli do Velkého lesa. Bylo tu ticho a šero.']],'PSST!','rr'),
+  P('pink',kosik(200,222,2.2,{wob:1})+`<path d="M96,70 l-18,-12 M86,104 h-22 M304,70 l18,-12 M314,104 h22" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`,[['fx','ŤUK ŤUK!'],['n','Vejce se v košíku zavrtělo. Dráček se už těšil ven.']]),
+  P('broken',pony(66,236,.72,{rider:1,basket:1,e:'big',re:'big',rm:'open'}),[['n','U řeky Dupi zabrzdil. Most byl rozbitý! V noci tu byla bouřka.']]),
+  P('plain',mila(200,266,1.9,{p:'head',m:'sad'}),[['l','Řeka je moc hluboká. Jak se dostaneme na druhou stranu?']],'AJ AJ AJ!')],
+
+ [P('forest',kmen(20,236,1)+mila(335,250,1.1,{p:'point',f:1,m:'open'}),[['n','Míla se rozhlédla. Na břehu ležel dlouhý strom. Spadl v té bouřce.']]),
+  P('plain',mila(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,60)+lesk(320,90,.8),[['l','Mám nápad! Dupi, ty jsi přece silný jako medvěd!']],'SUPER!'),
+  P('forest',kmen(150,236,.9,1)+lano(150,222,282,172)+pony(305,236,.9,{})+mila(215,250,.95,{p:'hold'}),[['n','Míla vzala lano ze sedla. Jeden konec uvázala ke stromu, druhý k Dupimu.']]),
+  P('action',kmen(130,236,.9,1)+lano(130,222,222,176)+pony(250,236,1,{run:1,sweat:1,e:'shut'})+`<path d="M340,150 l20,-6 M344,170 l22,0" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,[['fx','HÓ RUK!'],['n','Dupi táhl a táhl. Strom se pomalu posouval k řece.']],'DÁL! DÁL!','rr'),
+  P('gap',kmen(70,200,1.05)+`<path d="M180,226 q-10,-20 -24,-26 M210,224 q0,-24 4,-34 M240,226 q10,-20 24,-26" fill="none" stroke="#bfe3ff" stroke-width="5" stroke-linecap="round"/>`,[['fx','BUM!'],['n','Strom spadl přes řeku. A byl tu nový most!']],'MOST!','rr'),
+  P('gap',kmen(70,200,1.05)+pony(110,170,.55,{})+mila(215,170,.75,{p:'point'}),[['n','Pomalu a opatrně. Krok za krokem…']],'PO-MA-LU!','rr')],
+
+ [P('meadow',mila(120,250,1.25,{p:'up',m:'laugh'})+pony(330,236,1,{f:1,e:'shut'})+srdce(225,60,1.2)+srdce(262,28,.8),[['l','Dupi, ty jsi nejlepší poník na světě!']],'SUPER!'),
+  P('day',slunce(200,200,1.6,.55),[['n','Slunce už bylo za půlkou nebe. Rychle dál!']]),
+  P('hill',g(140,108,1,0,pony(0,0,.9,{run:1,rider:1,rp:'run',rm:'laugh',basket:1}),24)+`<path d="M262,176 q12,-18 26,-4" fill="none" stroke="#8a5a33" stroke-width="7" stroke-linecap="round"/>`,[['n','Jely dolů z kopce. Hop přes kořen…'],['fx','HOP!']]),
+  P('hill',g(100,90,1,0,pony(0,0,.8,{run:1,rider:1,rp:'head',re:'big',rm:'open'}),24)+vejce(272,64,.7,{r:40})+`<path d="M150,20 Q210,-10 250,40" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="7 7"/>`,[['fx','HUP!'],['n','…a vejce vyskočilo z košíku!']],'JÉ!','rr'),
+  P('hill',roll+vejce(256,146,.8,{r:70}),[['n','Koulelo se z kopce. Rychleji a rychleji!']],'TAM JE!'),
+  P('pond',mila(70,246,.9,{p:'run',m:'open',e:'big'})+vejce(190,228,.6,{r:50})+`<path d="M168,200 l-26,-6 M164,216 h-30" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,[['n','A dole byl rybník! Vejce nesmí do studené vody!']])],
+
+ [P('hill',g(160,117,1,0,pony(0,0,.9,{run:1,rider:1,rp:'point',rm:'open'}),24)+rychlost(110,30),[['n','Míla skočila na Dupiho. Uháněli z kopce za vejcem.']],'DUP DUP!'),
+  P('plain',`<path d="M139,68 Q200,48 261,68 L294,252 Q200,272 106,252 Z" fill="${PU}" ${st}/>`+mila(200,266,1.9,{p:'up',cape:false,m:'open'}),[['n','Míla si sundala svůj fialový plášť.'],['l','Dupi, předběhni ho!']]),
+  P('meadow',vejce(90,230,.55,{r:50})+pony(255,236,1,{run:1,rider:1,rp:'up',rm:'open',rcape:false})+rychlost(165,110),[['n','Dupi byl rychlejší než vejce. Předběhl ho!']]),
+  P('pond',vejce(90,228,.55,{r:30})+`<path d="M138,200 l-26,-6 M134,216 h-30" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`+mila(290,246,1.2,{p:'wide',cape:false,f:1,m:'open',e:'big',carry:'net'}),[['fx','FŠŠŠ!'],['n','Míla roztáhla plášť jako síť…']]),
+  P('pond',mila(290,246,1.2,{p:'wide',cape:false,f:1,m:'laugh',carry:'netegg'})+lesk(210,110)+lesk(320,90,.8),[['fx','BUCH!'],['n','…a vejce vletělo přímo do něj! Kousek od vody.']],'MÁ-ME TO!'),
+  P('pond',mila(150,250,1.3,{p:'hold',cape:false,carry:'bundle',m:'laugh'})+zaba(350,236,.9),[['l','Uf! Ty jsi ale zlobidlo!'],['r','Kvák!']],'JU-PÍ!')],
+
+ [P('pink',uzlik(200,232,1.8,{warm:1}),[['n','Míla zabalila vejce do teplého pláště. Teď už nevypadne.'],['fx','ŤUK!']]),
+  P('mount',pony(110,236,.85,{rider:1,rp:'hold',rc:'bundle',rcape:false}),[['n','Konečně byly u Ohnivé hory. Nahoře se kouřilo.']],'TAM!','rr'),
+  P('eve',slunce(200,200,1.6,.88),[['n','Jenže slunce už bylo nízko. Skoro za kopci!']]),
+  P('plain',uzlik(200,232,1.8,{crack:1}),[['fx','KŘUP!'],['n','Na vejci se objevila první prasklina!']],'JÉ!'),
+  P('mount',pony(275,236,.8,{e:'big'})+mila(110,250,1.2,{p:'point',cape:false,m:'open',e:'big'}),[['l','Nahoru je to moc daleko. To nestihneme!']]),
+  P('mount',uzlik(70,236,.55)+mila(190,250,1.35,{p:'head',cape:false,m:'sad'})+pony(330,236,.75,{f:1,e:'shut'}),[['n','Míla se zastavila. Slunce zapadá. Co teď?']])],
+
+ [P('gold',g(200,150,2.4,0,MIRROR,-20)+lesk(110,70)+lesk(300,60,1.2)+lesk(290,190,.7),[['n','Vtom jí z kapsy vypadlo malé zrcátko. Zablýsklo se v posledním sluníčku.']]),
+  P('plain',mila(200,266,1.9,{p:'up',m:'laugh',cape:false})+lesk(80,70)+lesk(320,90,.8),[['l','Mám to! Pošlu dračí mámě světýlko!']],'MÁM TO!'),
+  P('mount',paprsek(129,121,262,22)+mila(90,250,1.1,{p:'up',cape:false,carry:'mirror',m:'laugh'}),[['n','Míla chytila sluníčko do zrcátka a poslala ho nahoru. Blik, blik, blik!']],'TAM!','rr'),
+  P('cave',`<path d="M60,-40 L130,120 L150,100 Z" fill="#fff3a0" opacity=".8"/>`+`<ellipse cx="170" cy="160" rx="14" ry="8" fill="${YE}"/><ellipse cx="230" cy="160" rx="14" ry="8" fill="${YE}"/><circle cx="168" cy="160" r="4" fill="${K}"/><circle cx="228" cy="160" r="4" fill="${K}"/>`,[['fx','BLIK!'],['n','Nahoře v jeskyni se něco pohnulo…']]),
+  P('cave',g(210,146,1.6,0,drakHead({})),[['n','Dračí máma! Uviděla to světýlko.']],'JÉ!'),
+  P('sky',drak(230,210,.72,{fly:1,r:-14,m:'open'})+rychlost(380,40,'#fff'),[['fx','VŠŠŠ!'],['n','A už letěla dolů. Obrovská a rychlá!']],'LE-TÍ!','rr')],
+
+ [P('mount',drak(285,236,.8,{m:'open'})+pony(40,236,.72,{e:'big'})+mila(135,250,1.1,{cape:false,carry:'bundle',e:'big',m:'open'}),[['fx','BUM!'],['n','Dupi se schoval za Mílu.']],'ÁÁÁ!','rr'),
+  P('plain',g(230,150,2.4,0,drakHead({smoke:1})),[['r','Kdo to tu na mě bliká?']]),
+  P('mount',drak(360,236,.8)+mila(120,250,1.3,{p:'hold',cape:false,carry:'bundle'}),[['l','Dobrý večer, dračí paní. Nesu vám vaše vejce!']]),
+  P('mount',drak(270,236,.8,{e:'shut'})+srdce(170,60)+srdce(200,28,.7)+mila(80,250,1,{cape:false,carry:'bundle',m:'laugh'}),[['n','Dračí máma se usmála. Hledala ho celý den!']]),
+  P('horizon','',[['n','A právě v tu chvíli zapadlo slunce…']]),
+  P('pink',uzlik(200,232,1.8,{crack:2}),[['fx','KŘUP! KŘUP!']],'PSST!')],
+
+ [P('pink',dracek(200,232,2.2,{peek:1}),[['n','Z vejce vykoukl malý zelený dráček.']],'JÉ!'),
+  P('mountEve',dracek(140,236,1.4,{shell:1,f:1})+g(370,110,1.3,0,drakHead({e:'shut'})),[['n','A hned řekl své první slovo:']],'MÁ-MA!','rr'),
+  P('mountEve',drak(260,236,.82,{e:'shut'})+dracek(100,236,.85,{f:1,e:'shut'})+srdce(150,40)+srdce(190,10,.7),[['n','Byl u maminky. Přesně včas.']]),
+  P('mountEve',dracek(290,236,1.1,{})+mila(110,250,1.2,{p:'wave',cape:false,m:'laugh'}),[['r','A ty jsi kdo?'],['l','Já jsem Míla!']],'MÍ-LA'),
+  P('mountEve',drak(285,236,.82)+mila(80,250,1,{p:'wave',cape:false}),[['r','Děkuju, princezno. Jsi moc statečná. Svezu vás domů!']]),
+  P('night',drak(220,200,.74,{fly:1,riders:1,r:-6})+rychlost(380,150,'#fff'),[['fx','JUCHÚÚ!'],['n','A letěli nad lesem, nad řekou, až domů.']],'LE-TÍ-ME!','rr')],
+
+ [P('fest',drak(90,60,.22,{fly:1})+king(300,252,1.25,{f:1,p:'point',m:'open',e:'big'}),[['n','Na zámku byla zrovna večerní slavnost.'],['r','Co to tam letí?']]),
+  P('fest',mila(115,252,1.2,{p:'up',cape:false,m:'laugh'})+king(290,252,1.3,{f:1,p:'up',m:'laugh'}),[['l','Tati! Já to dokázala!'],['r','Mílo! Ty jsi moje statečná princezna!']],'TÁ-TA!'),
+  P('fest',dracek(285,236,1.6,{sniff:1,e:'big'}),[['n','Dráčka to začalo šimrat v nose…']],'Á... Á...'),
+  P('action',dracek(300,240,1.5,{e:'shut',m:'open'})+plamen(222,140,1.4),[['fx','HAPČÍ!'],['n','…a kýchl!']]),
+  P('festlit',konfety()+kid(80,252,.8,'#16936a','dark',{p:'up',m:'laugh'})+mila(200,252,1,{p:'up',cape:false,m:'laugh'})+kid(320,252,.8,YE,'pig',{p:'up',m:'laugh'}),[['n','A všechny lampiony na zámku se rozsvítily!']],'JU-PÍ!','rr'),
+  P('nightCastle',drak(320,40,.3,{fly:1})+dracek(250,60,.4,{})+pony(345,236,.8,{f:1})+mila(245,252,1,{p:'wave',cape:false,m:'laugh'}),[['n','Od té doby k Míle chodí dráček na návštěvu. Každou sobotu.']],'A JE TO!')]
+];
+
+const OKR=/^[OÓSAÁMEÉLIÍUÚŮPJTDYÝR\s\-.,!?]+$/;
+pages.flat().forEach((p,i)=>{if(p.rd&&!OKR.test(p.rd))console.warn('Slovo pro dítě má nové písmeno:',p.rd,i)});
+
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sylls=t=>t.split(' ').map(w=>{const m=w.match(/^(.*?)([.,!?]*)$/);let i=0;
+  return `<span class="w">${m[1].split('-').map(s=>`<span class="s ${i++%2?'b':'a'}">${s}</span>`).join('')}${m[2]}</span>`}).join(' ');
+const panel=p=>`<div class="panel"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[p.bg]()}${p.art}</svg>
+  <div class="bub">${p.b.map(([k,t])=>`<div class="${k}">${esc(t)}</div>`).join('')}</div>
+  ${p.rd?`<div class="rd${p.rr?' rt':''}" aria-label="Čte dítě: ${p.rd.replace(/-/g,'')}">${sylls(p.rd)}</div>`:''}</div>`;
+
+const cover=`<section class="sheet"><div class="page cover"><h1>Princezna Míla <span>a dračí vejce</span></h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.view()}${drak(110,-30,.3,{fly:1})}${pony(170,236,1.15,{run:1,rider:1,rp:'run',rm:'laugh',basket:1})}${rychlost(60,110)}</svg></div>
+  <p>Čteme spolu: vy čtete bubliny, dítě čte slova se žlutým puntíkem <span class="rd">${sylls('DUP DUP!')}</span></p></div></section>`;
+const end=`<section class="sheet"><div class="page cover"><h1>Konec</h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.festlit()}${dracek(120,236,1.2,{})}${mila(220,250,1.2,{p:'up',cape:false,m:'laugh'})}${pony(330,236,.8,{f:1,e:'shut'})}</svg></div>
+  <p>Zeptejte se: Jak se Míla dostala přes rozbitý most? Čím chytila vejce? Jak zavolala dračí mámu?</p></div></section>`;
+
+const book=document.getElementById('book');
+book.innerHTML=cover+pages.map(pg=>`<section class="sheet"><div class="page">${pg.map(panel).join('')}</div></section>`).join('')+end;
+
+const sheets=[...book.children],pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const label=i=>i===0?'Obálka':i===sheets.length-1?'Konec':`${i} / ${pages.length}`;
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
+const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
+book.addEventListener('scroll',()=>requestAnimationFrame(sync));
+prev.addEventListener('click',()=>show(cur-1));next.addEventListener('click',()=>show(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+sync();
+}
+</script>
+</body>
+</html>

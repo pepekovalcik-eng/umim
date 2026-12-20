@@ -44,6 +44,10 @@ window.CONTENT = {
       readingSub: "Písmena, slabiky, slova a věty",
       math: "Počítání",
       mathSub: "Čísla, plus a mínus",
+      comics: "Komiksy",
+      comicsSub: "Čteme spolu s rodičem",
+      comicsHelp: "Rodič čte bubliny, dítě velká slova se žlutou tečkou.",
+      comicSeen: "už jsme četli",
       settings: "Nastavení",
       guideBtn: "Průvodce pro rodiče",
       guideTitle: "Průvodce pro rodiče",
@@ -422,6 +426,10 @@ window.CONTENT = {
       readingSub: "Písmená, slabiky, slová a vety",
       math: "Počítanie",
       mathSub: "Čísla, plus a mínus",
+      comics: "Komiksy",
+      comicsSub: "Čítame spolu s rodičom",
+      comicsHelp: "Rodič číta bubliny, dieťa veľké slová so žltou bodkou.",
+      comicSeen: "už sme čítali",
       settings: "Nastavenia",
       guideBtn: "Sprievodca pre rodičov",
       guideTitle: "Sprievodca pre rodičov",
@@ -830,3 +838,16 @@ window.ROUTE_LINES = (function () {
     }
   };
 })();
+
+// Komiksy na spoločné čítanie (rodič 20. 12. 2026). Len hotové; súbor komiks/<f>.html, w = svet, ktorý ich dá dopredu.
+// Pridať ďalší: záznam sem (tools/web.py skopíruje na web len komiksy z tohto zoznamu).
+window.COMICS = [
+  { f: "zlaty-klic", e: "🔑", w: "doprava", t: "Kurýr Adam a zlatý klíč" },
+  { f: "kamion", e: "🎄", w: "doprava", t: "Řidič Tom a vánoční strom" },
+  { f: "vlak", e: "🚂", w: "doprava", t: "Strojvedoucí Ota a vánoční vlak" },
+  { f: "pilot", e: "✈️", w: "doprava", t: "Pilot Petr a dort pro Emu" },
+  { f: "zaoceanska-lod", e: "🚢", w: "doprava", t: "Plavčík Tom a obří loď Aurora" },
+  { f: "zviratka", e: "🐑", w: "zvirata", t: "Ema a ztracené jehňátko" },
+  { f: "draci-vejce", e: "🐉", w: "pohadka", t: "Princezna Míla a dračí vejce" },
+  { f: "pohadka", e: "🌙", w: "pohadka", t: "Ela a Měsíční perla" }
+];

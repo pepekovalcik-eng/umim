@@ -7,7 +7,7 @@
 
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
-    lines: {}, wins: 0,
+    lines: {}, wins: 0, comics: {},
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -1631,6 +1631,8 @@
     else if (S.view === "home") renderHome();
     else if (S.view === "map") renderMap();
     else if (S.view === "play") renderPlay();
+    else if (S.view === "comics") renderComics();
+    else if (S.view === "comic") renderComic();
     else { renderWin(); moveVan(); }
     // Rozbehnutý posun víťaznej obrazovky nesmie dobehnúť na ďalšej obrazovke.
     if (S.view !== "win" && (winScroll || S.lastView === "win")) { // z víťaznej obrazovky vždy začať hore
@@ -1688,7 +1690,34 @@
       '<div class="modules">' +
       '<button class="module read" data-act="mod" data-v="read"><span class="pic">📖</span><strong>' + esc(t("reading")) + "</strong><span>" + esc(t("readingSub")) + "</span></button>" +
       '<button class="module math" data-act="mod" data-v="math"><span class="pic">🔢</span><strong>' + esc(t("math")) + "</strong><span>" + esc(t("mathSub")) + "</span></button>" +
+      (comicList().length ? '<button class="module comics" data-act="comics"><span class="pic">💬</span><span class="txt"><strong>' + esc(t("comics")) + "</strong><span>" + esc(t("comicsSub")) + "</span></span></button>" : "") +
       '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (isB() ? collHtml(false) + boardHtml(-1) : "");
+  }
+
+  // Komiksy (rodič 20. 12. 2026): tretia dlaždica na úvode. Hotové komiksy sú v COMICS (content.js), súbory v komiks/.
+  // Svet dieťaťa dá svoje komiksy dopredu. Číta rodič s dieťaťom, dieťa veľké slová so žltou bodkou.
+  function comicList() {
+    var all = (window.COMICS || []).slice(), w = store.world;
+    return all.filter(function (c) { return c.w === w; }).concat(all.filter(function (c) { return c.w !== w; }));
+  }
+  function renderComics() {
+    app.innerHTML =
+      '<div class="topbar"><button class="icon-btn" data-act="home" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
+      "<h1>" + esc(t("comics")) + '</h1><span class="topbar-gap"></span></div>' +
+      '<p class="map-sub">' + esc(t("comicsHelp")) + "</p>" +
+      '<div class="comic-list">' + comicList().map(function (c) {
+        var seen = store.comics && store.comics[c.f];
+        return '<button class="comic-card" data-act="comic" data-v="' + esc(c.f) + '"><span class="pic">' + c.e + "</span>" +
+          "<strong>" + esc(c.t) + "</strong>" + (seen ? '<span class="comic-seen">✓ ' + esc(t("comicSeen")) + "</span>" : "") + "</button>";
+      }).join("") + "</div>";
+  }
+  function renderComic() {
+    var c = (window.COMICS || []).filter(function (x) { return x.f === S.comic; })[0];
+    if (!c) { S.view = "comics"; return renderComics(); }
+    app.innerHTML =
+      '<div class="comic-top"><button class="icon-btn" data-act="comics" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
+      "<h1>" + esc(c.t) + "</h1></div>" +
+      '<iframe class="comic-frame" src="komiks/' + encodeURIComponent(c.f) + '.html" title="' + esc(c.t) + '"></iframe>';
   }
 
   var TAGS = { learning: "", good: "stGood", check: "stCheck", star: "stStar", again: "stAgain" };
@@ -2462,6 +2491,11 @@
     if (!b) return;
     var act = b.dataset.act;
     if (act === "home") { S.view = "home"; render(); }
+    else if (act === "comics") { S.view = "comics"; render(); window.scrollTo(0, 0); }
+    else if (act === "comic") {
+      S.comic = b.dataset.v; store.comics = store.comics || {}; store.comics[S.comic] = today(); save();
+      track("komiks", { komiks: S.comic }); S.view = "comic"; render(); window.scrollTo(0, 0);
+    }
     else if (act === "wStart") startWelcome();
     else if (act === "wWorld") { // bez nového vykreslenia, aby nezmizlo napísané meno
       setWorld(b.dataset.v);

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plavčík Tom a obří loď Aurora</title>
+<meta name="claude:search" content="Akční komiks ke společnému čtení: plavčík Tom pomáhá kapitánovi dovézt obří zaoceánskou loď Aurora s cirkusem do přístavu přesně v poledne. Ledovce v mlze najde ozvěnou, síť v kormidle vytáhnou tuleni a cirkusový stan poslouží jako plachta. Rodič čte bubliny, dítě čte velká barevná slova. Deset stran po šesti obrázcích.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#174a7c;--paper:#fffdf6;--ink:#17233f;--a:#2f62d0;--b:#16936a;--muted:#5b6885;--sun:#ffbe2e;--cap:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden}
+.book{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.sheet{flex:none;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:10px 10px 76px;overflow-y:auto}
+.page{background:var(--paper);border-radius:20px;box-shadow:0 10px 30px #0004;padding:12px;width:min(100%,calc((100vh - 100px)*1.5));aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.panel{container-type:inline-size;position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#bfe3ff}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bub{position:absolute;inset:0 0 auto 0;padding:3.5cqw;display:flex;flex-direction:column;gap:2.6cqw;align-items:flex-start;pointer-events:none}
+.bub>div{font-weight:700;font-size:5.7cqw;line-height:1.12;text-transform:uppercase;letter-spacing:.01em;max-width:94%;padding:1.6cqw 3cqw;border:.7cqw solid var(--ink);position:relative}
+.bub .n{background:var(--cap);border-radius:1.5cqw}
+.bub .l,.bub .r{background:#fff;border-radius:5cqw}
+.bub .r{align-self:flex-end}
+.bub .l::after,.bub .r::after{content:"";position:absolute;bottom:-3.6cqw;width:5cqw;height:5cqw;background:#fff;border:.7cqw solid var(--ink);border-top:0;border-left:0;transform:skewY(35deg) rotate(45deg)}
+.bub .l::after{left:16%}.bub .r::after{right:16%}
+.bub .fx{background:none;border:0;padding:0;font-weight:800;font-size:11cqw;color:#e2384d;-webkit-text-stroke:.5cqw var(--ink);transform:rotate(-6deg);align-self:center}
+.rd{position:absolute;left:3cqw;bottom:3cqw;background:#fff;border:.9cqw solid var(--ink);border-radius:4cqw;padding:.6cqw 3.2cqw .2cqw 9.5cqw;font-weight:800;font-size:9.5cqw;line-height:1.05;white-space:nowrap;box-shadow:0 1cqw 0 var(--ink)}
+.rd.rt{left:auto;right:3cqw}
+.rd::before{content:"";position:absolute;left:2.6cqw;top:50%;width:5cqw;height:5cqw;margin-top:-2.7cqw;background:var(--sun);border:.6cqw solid var(--ink);border-radius:50%}
+.rd .w{display:inline-block;margin:0 .1em}
+.s.a{color:var(--a)}.s.b{color:var(--b)}
+.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center;padding:18px 22px}
+.cover h1{margin:0;font-weight:800;font-size:clamp(34px,6.4vw,92px);line-height:1;text-transform:uppercase}
+.cover h1 span{color:#2f62d0}
+.cover .art{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:4px solid var(--ink)}
+.cover .art svg{position:absolute;inset:0;width:100%;height:100%}
+.cover p{margin:6px 0 0;font-size:clamp(15px,1.6vw,22px);color:var(--ink);font-weight:600}
+.cover p.note{font-size:clamp(13px,1.3vw,18px);color:var(--muted);margin-top:2px}
+.cover .rd{position:relative;left:0;bottom:0;border-width:3px;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:inline-block;font-size:clamp(22px,2.4vw,34px);vertical-align:middle;padding-left:2.2em;margin:0 .3em}
+.cover .rd::before{left:.5em;width:1em;height:1em;margin-top:-.55em}
+.num{position:absolute;inset:auto 0 12px;display:flex;justify-content:center;align-items:center;gap:16px}
+.num button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 30px/1 "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0003}
+.num button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.num button:disabled{opacity:.35;cursor:default}
+.num span{color:#fff;font-weight:800;font-size:22px;min-width:5.5em;text-align:center}
+@media (max-aspect-ratio:1/1){
+  .sheet{place-items:start center}
+  .page{width:100%;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}
+  .panel{aspect-ratio:1/1}
+  .cover{grid-template-rows:auto auto auto auto}.cover .art{aspect-ratio:1/1}
+}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body{background:#fff;overflow:visible;height:auto}
+  .book{display:block;height:auto;overflow:visible}
+  .sheet{height:auto;padding:0;break-after:page;display:block;overflow:visible}
+  .page{width:100%;box-shadow:none;border-radius:0;aspect-ratio:auto;height:192mm;padding:0}
+  .num{display:none}
+}
+</style>
+</head>
+<body>
+<main class="book" id="book"></main>
+<nav class="num"><button id="prev" aria-label="Předchozí strana">‹</button><span id="pg"></span><button id="next" aria-label="Další strana">›</button></nav>
+<script>
+{
+/* ---------- Kresba. viewBox 0 -140 400 400: nahoře nebe pro bubliny, zem dole (nohy na y≈236) ---------- */
+const K='#1d2440', SK='#f2c49e', OR='#f28c28', BL='#2f62d0', RED='#e2384d', YE='#ffd34d', PK='#ee6aa7', PU='#7a3fb8', WH='#f4f6fb', SEA='#2d74c4', SEAL='#6d7a91';
+const g=(x,y,s,f,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${f?-s:s} ${s})">${body}</g>`;
+const st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+/* vzory: pruhovaná cirkusová látka a síť */
+const DEFS=`<defs><pattern id="pruh" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff"/><rect width="12" height="24" fill="${RED}"/></pattern><pattern id="sitp" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#7d8f5c" fill-opacity=".25"/><path d="M0,0 H14 M0,0 V14" stroke="#d9c98f" stroke-width="2.5"/></pattern></defs>`;
+
+function face(m,e){
+  let eyes=e==='shut'?`<path d="M-10,-90 Q-6,-95 -2,-90 M2,-90 Q6,-95 10,-90" fill="none" ${st} stroke-width="2.5"/>`:e==='big'?`<circle cx="-6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="-5" cy="-92" r="2" fill="${K}"/><circle cx="7" cy="-92" r="2" fill="${K}"/>`:`<circle cx="-6" cy="-91" r="2.6" fill="${K}"/><circle cx="6" cy="-91" r="2.6" fill="${K}"/>`;
+  if(m==='sad') eyes+=`<path d="M-10,-98 L-3,-96 M10,-98 L3,-96" ${st} stroke-width="2.2"/>`;
+  const mouth={smile:`<path d="M-7,-83 Q0,-76 7,-83" fill="none" ${st}/>`,open:`<ellipse cx="0" cy="-81" rx="4.5" ry="5.5" fill="#8a2a2a" ${st} stroke-width="2"/>`,sad:`<path d="M-6,-78 Q0,-84 6,-78" fill="none" ${st}/>`,laugh:`<path d="M-8,-84 Q0,-72 8,-84 Z" fill="#8a2a2a" ${st} stroke-width="2"/>`}[m||'smile'];
+  return eyes+mouth+`<circle cx="-11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/><circle cx="11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/>`;
+}
+const ARMS={stand:[[-22,-36],[22,-36]],wave:[[-22,-36],[30,-104]],point:[[-22,-36],[46,-70]],up:[[-32,-104],[32,-104]],hold:[[-12,-50],[12,-50]],run:[[-28,-50],[26,-80]],head:[[-14,-104],[14,-104]],wide:[[-42,-52],[42,-52]],
+  ear:[[-22,-36],[21,-92]],think:[[-22,-36],[7,-76]],salute:[[-22,-36],[16,-106]],pull:[[-26,-50],[30,-118]]};
+const arms=(p,col)=>ARMS[p||'stand'].map(([x,y],i)=>`<path d="M${i?13:-13},-64 L${x},${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${SK}" ${st} stroke-width="2"/>`).join('');
+const legs=(p,col)=>p==='run'?`<path d="M-4,-36 L-22,-6 M4,-36 L18,-14 L30,-18" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="-24" cy="-3" rx="9" ry="4" fill="${K}"/><ellipse cx="33" cy="-17" rx="8" ry="4" fill="${K}" transform="rotate(-30 33 -17)"/>`
+  :`<rect x="-12" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><rect x="2" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><ellipse cx="-8" cy="-1" rx="9" ry="4" fill="${K}"/><ellipse cx="9" cy="-1" rx="9" ry="4" fill="${K}"/>`;
+const fringe=c=>`<path d="M-17,-90 Q-16,-110 0,-108 Q16,-110 17,-90 Q8,-100 0,-99 Q-8,-100 -17,-90 Z" fill="${c}" ${st}/>`;
+/* čepice zvlášť (bez vlasů), aby šly i létat */
+const SAILOR=`<path d="M-16,-103 Q0,-120 16,-103 Z" fill="#fff" ${st}/><rect x="-18" y="-107" width="36" height="7" rx="3.5" fill="${BL}" ${st} stroke-width="2"/><path d="M15,-101 l9,11 M17,-101 l3,13" stroke="${BL}" stroke-width="3.5" stroke-linecap="round"/>`;
+const CAPT=`<path d="M-21,-102 Q-26,-120 -10,-124 L14,-124 Q28,-120 23,-102 Z" fill="#fff" ${st}/><rect x="-21" y="-108" width="44" height="7" fill="${K}"/><path d="M-4,-103 Q14,-97 30,-103 L26,-107 Z" fill="${K}" ${st} stroke-width="2"/><circle cx="2" cy="-116" r="4.5" fill="${YE}" ${st} stroke-width="1.5"/>`;
+const capItem=(x,y,s,c,r=0)=>g(x,y,s,0,`<g transform="translate(0 112)">${c}</g>`,r);
+const HAT=o=>({
+  hair:fringe(o.hair||'#8a5a33'),
+  sailor:fringe('#8a5a33')+SAILOR,
+  captain:fringe(o.hair||'#d9d9e0')+CAPT,
+  tomcap:fringe('#8a5a33')+CAPT,
+  clown:`<circle cx="-19" cy="-96" r="9" fill="${OR}" ${st}/><circle cx="19" cy="-96" r="9" fill="${OR}" ${st}/><path d="M-11,-104 L0,-136 L11,-104 Z" fill="${YE}" ${st}/><circle cx="0" cy="-138" r="4.5" fill="${RED}" ${st} stroke-width="1.5"/>`,
+  pig:`<circle cx="-21" cy="-94" r="8" fill="#e0a43a" ${st}/><circle cx="21" cy="-94" r="8" fill="#e0a43a" ${st}/>`+fringe('#e0a43a'),
+  dark:`<path d="M-17,-90 Q-18,-112 0,-109 Q18,-112 17,-90 Q6,-102 -17,-90 Z" fill="#2b2b33" ${st}/>`})[o.hat||'hair'];
+const BEARD=`<path d="M-16,-88 Q-16,-60 0,-58 Q16,-60 16,-88 Q8,-78 0,-79 Q-8,-78 -16,-88 Z" fill="#e6e6ec" ${st} stroke-width="2"/>`;
+/* postava: o={p:póza,m:pusa,e:oči,f:otočit,shirt,pants,dress,hair,long,hat,beard,stripes,gold,nose,r:náklon} */
+function person(x,y,s=1,o={}){
+  const sh=o.shirt||OR, run=o.p==='run';
+  const back=o.long?`<path d="M-19,-96 Q-27,-64 -25,-50 Q0,-42 25,-50 Q27,-64 19,-96 Z" fill="${o.hair}" ${st}/>`:'';
+  const body=o.dress?`<ellipse cx="-10" cy="-2" rx="8" ry="4" fill="${K}"/><ellipse cx="10" cy="-2" rx="8" ry="4" fill="${K}"/><path d="M-15,-72 L15,-72 L33,-6 Q0,0 -33,-6 Z" fill="${sh}" ${st}/><path d="M-18,-50 Q0,-45 18,-50" stroke="#fff" stroke-width="4" fill="none"/>`
+    :`${legs(o.p,o.pants||'#2b3a67')}<rect x="-17" y="-72" width="34" height="42" rx="10" fill="${sh}" ${st}/>`;
+  const deco=(o.stripes?`<path d="M-15,-56 H15 M-15,-46 H15 M-15,-36 H15" stroke="${BL}" stroke-width="3.5"/><path d="M-15,-72 L0,-58 L15,-72 Z" fill="${BL}" ${st} stroke-width="2"/>`:'')
+    +(o.gold?`<path d="M-17,-34 H17" stroke="${K}" stroke-width="3"/>${[-62,-52,-42].map(yy=>`<circle cx="0" cy="${yy}" r="3" fill="${YE}" ${st} stroke-width="1.2"/>`).join('')}<rect x="-19" y="-71" width="10" height="5" rx="2" fill="${YE}" ${st} stroke-width="1.2"/><rect x="9" y="-71" width="10" height="5" rx="2" fill="${YE}" ${st} stroke-width="1.2"/>`:'');
+  return g(x,y,s,o.f,`${back}${body}${deco}${arms(o.p,sh)}
+   <circle cx="0" cy="-90" r="17" fill="${SK}" ${st}/>${HAT(o)}${o.beard?BEARD:''}${face(o.m,o.e)}
+   ${o.nose?`<circle cx="0" cy="-86" r="5.5" fill="${RED}" ${st} stroke-width="1.5"/>`:''}
+   ${o.sweat?`<path d="M20,-104 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}`,o.r||0)}
+const tom=(x,y,s,o={})=>person(x,y,s,{shirt:WH,stripes:1,hat:'sailor',...o});
+const kapitan=(x,y,s,o={})=>person(x,y,s,{shirt:WH,gold:1,hat:'captain',beard:1,pants:K,...o});
+const ema=(x,y,s,o={})=>person(x,y,s,{dress:1,shirt:RED,hair:'#2b2b33',long:1,hat:'hair',...o});
+const klaun=(x,y,s,o={})=>person(x,y,s,{shirt:PU,pants:YE,hat:'clown',nose:1,...o});
+const kid=(x,y,s,c,h,o={})=>person(x,y,s,{shirt:c,hat:h,pants:'#4a5b8f',...o});
+
+/* tuleň (kouká doprava), zem y=0. o: bow = mašle (Lola), ball, cap, fish, e, f, r */
+function tulen(x,y,s=1,o={}){
+  const L='#9aa6bb';
+  const eye=o.e==='big'?`<circle cx="24" cy="-112" r="6" fill="#fff" ${st} stroke-width="1.5"/><circle cx="25" cy="-112" r="3" fill="${K}"/>`:o.e==='shut'?`<path d="M19,-112 q5,-5 10,0" fill="none" ${st} stroke-width="2.5"/>`:`<circle cx="24" cy="-112" r="4" fill="${K}"/><circle cx="25.5" cy="-113.5" r="1.3" fill="#fff"/>`;
+  return g(x,y,s,o.f,`<path d="M-30,-2 Q-62,-6 -66,8 Q-48,10 -30,6 Z M-24,0 Q-44,14 -36,22 Q-22,12 -16,2 Z" fill="${SEAL}" ${st} stroke-width="2.5"/>
+   <path d="M-34,2 C-50,-40 -20,-90 6,-100 L38,-94 C44,-60 34,-24 30,2 Z" fill="${SEAL}" ${st}/>
+   <path d="M-14,-6 C-24,-36 -6,-70 14,-78 C28,-56 24,-24 20,-6 Z" fill="${L}"/>
+   <path d="M20,-56 Q46,-46 50,-22 Q34,-26 16,-40 Z" fill="${SEAL}" ${st} stroke-width="2.5"/>
+   <circle cx="20" cy="-104" r="22" fill="${SEAL}" ${st}/>
+   <ellipse cx="42" cy="-97" rx="13" ry="10" fill="${L}" ${st} stroke-width="2.5"/>
+   <ellipse cx="52" cy="-101" rx="5" ry="4" fill="${K}"/>
+   <path d="M46,-92 l16,-2 M46,-89 l15,4 M44,-86 l12,8" stroke="${K}" stroke-width="1.6" stroke-linecap="round"/>
+   ${o.fish?`<g transform="translate(46 -88) rotate(20)"><ellipse cx="10" cy="0" rx="14" ry="7" fill="${OR}" ${st} stroke-width="2"/><path d="M-4,0 L-14,-8 L-14,8 Z" fill="${OR}" ${st} stroke-width="2"/></g>`:''}
+   ${eye}<circle cx="30" cy="-96" r="3.5" fill="#f59a9a" opacity=".7"/>
+   ${o.bow?`<path d="M8,-126 l-14,-8 v16 Z M8,-126 l14,-8 v16 Z" fill="${PK}" ${st} stroke-width="2"/><circle cx="8" cy="-126" r="4" fill="${PK}" ${st} stroke-width="1.5"/>`:''}
+   ${o.ball?`<g transform="translate(56 -128)"><circle r="15" fill="${YE}" ${st}/><path d="M-15,0 A15,15 0 0 0 15,0 Z" fill="${BL}"/><path d="M0,-15 V15" stroke="${RED}" stroke-width="4"/><circle r="15" fill="none" ${st}/></g>`:''}
+   ${o.cap?capItem(54,-112,.85,CAPT,-12+(o.capR||0)):''}`,o.r||0)}
+
+/* zaoceánská loď Aurora (příď vpravo), čára ponoru y=0. o: smoke, wave, sail, fold */
+const FX=[-100,-50,0,50];
+function lod(x,y,s=1,o={}){
+  const sail=mx=>`<path d="M${mx-46},-198 L${mx+46},-198 Q${mx+64},-138 ${mx+46},-78 L${mx-46},-78 Q${mx-28},-138 ${mx-46},-198 Z" fill="url(#pruh)" ${st}/>${Array.from({length:8},(_,i)=>`<circle cx="${mx-40+i*11.5}" cy="-77" r="5.5" fill="${YE}" ${st} stroke-width="1.5"/>`).join('')}<path d="M${mx-52},-198 H${mx+52}" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/><path d="M${mx},-198 V-216" ${st}/><path d="M${mx},-216 l18,6 l-18,6 Z" fill="${YE}" ${st} stroke-width="2"/>`;
+  const fold=mx=>`<path d="M${mx-30},-150 Q${mx},-138 ${mx+30},-150 L${mx+28},-136 Q${mx},-124 ${mx-28},-136 Z" fill="url(#pruh)" ${st} stroke-width="2.5"/>`;
+  return g(x,y,s,o.f,`
+   ${o.smoke?FX.map(fx=>`<circle cx="${fx-30}" cy="-186" r="11" fill="#e5e5ea" ${st} stroke-width="1.5"/><circle cx="${fx-52}" cy="-196" r="14" fill="#e5e5ea" ${st} stroke-width="1.5"/>`).join(''):''}
+   <path d="M140,-56 V-206 M-158,-56 V-196" stroke="${K}" stroke-width="5" stroke-linecap="round"/>
+   <path d="M140,-200 L-158,-190 M140,-206 L184,-58 M-158,-196 L-176,-58" stroke="${K}" stroke-width="1.6"/>
+   <rect x="-148" y="-84" width="262" height="28" fill="#fff" ${st}/>
+   ${Array.from({length:12},(_,i)=>`<rect x="${-138+i*21}" y="-76" width="12" height="12" rx="2" fill="#bfe3ff" stroke="${K}" stroke-width="1.5"/>`).join('')}
+   <rect x="-124" y="-104" width="214" height="20" fill="#fff" ${st}/>
+   ${Array.from({length:10},(_,i)=>`<rect x="${-114+i*20}" y="-99" width="10" height="9" rx="2" fill="#bfe3ff" stroke="${K}" stroke-width="1.5"/>`).join('')}
+   <rect x="62" y="-122" width="40" height="18" fill="#fff" ${st} stroke-width="2.5"/><rect x="68" y="-118" width="28" height="8" fill="#bfe3ff" stroke="${K}" stroke-width="1.5"/>
+   ${FX.map(fx=>`<path d="M${fx-14},-104 L${fx+14},-104 L${fx+6},-172 L${fx-22},-172 Z" fill="#f2a33a" ${st}/><path d="M${fx+7.4},-160 L${fx+6},-172 L${fx-22},-172 L${fx-20.6},-160 Z" fill="${K}"/>`).join('')}
+   <path d="M-176,-56 L186,-56 L166,0 L-154,0 Q-176,-22 -176,-56 Z" fill="${K}" ${st}/>
+   <path d="M-162,-12 L170,-12 L166,0 L-154,0 Z" fill="${RED}"/>
+   <path d="M-174,-50 L184,-50" stroke="#fff" stroke-width="3"/>
+   ${Array.from({length:12},(_,i)=>`<circle cx="${-150+i*20}" cy="-32" r="4.5" fill="#ffe27a"/>`).join('')}
+   <text x="140" y="-24" text-anchor="middle" font-family="Baloo 2,Arial Rounded MT Bold,sans-serif" font-weight="800" font-size="17" fill="#fff">AURORA</text>
+   ${o.sail?sail(140)+sail(-158):''}${o.fold?fold(140)+fold(-158):''}
+   ${o.wave?`<path d="M150,-2 Q178,-26 196,-2 Q206,6 220,2 Q190,10 150,6 Z" fill="#fff" ${st} stroke-width="2"/><path d="M-160,-6 Q-200,-16 -250,-4 M-164,6 Q-210,0 -260,12" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`:''}`,o.r||0)}
+
+/* věci */
+const lesk=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,-14 L3,-3 L14,0 L3,3 L0,14 L-3,3 L-14,0 L-3,-3 Z" fill="#fff" stroke="${YE}" stroke-width="2"/>`);
+const hodiny=(x,y,s=1,h=8,m=0)=>{const ma=m/60*2*Math.PI-Math.PI/2,ha=(h%12+m/60)/12*2*Math.PI-Math.PI/2;
+  return g(x,y,s,0,`<circle r="52" fill="#fff" ${st} stroke-width="6"/>${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<circle cx="${42*Math.sin(a)}" cy="${-42*Math.cos(a)}" r="${i%3?2:4}" fill="${K}"/>`}).join('')}
+   <path d="M0,0 L${24*Math.cos(ha)},${24*Math.sin(ha)}" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M0,0 L${38*Math.cos(ma)},${38*Math.sin(ma)}" stroke="${RED}" stroke-width="5" stroke-linecap="round"/><circle r="6" fill="${K}"/>`)};
+const kolo=(x,y,s=1,spin)=>g(x,y,s,0,`<rect x="-8" y="0" width="16" height="${200}" fill="#8a5a33" ${st}/>${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4+(spin?.3:0);return `<path d="M0,0 L${56*Math.cos(a)},${56*Math.sin(a)}" stroke="#8a5a33" stroke-width="8" stroke-linecap="round"/><circle cx="${58*Math.cos(a)}" cy="${58*Math.sin(a)}" r="7" fill="#8a5a33" ${st} stroke-width="2"/>`}).join('')}<circle r="40" fill="none" stroke="${K}" stroke-width="13"/><circle r="40" fill="none" stroke="#b07a45" stroke-width="8"/><circle r="11" fill="#d8a93a" ${st}/>
+  ${spin?`<path d="M-74,-30 A80,80 0 0 1 -30,-74 M74,30 A80,80 0 0 1 30,74" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M-30,-74 l-2,12 M-30,-74 l-12,-2 M30,74 l2,-12 M30,74 l12,2" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`:''}`);
+const ledovec=(x,y,s=1)=>g(x,y,s,0,`<path d="M-96,2 L104,2 L74,46 L-66,50 Z" fill="#9fd0ee" opacity=".55"/><path d="M-96,0 L-72,-60 L-44,-78 L-24,-132 L6,-110 L30,-152 L60,-92 L82,-62 L104,0 Z" fill="#f2faff" ${st}/><path d="M30,-152 L60,-92 L82,-62 L104,0 L44,0 L52,-80 Z" fill="#c6e6f8"/><path d="M-24,-132 L-12,-70 L-44,-30" fill="none" stroke="#c6e6f8" stroke-width="6"/><path d="M-96,0 L104,0" stroke="${K}" stroke-width="3"/>`);
+const mlha=(o=.78)=>`<rect x="-10" y="-150" width="420" height="420" fill="#eef1f5" opacity="${o}"/>`+[[60,80,120],[300,40,140],[180,170,160],[360,190,110],[40,220,120]].map(([cx,cy,r])=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.35}" fill="#fff" opacity="${o*.6}"/>`).join('');
+/* zvukové vlny: d=1 doprava, -1 doleva */
+const zvuk=(x,y,s=1,d=1,c=OR)=>g(x,y,s,d<0,`<path d="M0,-18 q12,18 0,36 M16,-32 q22,32 0,64 M32,-46 q32,46 0,92" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`);
+const vitr=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,0 q24,-14 48,0 t48,0 M14,26 q24,-14 48,0 t40,0 M-6,52 q20,-12 40,0 t40,0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>`);
+const rychlost=(x,y,c='#fff')=>`<path d="M${x},${y} h-60 M${x+8},${y+20} h-80 M${x},${y+40} h-50" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+const racek=(x,y,s=1)=>g(x,y,s,0,`<path d="M-16,0 q8,-10 16,0 q8,-10 16,0" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>`);
+const ryba=(x,y,s=1,c=OR,f)=>g(x,y,s,f,`<ellipse cx="0" cy="0" rx="17" ry="9" fill="${c}" ${st} stroke-width="2"/><path d="M-15,0 L-29,-10 L-29,10 Z" fill="${c}" ${st} stroke-width="2"/><circle cx="8" cy="-2" r="2.2" fill="${K}"/>`);
+const sit=(x,y,s=1)=>g(x,y,s,0,`<path d="M-84,-62 Q0,-94 84,-52 Q104,18 62,72 Q0,94 -72,62 Q-104,0 -84,-62 Z" fill="url(#sitp)" stroke="#a89a62" stroke-width="5" stroke-linejoin="round"/><circle cx="-84" cy="-62" r="6" fill="${OR}" ${st} stroke-width="2"/><circle cx="62" cy="72" r="6" fill="${OR}" ${st} stroke-width="2"/>`);
+const bubliny=(arr)=>arr.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e6f4ff" stroke-width="2.5" opacity=".9"/>`).join('');
+const splash=(x,y,s=1)=>g(x,y,s,0,`<path d="M-50,0 Q-40,-40 -24,-10 Q-16,-60 0,-12 Q16,-60 24,-10 Q40,-40 50,0 Z" fill="#e6f4ff" ${st} stroke-width="2.5"/><circle cx="-40" cy="-56" r="6" fill="#e6f4ff" ${st} stroke-width="2"/><circle cx="36" cy="-64" r="7" fill="#e6f4ff" ${st} stroke-width="2"/>`);
+/* záď lodi pod vodou: kormidlo a lodní šroub. o.net = zamotaná síť */
+const zad=(o={})=>`<path d="M-10,-150 L410,-150 L410,0 Q260,12 150,0 Q96,-6 66,-40 L-10,-40 Z" fill="${K}" ${st}/><path d="M410,0 Q260,12 150,0 Q96,-6 66,-40" fill="none" stroke="${RED}" stroke-width="10"/>
+  <path d="M60,-34 L116,-18 L110,128 L62,116 Z" fill="#4a5068" ${st}/><path d="M230,8 L160,52" stroke="#9aa1b6" stroke-width="10" stroke-linecap="round"/>
+  ${[0,120,240].map(a=>`<ellipse cx="150" cy="30" rx="10" ry="26" fill="#d8a93a" ${st} stroke-width="2.5" transform="rotate(${a+(o.spin||0)} 150 58)"/>`).join('')}<circle cx="150" cy="58" r="10" fill="#b8892a" ${st}/>
+  ${o.net?sit(130,70,1.05)+ryba(110,40,.8,OR)+ryba(170,96,.8,YE,1)+ryba(96,110,.7,PK):''}`;
+const stan=(x,y,s=1)=>g(x,y,s,0,`<rect x="-80" y="-84" width="160" height="84" fill="url(#pruh)" ${st}/><path d="M-96,-82 L0,-160 L96,-82 Z" fill="url(#pruh)" ${st}/>${Array.from({length:9},(_,i)=>`<circle cx="${-88+i*22}" cy="-82" r="7" fill="${YE}" ${st} stroke-width="1.5"/>`).join('')}<path d="M0,-160 V-186" ${st}/><path d="M0,-186 l22,7 l-22,7 Z" fill="${YE}" ${st} stroke-width="2"/><path d="M-22,0 L0,-50 L22,0 Z" fill="#3a2a2a" ${st} stroke-width="2.5"/>`);
+const konfety=()=>[[40,-40,RED],[90,-90,BL],[150,-20,YE],[230,-80,'#16936a'],[300,-30,PK],[360,-100,OR],[70,30,YE],[330,10,BL],[200,-110,PK]].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/>`).join('');
+const KIDC=[['#16936a','dark'],[YE,'pig'],[PK,'hair'],[BL,'dark'],[OR,'pig'],['#16936a','hair']];
+const deti=(xs,y,s,p='up')=>xs.map((x,i)=>kid(x,y+(i%2)*8,s,KIDC[i%6][0],KIDC[i%6][1],{p:i%2?'wave':p,m:'laugh',f:i%2})).join('');
+
+/* pozadí */
+const skyR=(c='#bfe3ff')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>`;
+const sky=(c)=>skyR(c)+`<circle cx="350" cy="-30" r="22" fill="${YE}"/>`;
+const vlnky=(y,c='#7fb6ea')=>[0,1,2].map(i=>`<path d="M${-10+i*40},${y+i*24} q15,-8 30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="${c}" stroke-width="4"/>`).join('');
+const more=(y=176,c=SEA,w)=>`<rect x="-10" y="${y}" width="420" height="${280-y}" fill="${c}"/>`+vlnky(y+24,w);
+const zabradli=(y=150)=>`<rect x="-10" y="196" width="420" height="80" fill="#d9a86b"/><path d="M-10,222 H410 M-10,250 H410" stroke="#b07a45" stroke-width="3"/>`+Array.from({length:11},(_,i)=>`<rect x="${i*40-4}" y="${y}" width="8" height="46" fill="#fff" ${st} stroke-width="2"/>`).join('')+`<rect x="-10" y="${y-6}" width="420" height="12" rx="6" fill="#fff" ${st} stroke-width="2.5"/><rect x="-10" y="${y+22}" width="420" height="6" fill="#fff" stroke="${K}" stroke-width="1.5"/>`;
+const domy=y=>[[0,'#f2a3a3',40],[44,'#ffe08a',56],[104,'#a6d0f5',34],[290,'#b5e3b0',48],[342,'#f7c58f',60]].map(([x,c,h])=>`<rect x="${x}" y="${y-h}" width="40" height="${h}" fill="${c}" ${st} stroke-width="2"/><path d="M${x-4},${y-h} L${x+20},${y-h-20} L${x+44},${y-h} Z" fill="#c8323f" ${st} stroke-width="2"/><rect x="${x+14}" y="${y-h+12}" width="12" height="12" fill="#fff" stroke="${K}" stroke-width="1.5"/>`).join('');
+const majak=(x,y,s=1)=>g(x,y,s,0,`<path d="M-40,0 Q-36,-20 0,-22 Q36,-20 40,0 Z" fill="#8a8f9e" ${st}/><path d="M-14,-20 L-9,-120 L9,-120 L14,-20 Z" fill="#fff" ${st}/><path d="M-12,-50 L12,-50 L11,-72 L-11,-72 Z M-10,-90 L10,-90 L9,-110 L-9,-110 Z" fill="${RED}"/><rect x="-12" y="-136" width="24" height="16" fill="${YE}" ${st} stroke-width="2.5"/><path d="M-15,-136 L0,-150 L15,-136 Z" fill="${RED}" ${st} stroke-width="2.5"/>`);
+const BG={
+  sea:()=>sky()+more(176),
+  seaEve:()=>skyR('#ffc98a')+`<rect x="-10" y="-150" width="420" height="160" fill="#ffb27a"/><circle cx="300" cy="150" r="40" fill="${YE}"/>`+more(176,'#3d6fb0','#8fb0e0'),
+  fogSea:()=>skyR('#d5dbe3')+more(176,'#6f8fae','#a9bdd1'),
+  portSea:()=>sky()+more(176)+majak(40,196,.9),
+  port:()=>sky()+domy(176)+more(170)+`<rect x="-10" y="218" width="420" height="60" fill="#b9b2a8" ${st}/><path d="M-10,232 H410" stroke="#9c958a" stroke-width="3"/>`,
+  portEve:()=>skyR('#ffb27a')+`<circle cx="330" cy="120" r="34" fill="${YE}"/>`+domy(176)+more(170,'#3d6fb0','#8fb0e0')+`<rect x="-10" y="218" width="420" height="60" fill="#b9b2a8" ${st}/>`,
+  deck:()=>sky()+more(96)+zabradli(),
+  deckFog:()=>skyR('#d5dbe3')+more(96,'#6f8fae','#a9bdd1')+mlha(.55)+zabradli(),
+  deckEve:()=>skyR('#ffc98a')+`<circle cx="320" cy="60" r="30" fill="${YE}"/>`+more(96,'#3d6fb0','#8fb0e0')+zabradli(),
+  bridge:(fog)=>skyR('#e8dcc0')+`<rect x="14" y="-70" width="372" height="220" fill="${fog?'#eef1f5':'#bfe3ff'}" ${st}/>${fog?'':`<rect x="16" y="90" width="368" height="58" fill="${SEA}"/>`}${fog?[[90,40,80],[300,80,100],[200,120,90]].map(([cx,cy,r])=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.35}" fill="#fff"/>`).join(''):''}<path d="M138,-70 V150 M262,-70 V150" stroke="#8a5a33" stroke-width="10"/><rect x="14" y="-70" width="372" height="220" fill="none" stroke="#8a5a33" stroke-width="10"/><rect x="-10" y="150" width="420" height="46" fill="#8a5a33" ${st}/><rect x="-10" y="196" width="420" height="80" fill="#6b4426"/>`,
+  bridgeFog:()=>BG.bridge(1),
+  mtn:()=>skyR('#cfe8ff')+`<path d="M-10,196 L80,60 L150,196 Z" fill="#a0806e" ${st}/><path d="M250,276 L250,40 Q280,-10 330,-20 L420,-30 L420,276 Z" fill="#9aa1b6" ${st}/><path d="M280,60 L320,80 M300,140 L350,130 M270,200 L320,210" stroke="#7d8496" stroke-width="5" stroke-linecap="round"/>`+`<rect x="-10" y="196" width="270" height="80" fill="#8ccf6a"/>`,
+  over:()=>`<rect x="-10" y="-150" width="420" height="420" fill="${SEA}"/>`+vlnky(-20)+vlnky(150),
+  under:()=>skyR('#2d6fc0')+`<path d="M200,-40 L120,260 H180 Z M300,-40 L280,260 H330 Z" fill="#5a95d8" opacity=".5"/><path d="M-10,236 Q200,218 410,240 V280 H-10 Z" fill="#e3c88f"/><path d="M330,236 q-10,-30 4,-60 q10,30 -4,60 M350,238 q12,-40 -4,-80" fill="none" stroke="#2f9e5b" stroke-width="7" stroke-linecap="round"/>`,
+  plain:(c='#fff3c4')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M200,80 L${200+500*Math.cos(a)},${80+500*Math.sin(a)} L${200+500*Math.cos(a+.26)},${80+500*Math.sin(a+.26)} Z" fill="#fff" opacity=".45"/>`}).join('')}`,
+  blue:()=>BG.plain('#cfe6ff'),
+  action:()=>BG.plain('#ffd0b5'),
+  gold:()=>BG.plain('#ffc98a'),
+  ring:()=>BG.plain('#ffe0b0')+`<ellipse cx="200" cy="236" rx="220" ry="40" fill="${RED}" ${st}/><ellipse cx="200" cy="236" rx="190" ry="28" fill="#f7d79a"/>`
+};
+
+/* ---------- Příběh. b: bubliny [druh, text] — n = vypravěč, l/r = mluví postava vlevo/vpravo, fx = zvuk.
+   rd = slovo, které čte dítě (jen písmena O S A M E L I U P J T D Y R + dlouhé). rr = rd vpravo. ---------- */
+const P=(bg,art,b,rd,rr)=>({bg,art,b,rd,rr});
+const kruh=`<ellipse cx="200" cy="178" rx="178" ry="46" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="16 12"/><path d="M40,196 l-14,-26 l30,4 Z" fill="#fff" ${st} stroke-width="2"/>`;
+const otres=`<path d="M40,60 l-20,-10 M30,100 h-24 M360,60 l20,-10 M370,100 h24 M50,150 l-22,8 M350,150 l22,8" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`;
+const lano=(x1,y1,x2,y2)=>`<path d="M${x1},${y1} L${x2},${y2}" stroke="#5a3a1e" stroke-width="7" stroke-linecap="round"/><path d="M${x1},${y1} L${x2},${y2}" stroke="#e0b070" stroke-width="3" stroke-dasharray="6 4"/>`;
+const pages=[
+ [P('port',lod(190,214,1,{smoke:1}),[['n','Tohle je obrovská zaoceánská loď Aurora. Má čtyři komíny!']],'AU-RO-RA','rr'),
+  P('deck',tom(190,246,1.35,{p:'wave'})+racek(70,40)+racek(110,10,.7),[['n','A tohle je plavčík Tom. Na lodi je nejmladší.']],'TOM','rr'),
+  P('bridge',hodiny(96,64,.78,6,0)+kapitan(290,250,1.35,{p:'point',f:1,m:'open'}),[['r','Tome, dnes vezeme celý cirkus! V poledne musíme být v přístavu.']]),
+  P('port',lod(130,214,1.3)+ema(80,250,1,{p:'wave'})+tulen(175,236,.62,{bow:1})+tulen(250,236,.6,{e:'shut'})+klaun(340,250,.95,{p:'up',m:'laugh',f:1}),[['n','V poledne začíná velké představení. Děti už mají lístky!']]),
+  P('bridge',kapitan(110,250,1.3,{p:'point',m:'smile'})+tom(290,246,1.25,{p:'salute',f:1,m:'laugh'}),[['l','Budeš můj pomocník. Hlídej hodiny!'],['r','Ano, pane kapitáne!']]),
+  P('portSea',lod(236,200,.84,{smoke:1,wave:1}),[['fx','TÚÚÚ!'],['n','Přesně v šest Aurora vyplula na moře.']],'TÚ TÚ!')],
+
+ [P('deck',tulen(80,236,.8,{bow:1,ball:1})+tulen(190,236,.76,{f:1,e:'shut'})+tom(315,250,1.4,{p:'up',m:'laugh',f:1}),[['n','Na palubě si tuleni Lola a Lili hráli s míčem.']],'JU-PÍ!','rr'),
+  P('blue',hodiny(200,120,1.9,7,0),[['n','V sedm bylo všechno v pořádku. Aurora plula rychle.']]),
+  P('fogSea',lod(210,200,.84,{smoke:1})+mlha(),[['n','Najednou přišla mlha. Hustá jako mléko.']],'JÉ!'),
+  P('bridgeFog',kolo(205,136,.85)+kapitan(95,254,1.35,{p:'head',m:'open',e:'big'})+tom(315,250,1.3,{f:1,e:'big',m:'open'}),[['l','Nevidím ani na špičku lodi!']],'AJ AJ AJ!'),
+  P('fogSea',ledovec(250,200,1.25)+mlha(.62),[['n','A v téhle vodě plavou ledovce. Velké jako dům!']]),
+  P('blue',tom(200,266,1.9,{p:'think',m:'sad'}),[['l','Když nic nevidíme, jak poznáme, kde je ledovec?']])],
+
+ [P('mtn',tom(110,246,.95,{p:'up',m:'open'})+zvuk(165,110,1,1),[['n','Tom si vzpomněl na výlet do hor. Zavolal na skálu…']],'TOM!','rr'),
+  P('mtn',tom(110,246,.95,{p:'ear',e:'big'})+zvuk(225,110,.8,-1,BL),[['n','…a skála mu odpověděla! Tomu se říká ozvěna.'],['fx','TOM… TOM…']]),
+  P('blue',tom(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,60)+lesk(320,90,.8),[['l','Mám nápad! Zatroubíme. Ledovec nám odpoví ozvěnou!']],'MÁM TO!'),
+  P('bridgeFog',`<path d="M340,-150 V112" stroke="#5a3a1e" stroke-width="5"/><circle cx="340" cy="114" r="7" fill="#d8a93a" ${st} stroke-width="2"/>`+kapitan(300,250,1.25,{p:'up',m:'open',f:1}),[['fx','TÚÚÚ!'],['n','Kapitán zatáhl za lano. Aurora zatroubila.']],'TÚ TÚ!'),
+  P('bridgeFog',tom(200,246,1.35,{p:'ear',e:'big',m:'smile'}),[['n','Všichni byli potichu. A poslouchali…']],'PSST!','rr'),
+  P('fogSea',lod(110,200,.5)+ledovec(330,198,.75)+mlha(.5)+zvuk(232,150,.7,-1,BL),[['fx','TÚ… TÚ…'],['n','Ozvěna přišla zepředu. Ledovec je přímo před námi!']],'TAM JE!','rr')],
+
+ [P('bridgeFog',kolo(170,150,1,1)+tom(310,246,1.2,{p:'wide',f:1,m:'open'}),[['r','Kormidlo doprava! Rychle!']]),
+  P('fogSea',ledovec(120,200,1)+lod(300,212,.55,{wave:1,r:-4})+mlha(.42),[['n','Aurora proplula kousíček vedle ledovce. Jen tak tak!']],'ÓÓÓ!'),
+  P('fogSea',ledovec(30,196,.4)+ledovec(380,196,.45)+lod(200,200,.7,{wave:1})+mlha(.3)+zvuk(350,80,.6,1),[['n','Tom troubil a poslouchal. A Aurora kličkovala mezi ledovci.']],'TÚ TÚ!'),
+  P('deck',kapitan(110,250,1.2,{p:'point',m:'laugh'})+tom(295,246,1.2,{f:1,m:'laugh',p:'up'}),[['n','Mlha zmizela. Všichni byli v bezpečí.'],['l','Tome, to jsi vymyslel skvěle!']],'SUPER!','rr'),
+  P('blue',hodiny(200,120,1.9,9,0),[['n','Ale mlha je zdržela. Už je devět hodin!']]),
+  P('sea',lod(210,200,.84,{smoke:1,wave:1})+rychlost(56,110),[['fx','TUM TUM TUM!'],['n','Aurora plula plnou parou. Až najednou…']],'PLU-JE-ME!','rr')],
+
+ [P('action',lod(200,190,.78,{r:-6})+otres,[['fx','SKŘÍÍÍP!'],['n','Loď se otřásla. Něco se zamotalo do kormidla!']],'JÉ!'),
+  P('sea',kruh+lod(200,190,.5,{r:-6,smoke:1}),[['n','Aurora nemohla zatáčet. Točila se pořád dokola!']],'ÁÁÁ!','rr'),
+  P('over',sit(180,80,1)+ryba(160,60,.8)+ryba(200,110,.8,YE,1)+`<rect x="-10" y="164" width="420" height="12" rx="6" fill="#fff" ${st} stroke-width="2.5"/>`+tom(320,250,1.05,{f:1,p:'point',e:'big',m:'open'}),[['n','Tom se naklonil přes zábradlí. Ve vodě byla stará rybářská síť!']],'TAM!'),
+  P('under',zad({net:1}),[['n','Síť se zamotala do kormidla. A uvnitř byly ryby!']]),
+  P('deck',kapitan(110,252,1.3,{p:'head',m:'sad'})+tom(305,252,1.4,{f:1,p:'think'}),[['l','Potřebovali bychom potápěče. Ale žádného tu nemáme.']],'AJ AJ AJ!','rr'),
+  P('deck',tulen(80,236,.78,{bow:1})+tulen(180,236,.74,{e:'shut'})+tom(315,252,1.4,{f:1,p:'up',m:'laugh'})+lesk(250,60)+lesk(370,90,.7),[['n','Tom se podíval na tuleně. Plavou nejlépe na světě!'],['r','Mám nápad!']],'SUPER!','rr')],
+
+ [P('deck',ema(100,250,1.15,{m:'smile'})+tom(300,246,1.15,{f:1,p:'point'}),[['r','Paní Emo, vytáhnou vaši tuleni tu síť?'],['l','Za rybu udělají cokoli!']]),
+  P('sea',splash(150,184,1.1)+splash(270,190,.9)+tulen(150,120,.62,{r:160,bow:1})+tulen(270,140,.56,{r:170}),[['fx','ŠPLOUCH!'],['n','Lola a Lili skočily do vody.']],'DO-LŮ!','rr'),
+  P('under',zad({net:1,spin:20})+tulen(236,214,.6,{r:-70,bow:1})+tulen(290,140,.55,{r:-80})+bubliny([[300,60,6],[320,40,4],[220,120,5]]),[['n','Chytily síť zuby a tahaly. A tahaly!']],'DÁL! DÁL!'),
+  P('under',zad()+ryba(230,140,.9)+ryba(290,180,.8,YE)+ryba(340,110,.7,PK)+bubliny([[260,110,6],[310,150,4],[360,80,5],[200,190,4]])+sit(330,224,.4),[['n','Síť povolila! Rybičky uplavaly na svobodu.']],'JU-PÍ!'),
+  P('deck',tulen(100,236,.8,{bow:1,fish:1})+tulen(200,236,.76,{fish:1})+ema(320,250,1.05,{f:1,p:'up',m:'laugh'}),[['r','Bravo, holky! Tady máte rybu.']],'O-LÉ!'),
+  P('bridge',hodiny(100,120,.7,11,0)+kapitan(290,250,1.3,{f:1,p:'head',m:'sad'}),[['n','Kormidlo už zase poslouchá. Ale je jedenáct hodin!'],['r','Přístav je daleko. To nestihneme!']],'Ó JÉ!')],
+
+ [P('deck',kapitan(110,250,1.2,{m:'sad'})+tom(295,246,1.15,{f:1,p:'think'}),[['l','Stroje jedou naplno. Rychleji to nejde.']]),
+  P('deck',tom(110,246,1.2,{p:'up',m:'open',e:'big',hat:'hair'})+capItem(300,40,1.3,SAILOR,30)+vitr(170,0,.9),[['fx','FÍÍÍ!'],['n','Foukal silný vítr. Tomovi uletěla čepice!']],'JÉ!','rr'),
+  P('blue',tom(200,266,1.9,{p:'up',m:'laugh',hat:'hair'})+lesk(80,60)+lesk(320,90,.8)+vitr(270,150,.6),[['l','Vítr! Kdybychom měli plachty, vítr by nás tlačil!']],'MÁM TO!'),
+  P('deck',ema(100,250,1.15,{e:'big',m:'open'})+tom(300,246,1.15,{f:1,p:'point',hat:'hair'}),[['r','Paní Emo, půjčíte nám cirkusový stan?'],['l','Stan? Na lodi?']]),
+  P('deck',`<path d="M120,200 V20" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M66,30 L174,30 Q188,76 174,120 L66,120 Q80,76 66,30 Z" fill="url(#pruh)" ${st}/><path d="M58,30 H182" stroke="#8a5a33" stroke-width="6" stroke-linecap="round"/>`+lano(120,24,252,198)+lano(120,24,336,202)+kapitan(250,250,1,{p:'hold',sweat:1,f:1})+klaun(336,252,.95,{p:'hold',e:'shut',f:1}),[['fx','HÓ RUK!'],['n','Všichni pomáhali. Kapitán, klaun i námořníci.']],'TO JDE!'),
+  P('sea',lod(220,200,.8,{sail:1,wave:1})+vitr(-20,60,.7),[['fx','FŮŮŮ!'],['n','Vítr se opřel do stanu. Aurora letěla jako šipka!']],'LE-TÍ-ME!','rr')],
+
+ [P('deck',deti([80,200,320],252,1.05)+racek(80,10)+racek(300,-10,.8),[['n','Cestující jásali. Tak rychle ještě nikdy nepluli!']],'JU-PÍ!'),
+  P('blue',hodiny(200,120,1.9,11,40),[['n','Jedenáct čtyřicet. A už je vidět přístav!']],'TAM JE!'),
+  P('port',deti([40,110,180,250,320,380],250,.62)+`<rect x="222" y="96" width="112" height="56" rx="6" fill="#fff" ${st}/><text x="278" y="132" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="${RED}">CIRKUS</text><path d="M278,152 V214" ${st}/>`,[['n','Na břehu čekaly stovky dětí. Přijede cirkus včas?']]),
+  P('deck',tom(200,246,1.35,{p:'wide',m:'open',hat:'hair'}),[['l','Stan dolů! Ať do přístavu nenarazíme!']],'STOP!','rr'),
+  P('port',lod(190,214,1,{fold:1})+`<path d="M20,214 q15,-8 30,0 t30,0 M330,214 q15,-8 30,0" fill="none" stroke="#fff" stroke-width="4"/>`,[['n','Aurora zpomalila. Pomaloučku přirazila ke břehu.']],'PO-MA-LU!','rr'),
+  P('blue',hodiny(200,120,1.9,11,59),[['n','Hodiny ukazovaly jedenáct padesát devět…']],'JÉ!')],
+
+ [P('port',lod(190,214,1,{fold:1,smoke:1})+zvuk(372,28,.5,1),[['fx','TÚÚÚ!'],['n','Přesně v poledne Aurora zatroubila.']],'TÚ TÚ!','rr'),
+  P('port',lod(30,214,1.2,{fold:1})+`<path d="M150,140 L390,226" stroke="#8a5a33" stroke-width="12" stroke-linecap="round"/>`+tulen(220,164,.4,{bow:1,r:-8})+tulen(290,190,.4,{r:-8})+ema(360,216,.6,{p:'wave'}),[['n','Po můstku pochodoval cirkus. První šly Lola a Lili!']],'TÁ-TA-DÁ!'),
+  P('port',deti([40,110,180,250,320,380],250,.7)+konfety(),[['n','Děti tleskaly a jásaly.']],'JU-PÍ!','rr'),
+  P('ring',stan(200,90,.7)+tulen(110,236,.82,{ball:1,bow:1})+tulen(290,236,.82,{ball:1,f:1}),[['n','Představení začalo včas. Tuleni žonglovali s míči.']],'SUPER!','rr'),
+  P('port',kapitan(110,250,1.25,{p:'point',m:'laugh'})+capItem(178,150,1,CAPT,8)+tom(295,246,1.2,{f:1,hat:'hair',m:'laugh',e:'big'}),[['l','Tome, bez tebe bychom to nedokázali. Tady máš čepici!']]),
+  P('gold',tom(200,266,1.9,{p:'salute',hat:'tomcap',m:'laugh'})+lesk(80,60)+lesk(320,90,.8)+lesk(300,190,.6),[['n','Teď je z Toma malý kapitán!']],'TOM!')],
+
+ [P('port',tom(110,250,1.25,{hat:'tomcap',m:'laugh'})+tulen(305,240,1.15,{f:1,bow:1,e:'big'}),[['n','Jenže Lola se na novou čepici dívala moc zvědavě…']],'LO-LA','rr'),
+  P('action',tom(100,246,1.1,{e:'big',m:'open',p:'head'})+`<path d="M130,120 Q200,40 260,110" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="7 7"/>`+tulen(290,236,1,{f:1,bow:1,cap:1}),[['fx','HOP!'],['n','A čepice byla pryč!']],'JÉ!','rr'),
+  P('blue',tulen(170,250,1.5,{bow:1,cap:1,capR:20,e:'shut'})+`<path d="M200,30 A60,22 0 1 1 320,30" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/><path d="M320,30 l-4,-12 M320,30 l-12,2" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,[['n','Lola si dala čepici na nos a točila s ní.']],'O-LÉ!','rr'),
+  P('port',kapitan(110,250,1.2,{m:'laugh',p:'head'})+ema(300,250,1.1,{f:1,m:'laugh',p:'up'}),[['l','Lola chce být taky kapitánka!']]),
+  P('port',tom(110,250,1.25,{hat:'hair',m:'laugh',p:'wave'})+tulen(305,240,1.15,{f:1,bow:1,cap:1}),[['l','Tak jo, Lolo. Dnes jsi kapitánka ty!']],'LO-LO!','rr'),
+  P('deckEve',kapitan(75,258,1.3,{m:'laugh'})+tom(195,258,1.15,{hat:'hair',m:'laugh',p:'wave'})+tulen(315,242,1,{f:1,bow:1,cap:1,e:'shut'}),[['n','Aurora má teď tři kapitány: velkého, malého a s ploutvemi.']],'A JE TO!')]
+];
+
+const OKR=/^[OÓSAÁMEÉLIÍUÚŮPJTDYÝR\s\-.,!?]+$/;
+pages.flat().forEach((p,i)=>{if(p.rd&&!OKR.test(p.rd))console.warn('Slovo pro dítě má nové písmeno:',p.rd,i)});
+
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sylls=t=>t.split(' ').map(w=>{const m=w.match(/^(.*?)([.,!?]*)$/);let i=0;
+  return `<span class="w">${m[1].split('-').map(s=>`<span class="s ${i++%2?'b':'a'}">${s}</span>`).join('')}${m[2]}</span>`}).join(' ');
+const panel=p=>`<div class="panel"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DEFS}${BG[p.bg]()}${p.art}</svg>
+  <div class="bub">${p.b.map(([k,t])=>`<div class="${k}">${esc(t)}</div>`).join('')}</div>
+  ${p.rd?`<div class="rd${p.rr?' rt':''}" aria-label="Čte dítě: ${p.rd.replace(/-/g,'')}">${sylls(p.rd)}</div>`:''}</div>`;
+
+const cover=`<section class="sheet"><div class="page cover"><h1>Plavčík Tom <span>a obří loď</span></h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${DEFS}${BG.sea()}${lod(200,226,.72,{smoke:1,wave:1})}${racek(50,40)}${racek(90,20,.7)}${racek(350,30,.8)}</svg></div>
+  <p>Čteme spolu: vy čtete bubliny, dítě čte slova se žlutým puntíkem <span class="rd">${sylls('TÚ TÚ!')}</span></p></div></section>`;
+const end=`<section class="sheet"><div class="page cover"><h1>Konec</h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${DEFS}${BG.portEve()}${lod(200,214,.72,{fold:1})}${tom(150,256,.62,{hat:'hair',p:'wave',m:'laugh'})}${tulen(235,256,.5,{bow:1,cap:1,f:1})}</svg></div>
+  <p>Zeptejte se: Jak Tom poznal, kde je ledovec? Kdo vytáhl síť z kormidla? Proč najednou Aurora plula tak rychle?</p>
+  <p class="note">Loď Aurora je vymyšlená. Inspirovala nás slavná velká loď Titanic.</p></div></section>`;
+
+const book=document.getElementById('book');
+book.innerHTML=cover+pages.map(pg=>`<section class="sheet"><div class="page">${pg.map(panel).join('')}</div></section>`).join('')+end;
+
+const sheets=[...book.children],pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const label=i=>i===0?'Obálka':i===sheets.length-1?'Konec':`${i} / ${pages.length}`;
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
+const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
+book.addEventListener('scroll',()=>requestAnimationFrame(sync));
+prev.addEventListener('click',()=>show(cur-1));next.addEventListener('click',()=>show(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+sync();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Řidič Tom a vánoční strom</title>
+<meta name="claude:search" content="Akční komiks ke společnému čtení: řidič kamionu Tom veze obrovský vánoční strom z hor na náměstí, kde se má v pět rozsvítit. Nízký most, stádo koz a zamrzlý kopec. Rodič čte bubliny, dítě čte velká barevná slova. Deset stran po šesti obrázcích.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#2b4a8c;--paper:#fffdf6;--ink:#17233f;--a:#2f62d0;--b:#16936a;--muted:#5b6885;--sun:#ffbe2e;--cap:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;overflow:hidden}
+.book{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.book::-webkit-scrollbar{display:none}
+.sheet{flex:none;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:10px 10px 76px;overflow-y:auto}
+.page{background:var(--paper);border-radius:20px;box-shadow:0 10px 30px #0004;padding:12px;width:min(100%,calc((100vh - 100px)*1.5));aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}
+.panel{container-type:inline-size;position:relative;border:4px solid var(--ink);border-radius:14px;overflow:hidden;background:#bfe3ff}
+.panel svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bub{position:absolute;inset:0 0 auto 0;padding:3.5cqw;display:flex;flex-direction:column;gap:2.6cqw;align-items:flex-start;pointer-events:none}
+.bub>div{font-weight:700;font-size:5.7cqw;line-height:1.12;text-transform:uppercase;letter-spacing:.01em;max-width:94%;padding:1.6cqw 3cqw;border:.7cqw solid var(--ink);position:relative}
+.bub .n{background:var(--cap);border-radius:1.5cqw}
+.bub .l,.bub .r{background:#fff;border-radius:5cqw}
+.bub .r{align-self:flex-end}
+.bub .l::after,.bub .r::after{content:"";position:absolute;bottom:-3.6cqw;width:5cqw;height:5cqw;background:#fff;border:.7cqw solid var(--ink);border-top:0;border-left:0;transform:skewY(35deg) rotate(45deg)}
+.bub .l::after{left:16%}.bub .r::after{right:16%}
+.bub .fx{background:none;border:0;padding:0;font-weight:800;font-size:11cqw;color:#e2384d;-webkit-text-stroke:.5cqw var(--ink);transform:rotate(-6deg);align-self:center}
+.rd{position:absolute;left:3cqw;bottom:3cqw;background:#fff;border:.9cqw solid var(--ink);border-radius:4cqw;padding:.6cqw 3.2cqw .2cqw 9.5cqw;font-weight:800;font-size:9.5cqw;line-height:1.05;white-space:nowrap;box-shadow:0 1cqw 0 var(--ink)}
+.rd.rt{left:auto;right:3cqw}
+.rd::before{content:"";position:absolute;left:2.6cqw;top:50%;width:5cqw;height:5cqw;margin-top:-2.7cqw;background:var(--sun);border:.6cqw solid var(--ink);border-radius:50%}
+.rd .w{display:inline-block;margin:0 .1em}
+.s.a{color:var(--a)}.s.b{color:var(--b)}
+.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;text-align:center;padding:18px 22px}
+.cover h1{margin:0;font-weight:800;font-size:clamp(34px,6.4vw,92px);line-height:1;text-transform:uppercase}
+.cover h1 span{color:#e2384d}
+.cover .art{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;border:4px solid var(--ink)}
+.cover .art svg{position:absolute;inset:0;width:100%;height:100%}
+.cover p{margin:6px 0 0;font-size:clamp(15px,1.6vw,22px);color:var(--ink);font-weight:600}
+.cover .rd{position:relative;left:0;bottom:0;border-width:3px;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:inline-block;font-size:clamp(22px,2.4vw,34px);vertical-align:middle;padding-left:2.2em;margin:0 .3em}
+.cover .rd::before{left:.5em;width:1em;height:1em;margin-top:-.55em}
+.num{position:absolute;inset:auto 0 12px;display:flex;justify-content:center;align-items:center;gap:16px}
+.num button{width:58px;height:58px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:800 30px/1 "Baloo 2",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0003}
+.num button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.num button:disabled{opacity:.35;cursor:default}
+.num span{color:#fff;font-weight:800;font-size:22px;min-width:5.5em;text-align:center}
+@media (max-aspect-ratio:1/1){
+  .sheet{place-items:start center}
+  .page{width:100%;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}
+  .panel{aspect-ratio:1/1}
+  .cover{grid-template-rows:auto auto auto}.cover .art{aspect-ratio:1/1}
+}
+@media print{
+  @page{size:A4 landscape;margin:7mm}
+  body{background:#fff;overflow:visible;height:auto}
+  .book{display:block;height:auto;overflow:visible}
+  .sheet{height:auto;padding:0;break-after:page;display:block;overflow:visible}
+  .page{width:100%;box-shadow:none;border-radius:0;aspect-ratio:auto;height:192mm;padding:0}
+  .num{display:none}
+}
+</style>
+</head>
+<body>
+<main class="book" id="book"></main>
+<nav class="num"><button id="prev" aria-label="Předchozí strana">‹</button><span id="pg"></span><button id="next" aria-label="Další strana">›</button></nav>
+<script>
+{
+/* ---------- Kresba. viewBox 0 -140 400 400: nahoře nebe pro bubliny, silnice dole (kola na y=236) ---------- */
+const K='#1d2440', SK='#f2c49e', OR='#f28c28', BL='#2f62d0', RED='#e2384d', YE='#ffd34d', PK='#ee6aa7', GN='#1f9e5b', SNOW='#f4f8ff', ICE='#cfeaff', BR='#8a5a33';
+const g=(x,y,s,f,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${f?-s:s} ${s})">${body}</g>`;
+const st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+
+function face(m,e){
+  let eyes=e==='shut'?`<path d="M-10,-90 Q-6,-95 -2,-90 M2,-90 Q6,-95 10,-90" fill="none" ${st} stroke-width="2.5"/>`:e==='big'?`<circle cx="-6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="6" cy="-92" r="4.5" fill="#fff" ${st} stroke-width="1.5"/><circle cx="-5" cy="-92" r="2" fill="${K}"/><circle cx="7" cy="-92" r="2" fill="${K}"/>`:`<circle cx="-6" cy="-91" r="2.6" fill="${K}"/><circle cx="6" cy="-91" r="2.6" fill="${K}"/>`;
+  if(m==='sad') eyes+=`<path d="M-10,-98 L-3,-96 M10,-98 L3,-96" ${st} stroke-width="2.2"/>`;
+  const mouth={smile:`<path d="M-7,-83 Q0,-76 7,-83" fill="none" ${st}/>`,open:`<ellipse cx="0" cy="-81" rx="4.5" ry="5.5" fill="#8a2a2a" ${st} stroke-width="2"/>`,sad:`<path d="M-6,-78 Q0,-84 6,-78" fill="none" ${st}/>`,laugh:`<path d="M-8,-84 Q0,-72 8,-84 Z" fill="#8a2a2a" ${st} stroke-width="2"/>`}[m||'smile'];
+  return eyes+mouth+`<circle cx="-11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/><circle cx="11" cy="-84" r="3.5" fill="#f59a9a" opacity=".7"/>`;
+}
+const ARMS={stand:[[-22,-36],[22,-36]],wave:[[-22,-36],[30,-104]],point:[[-22,-36],[46,-70]],up:[[-32,-104],[32,-104]],hold:[[-12,-50],[12,-50]],run:[[-28,-50],[26,-80]],head:[[-14,-104],[14,-104]],
+  phone:[[-22,-36],[14,-94]],throw:[[-26,-40],[40,-112]],shovel:[[10,-50],[26,-32]],give:[[-22,-36],[40,-56]],hose:[[-22,-36],[36,-40]],work:[[18,-30],[34,-40]],sit:[[-26,-44],[26,-44]]};
+const arms=(p,col)=>ARMS[p||'stand'].map(([x,y],i)=>`<path d="M${i?13:-13},-64 L${x},${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="5.5" fill="${SK}" ${st} stroke-width="2"/>`).join('');
+const legs=(p,col)=>p==='run'?`<path d="M-4,-36 L-22,-6 M4,-36 L18,-14 L30,-18" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="-24" cy="-3" rx="9" ry="4" fill="${K}"/><ellipse cx="33" cy="-17" rx="8" ry="4" fill="${K}" transform="rotate(-30 33 -17)"/>`
+  :p==='sit'?`<path d="M-6,-34 L32,-34 M6,-34 L40,-24" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="38" cy="-40" rx="5" ry="9" fill="${K}"/><ellipse cx="46" cy="-30" rx="5" ry="9" fill="${K}"/>`
+  :p==='work'||p==='shovel'||p==='hose'?`<path d="M-8,-36 L-14,-6 L4,-6 M6,-36 L22,-14 L22,-2" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/><ellipse cx="6" cy="-4" rx="8" ry="4" fill="${K}"/><ellipse cx="26" cy="-1" rx="8" ry="4" fill="${K}"/>`
+  :`<rect x="-12" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><rect x="2" y="-36" width="10" height="34" rx="3" fill="${col}" ${st} stroke-width="2.5"/><ellipse cx="-8" cy="-1" rx="9" ry="4" fill="${K}"/><ellipse cx="9" cy="-1" rx="9" ry="4" fill="${K}"/>`;
+const fringe=c=>`<path d="M-17,-90 Q-16,-110 0,-108 Q16,-110 17,-90 Q8,-100 0,-99 Q-8,-100 -17,-90 Z" fill="${c}" ${st}/>`;
+const beanie=c=>`<path d="M-17,-103 Q-17,-127 0,-127 Q17,-127 17,-103 Z" fill="${c}" ${st}/><rect x="-19" y="-110" width="38" height="9" rx="4" fill="#fff" ${st} stroke-width="2.5"/><circle cx="0" cy="-130" r="6.5" fill="${YE}" ${st} stroke-width="2.5"/>`;
+const HAT=o=>({beanie:beanie(o.hatc||GN),
+  ranger:`<path d="M-28,-95 Q0,-89 28,-95 Q22,-101 15,-101 Q13,-122 0,-122 Q-13,-122 -15,-101 Q-22,-101 -28,-95 Z" fill="#4c6b3a" ${st}/><path d="M-14,-102 Q0,-98 14,-102" stroke="${RED}" stroke-width="3" fill="none"/><path d="M10,-104 Q20,-124 26,-132" stroke="${OR}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  hair:fringe(o.hair||'#8a5a33'),
+  pig:`<circle cx="-21" cy="-94" r="8" fill="#e0a43a" ${st}/><circle cx="21" cy="-94" r="8" fill="#e0a43a" ${st}/>`+fringe('#e0a43a'),
+  dark:`<path d="M-17,-90 Q-18,-112 0,-109 Q18,-112 17,-90 Q6,-102 -17,-90 Z" fill="#2b2b33" ${st}/>`})[o.hat||'hair'];
+const lopata=`<path d="M-2,-62 L40,-10" stroke="${BR}" stroke-width="5" stroke-linecap="round"/><path d="M34,-14 L52,-30 L64,-6 L48,6 Z" fill="#9aa1b6" ${st} stroke-width="2.5"/>`;
+const pytel=(x,y,s=1)=>g(x,y,s,0,`${[-14,-4,8,16].map((t,i)=>`<path d="M${t},-46 l${i%2?6:-6},-22" stroke="#2f9e5b" stroke-width="5" stroke-linecap="round"/><path d="M${t+(i%2?3:-3)},-56 l${i%2?8:-8},-2 M${t+(i%2?5:-5)},-64 l${i%2?8:-8},2" stroke="#2f9e5b" stroke-width="3" stroke-linecap="round"/>`).join('')}<path d="M-26,-44 Q-34,-4 -24,2 H24 Q34,-4 26,-44 Q0,-36 -26,-44 Z" fill="#c9a26b" ${st}/><path d="M-22,-40 Q0,-32 22,-40" stroke="${BR}" stroke-width="4" fill="none"/>`);
+function CARRY(o){
+  if(o.carry==='phone'){const [hx,hy]=ARMS[o.p][1];return `<rect x="${hx-4}" y="${hy-12}" width="10" height="20" rx="3" fill="#3b3f52" ${st} stroke-width="2"/>`}
+  if(o.carry==='shovel') return lopata;
+  if(o.carry==='sack') return pytel(0,-18,.8);
+  if(o.carry==='pernik') return pernik(0,-48,.55);
+  return '';
+}
+/* postava: o={p:póza,m:pusa,e:oči,f:otočit,shirt,pants,dress,hair,long,hat,hatc,mus,beard,chain,carry,r:náklon} */
+function person(x,y,s=1,o={}){
+  const sh=o.shirt||OR;
+  const back=o.long?`<path d="M-19,-96 Q-27,-64 -25,-50 Q0,-42 25,-50 Q27,-64 19,-96 Z" fill="${o.hair}" ${st}/>`:'';
+  const body=o.dress?`<ellipse cx="-10" cy="-2" rx="8" ry="4" fill="${K}"/><ellipse cx="10" cy="-2" rx="8" ry="4" fill="${K}"/><path d="M-15,-72 L15,-72 L33,-6 Q0,0 -33,-6 Z" fill="${sh}" ${st}/>`
+    :`${legs(o.p,o.pants||'#2b3a67')}<rect x="-17" y="-72" width="34" height="42" rx="10" fill="${sh}" ${st}/>`;
+  const zip=o.zip?`<path d="M0,-70 V-32" stroke="${YE}" stroke-width="3"/>`:'';
+  const chain=o.chain?`<path d="M-13,-72 Q0,-48 13,-72" fill="none" stroke="${YE}" stroke-width="4"/><circle cx="0" cy="-56" r="6" fill="${YE}" ${st} stroke-width="2"/>`:'';
+  const beard=o.beard?`<path d="M-16,-88 Q-16,-62 0,-60 Q16,-62 16,-88 Q8,-78 0,-79 Q-8,-78 -16,-88 Z" fill="${o.beard}" ${st} stroke-width="2"/>`:'';
+  const mus=o.mus?`<path d="M-9,-85 q4.5,-5 9,-1 q4.5,-4 9,1 q-4.5,3 -9,0 q-4.5,3 -9,0 Z" fill="#5a3a22"/>`:'';
+  return g(x,y,s,o.f,`${back}${body}${zip}${chain}${arms(o.p,sh)}${CARRY(o)}
+   <circle cx="0" cy="-90" r="17" fill="${SK}" ${st}/>${HAT(o)}${beard}${face(o.m,o.e)}${mus}
+   ${o.sweat?`<path d="M20,-104 q4,7 0,10 q-4,-3 0,-10 Z" fill="#5aa9ff" ${st} stroke-width="1.5"/>`:''}`,o.r||0)}
+const tom=(x,y,s,o={})=>person(x,y,s,{shirt:BL,zip:1,hat:'beanie',hatc:GN,mus:1,...o});
+const ota=(x,y,s,o={})=>person(x,y,s,{shirt:'#5d7d45',hat:'ranger',beard:'#9a6a3a',pants:'#4a3a2a',...o});
+const starostka=(x,y,s,o={})=>person(x,y,s,{dress:1,shirt:'#7a3fb8',hair:'#6b3a22',long:1,hat:'hair',chain:1,...o});
+const kid=(x,y,s,c,h,o={})=>person(x,y,s,{shirt:c,hat:h,pants:'#4a5b8f',...o});
+
+/* kamion: zadní konec x≈-46, předek x≈358, kola na y=0. o={tree,low,drv,move,goat,spin,smoke,lights,snow} */
+function kamion(x,y,s=1,o={}){
+  const d=o.low?10:0;
+  const wheel=cx=>o.low?`<ellipse cx="${cx}" cy="-13" rx="21" ry="13" fill="${K}"/><ellipse cx="${cx}" cy="-14" rx="7" ry="5" fill="#c9ced9"/>`
+    :`<circle cx="${cx}" cy="-17" r="17" fill="${K}"/><circle cx="${cx}" cy="-17" r="7" fill="#c9ced9"/>`;
+  const tree=o.tree?`<rect x="200" y="-74" width="50" height="20" fill="${BR}" ${st} stroke-width="2.5"/><ellipse cx="250" cy="-64" rx="6" ry="10" fill="#e0b070" ${st} stroke-width="2"/>
+   <path d="M-46,-58 L20,-92 L10,-74 L92,-126 L80,-98 L170,-160 L160,-122 L212,-150 L212,-56 L-46,-54 Z" fill="#1f7a48" ${st}/>
+   <path d="M-20,-60 L40,-84 M60,-70 L130,-112 M150,-80 L200,-130" stroke="#2f9e5b" stroke-width="6" stroke-linecap="round"/>
+   ${o.snow?`<path d="M14,-90 q4,-6 8,-2 M86,-124 q5,-6 10,-2 M164,-158 q5,-6 10,-2 M206,-148 q4,-5 8,-1" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>`:''}
+   ${o.goat?g(66,-104,.42,1,kozaHlava()):''}
+   ${[[40,-93],[120,-125],[190,-138]].map(([sx,sy])=>`<path d="M${sx},${sy+4} V-54" stroke="${OR}" stroke-width="5"/>`).join('')}`:'';
+  const drv=o.drv?`<circle cx="314" cy="-114" r="11" fill="${SK}" ${st} stroke-width="2.5"/><path d="M302,-116 Q302,-130 314,-130 Q326,-130 326,-116 Z" fill="${GN}" ${st} stroke-width="2.5"/><circle cx="314" cy="-133" r="4" fill="${YE}" ${st} stroke-width="1.5"/><circle cx="319" cy="-113" r="1.8" fill="${K}"/>${o.drv==='open'?`<ellipse cx="320" cy="-106" rx="2.5" ry="3" fill="#8a2a2a"/>`:`<path d="M316,-107 q3,2 6,0" fill="none" ${st} stroke-width="1.5"/>`}`:'';
+  const move=o.move?`<path d="M-60,-110 h-50 M-56,-84 h-70 M-60,-58 h-44" ${st} stroke-width="4" opacity=".5"/>`:'';
+  const spin=o.spin?[30,66,286,330].map(cx=>`<path d="M${cx-24},-4 q-12,-10 -8,-24 M${cx-30},6 q-16,-4 -18,-16" fill="none" stroke="#7fc6ff" stroke-width="4" stroke-linecap="round"/><circle cx="${cx-34}" cy="-26" r="3" fill="#fff" ${st} stroke-width="1"/>`).join(''):'';
+  return g(x,y,s,o.f,`${move}${spin}
+   <g transform="translate(0 ${d})">
+   <rect x="250" y="-44" width="104" height="16" fill="#3b3f52" ${st} stroke-width="2.5"/>
+   <rect x="-6" y="-56" width="268" height="18" rx="3" fill="#9aa1b6" ${st}/><path d="M-6,-47 H262" stroke="${RED}" stroke-width="5"/>
+   ${tree}
+   <rect x="254" y="-166" width="7" height="70" rx="3" fill="#9aa1b6" ${st} stroke-width="2"/>
+   ${o.smoke?`<circle cx="252" cy="-176" r="7" fill="#e5e5ea" ${st} stroke-width="1.5"/><circle cx="240" cy="-190" r="10" fill="#e5e5ea" ${st} stroke-width="1.5"/>`:''}
+   <path d="M264,-36 L264,-138 Q264,-146 272,-146 L322,-146 Q334,-146 338,-136 L352,-100 L352,-40 Q352,-36 346,-36 Z" fill="${RED}" ${st}/>
+   <rect x="264" y="-50" width="88" height="8" fill="${YE}"/>
+   ${drv}
+   <path d="M296,-136 L328,-136 L342,-102 L296,-102 Z" fill="#bfe3ff" fill-opacity="${o.drv?.45:1}" ${st} stroke-width="2.5"/>
+   <path d="M290,-142 V-40" ${st} stroke-width="2"/><rect x="276" y="-96" width="10" height="4" rx="2" fill="${K}"/>
+   <text x="320" y="-66" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#fff" stroke="${K}" stroke-width="1.2">TOM</text>
+   <rect x="346" y="-96" width="10" height="40" rx="2" fill="#c9ced9" ${st} stroke-width="2"/><path d="M348,-86 h6 M348,-76 h6 M348,-66 h6" stroke="${K}" stroke-width="2"/>
+   <rect x="344" y="-56" width="12" height="10" rx="3" fill="#ffe27a" ${st} stroke-width="2"/>
+   ${o.lights?`<path d="M358,-52 l44,-16 v32 Z" fill="#fff3a0" opacity=".75"/>`:''}
+   <rect x="338" y="-40" width="22" height="12" rx="3" fill="#9aa3b5" ${st} stroke-width="2"/>
+   <rect x="352" y="-128" width="7" height="16" rx="2" fill="#3b3f52"/>
+   </g>
+   ${[30,66,286,330].map(wheel).join('')}`)}
+
+/* koza (kouká doleva), zem y=0 */
+const kozaHlava=(o={})=>{const C=o.c||'#fffaf2';return `<path d="M4,-30 Q14,-50 28,-48 M-4,-30 Q-2,-52 10,-56" fill="none" stroke="#b08850" stroke-width="${o.kid?4:6}" stroke-linecap="round"/>
+  <path d="M8,-14 l20,-4 l-12,12 Z" fill="${C}" ${st} stroke-width="2.5"/><path d="M-10,-16 l-18,-6 l10,14 Z" fill="${C}" ${st} stroke-width="2.5"/>
+  <ellipse cx="0" cy="-8" rx="16" ry="18" fill="${C}" ${st}/><ellipse cx="-2" cy="8" rx="11" ry="9" fill="${C}" ${st} stroke-width="2.5"/>
+  <circle cx="-7" cy="-12" r="2.8" fill="${K}"/><circle cx="6" cy="-12" r="2.8" fill="${K}"/><circle cx="-5" cy="6" r="1.6" fill="${K}"/><circle cx="2" cy="6" r="1.6" fill="${K}"/>
+  ${o.kid?'':`<path d="M-4,17 l-2,14 l7,-12 Z" fill="${C}" ${st} stroke-width="2"/>`}${o.twig?`<path d="M-26,12 H14" stroke="${BR}" stroke-width="3"/><path d="M-22,12 l-4,-7 M-14,12 l-4,-8 M-22,12 l-4,7 M-14,12 l-4,8" stroke="#2f9e5b" stroke-width="3" stroke-linecap="round"/>`:''}`};
+function koza(x,y,s=1,o={}){
+  const C=o.c||'#fffaf2';
+  const L=o.run?[[-30,-34,-50,-8],[-14,-34,-4,-2],[18,-34,4,-6],[32,-34,52,-10]]:[[-30,-34,-30,0],[-14,-34,-14,0],[18,-34,18,0],[32,-34,32,0]];
+  const lg=L.map(([a,b,c,dd])=>`<path d="M${a},${b} L${c},${dd}" stroke="${K}" stroke-width="12" stroke-linecap="round"/><path d="M${a},${b} L${c},${dd}" stroke="${C}" stroke-width="7" stroke-linecap="round"/><circle cx="${c}" cy="${dd}" r="4" fill="${K}"/>`).join('');
+  const head=o.eat?g(-50,-36,1,0,kozaHlava({...o,twig:1}),-30):g(-48,-82,1,0,kozaHlava(o));
+  return g(x,y,s,o.f,`${lg}<path d="M40,-60 l12,-16 l4,12 Z" fill="${C}" ${st} stroke-width="2.5"/>
+   <ellipse cx="0" cy="-52" rx="44" ry="22" fill="${C}" ${st}/><path d="M-30,-60 L-50,${o.eat?-40:-76}" stroke="${K}" stroke-width="22" stroke-linecap="round"/><path d="M-30,-60 L-50,${o.eat?-40:-76}" stroke="${C}" stroke-width="16" stroke-linecap="round"/>
+   ${head}${o.spot?`<ellipse cx="10" cy="-58" rx="12" ry="8" fill="${o.spot}"/>`:''}`)}
+
+/* věci */
+const lesk=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,-14 L3,-3 L14,0 L3,3 L0,14 L-3,3 L-14,0 L-3,-3 Z" fill="#fff" stroke="${YE}" stroke-width="2"/>`);
+const hvezda=(c=YE)=>`<path d="M0,-20 L6,-7 L20,-6 L9,3 L13,17 L0,9 L-13,17 L-9,3 L-20,-6 L-6,-7 Z" fill="${c}" ${st} stroke-width="2.5"/>`;
+const BULBS=[[-28,-206],[22,-186],[-52,-150],[44,-140],[-12,-122],[-78,-70],[64,-76],[6,-64],[-36,-44],[88,-40],[34,-42],[-92,-36]];
+/* stojící vánoční strom, zem y=0, výška 270 */
+function stromek(x,y,s=1,o={}){
+  const BC=[RED,YE,'#5aa9ff',PK,OR];
+  const bulbs=BULBS.map(([bx,by],i)=>`${o.lit?`<circle cx="${bx}" cy="${by}" r="15" fill="#fff3a0" opacity=".55"/>`:''}<circle cx="${bx}" cy="${by}" r="7" fill="${o.lit?BC[i%5]:'#8e94a8'}" ${st} stroke-width="2"/>`).join('');
+  return g(x,y,s,0,`<rect x="-12" y="-34" width="24" height="34" fill="${BR}" ${st} stroke-width="2.5"/>
+   <path d="M0,-258 L50,-190 H30 L84,-118 H56 L114,-30 H-114 L-56,-118 H-84 L-30,-190 H-50 Z" fill="#1f7a48" ${st}/>
+   <path d="M-36,-196 Q0,-180 34,-198 M-66,-126 Q0,-104 68,-128 M-96,-46 Q0,-20 98,-48" stroke="#2f9e5b" stroke-width="6" fill="none" stroke-linecap="round"/>
+   ${o.lights!==false?`<path d="M-40,-200 Q0,-170 40,-196 M-70,-130 Q0,-96 72,-134 M-100,-40 Q0,-14 104,-44" stroke="${o.lit?YE:'#6b6f7a'}" stroke-width="2" fill="none"/>`+bulbs:''}
+   ${o.lit?`<circle cx="0" cy="-262" r="30" fill="#fff3a0" opacity=".7"/>`:''}${o.star===false?'':g(0,-262,1.2,0,hvezda(o.lit?YE:'#e0c060'))}
+   ${o.goat?g(30,-150,.75,0,kozaHlava({kid:1})):''}
+   ${o.shake?`<path d="M-140,-160 q-10,14 0,28 M-150,-90 q-10,14 0,28 M140,-160 q10,14 0,28 M150,-90 q10,14 0,28" fill="none" ${st} stroke-width="4"/>`:''}`)}
+const podstavec=(x,y,s=1)=>g(x,y,s,0,`<rect x="-46" y="-16" width="92" height="16" rx="3" fill="${BR}" ${st}/><rect x="-14" y="-30" width="28" height="16" fill="#6b4426" ${st} stroke-width="2.5"/>`);
+function hodiny(x,y,s=1,h=8,m=0){const ma=m/60*2*Math.PI-Math.PI/2,ha=(h%12+m/60)/12*2*Math.PI-Math.PI/2;
+  return g(x,y,s,0,`<circle r="52" fill="#fff" ${st} stroke-width="6"/>${Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<circle cx="${42*Math.sin(a)}" cy="${-42*Math.cos(a)}" r="${i%3?2:4}" fill="${K}"/>`}).join('')}
+   <path d="M0,0 L${24*Math.cos(ha)},${24*Math.sin(ha)}" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M0,0 L${38*Math.cos(ma)},${38*Math.sin(ma)}" stroke="${RED}" stroke-width="5" stroke-linecap="round"/><circle r="6" fill="${K}"/>`)}
+const telefon=(x,y,s=1)=>g(x,y,s,0,`<rect x="-34" y="-62" width="68" height="124" rx="12" fill="#3b3f52" ${st}/><rect x="-26" y="-50" width="52" height="88" rx="4" fill="#7be0a8"/><circle cx="0" cy="-14" r="14" fill="#fff"/><path d="M-6,-20 h12 v8 h-12 Z M0,-10 v10" stroke="${K}" stroke-width="3"/><circle cx="0" cy="50" r="5" fill="#c9ced9"/>
+  <path d="M46,-40 q12,16 0,32 M60,-50 q20,26 0,52 M-46,-40 q-12,16 0,32 M-60,-50 q-20,26 0,52" fill="none" stroke="${OR}" stroke-width="5" stroke-linecap="round"/>`);
+const pernik=(x,y,s=1)=>g(x,y,s,0,`<path d="M0,40 C-70,-10 -44,-70 0,-34 C44,-70 70,-10 0,40 Z" fill="#b0672e" ${st} stroke-width="4"/><path d="M0,28 C-54,-10 -36,-54 0,-24 C36,-54 54,-10 0,28 Z" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="-14" cy="-6" r="5" fill="${RED}"/><circle cx="14" cy="-6" r="5" fill="#2f9e5b"/>`);
+const kolo=(x,y,s=1,o={})=>g(x,y,s,0,`<circle r="50" fill="${K}"/><circle r="22" fill="#c9ced9" ${st} stroke-width="2"/>${[0,1,2,3,4].map(i=>`<circle cx="${12*Math.cos(i*1.256)}" cy="${12*Math.sin(i*1.256)}" r="3" fill="${K}"/>`).join('')}
+  ${o.air?`<path d="M26,-10 h6" stroke="${K}" stroke-width="6"/><path d="M40,-20 q20,-6 34,-24 M44,-8 q24,-2 44,-10 M40,4 q22,6 38,16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M40,-20 q20,-6 34,-24 M44,-8 q24,-2 44,-10 M40,4 q22,6 38,16" fill="none" stroke="#7fc6ff" stroke-width="2" stroke-linecap="round"/>`:''}`);
+const vetev=(x,y,s=1,r=0)=>g(x,y,s,0,`<path d="M-16,0 H16" stroke="${BR}" stroke-width="3.5" stroke-linecap="round"/><path d="M-12,0 l-5,-8 M-4,0 l-5,-9 M4,0 l-5,-9 M12,0 l-5,-8 M-12,0 l-5,8 M-4,0 l-5,9 M4,0 l-5,9 M12,0 l-5,8" stroke="#2f9e5b" stroke-width="3.5" stroke-linecap="round"/>`,r);
+const bedna=(x,y,s=1)=>g(x,y,s,0,`<ellipse cx="0" cy="-44" rx="30" ry="12" fill="#d9a86b" ${st} stroke-width="2.5"/><rect x="-38" y="-46" width="76" height="46" fill="${YE}" ${st}/><path d="M-38,-46 L-48,-86 L28,-96 L38,-46" fill="#ffc21a" ${st}/><rect x="-14" y="-30" width="28" height="12" rx="3" fill="#e0a020"/>`);
+const pisek=(x1,x2,f)=>Array.from({length:Math.round((x2-x1)/9)},(_,i)=>{const x=x1+i*9+(i%2)*3,y=f(x)+2+(i%3);return `<circle cx="${x}" cy="${y}" r="${3+(i%2)}" fill="#c48a3e"/>`}).join('');
+const vlak=(x,y,s=1)=>g(x,y,s,0,`<rect x="0" y="-48" width="90" height="38" rx="6" fill="#2f9e5b" ${st}/><rect x="56" y="-74" width="34" height="28" rx="4" fill="#2f9e5b" ${st}/><rect x="62" y="-68" width="22" height="14" fill="#bfe3ff" ${st} stroke-width="2"/><rect x="10" y="-66" width="14" height="20" fill="#3b3f52" ${st} stroke-width="2"/>
+  <rect x="100" y="-56" width="110" height="46" rx="6" fill="${RED}" ${st}/>${[112,146,180].map(wx=>`<rect x="${wx}" y="-48" width="22" height="18" fill="#bfe3ff" ${st} stroke-width="2"/>`).join('')}
+  ${[18,46,74,122,188].map(cx=>`<circle cx="${cx}" cy="-8" r="9" fill="${K}"/>`).join('')}<circle cx="-8" cy="-80" r="9" fill="#e5e5ea"/><circle cx="-26" cy="-92" r="12" fill="#e5e5ea"/>`);
+/* most nad silnicí (popředí): deska x 210–360, spodní hrana y=114 */
+const mostPilire=`<rect x="212" y="114" width="16" height="96" fill="#8a7466"/><rect x="342" y="114" width="16" height="96" fill="#8a7466"/>`;
+const most=(o={})=>`<rect x="200" y="56" width="170" height="10" fill="#5b6885" ${st} stroke-width="2"/><rect x="208" y="66" width="154" height="48" fill="#b39a86" ${st}/>
+  <path d="M208,82 H362 M208,98 H362 M240,66 V82 M290,66 V82 M330,66 V82 M260,82 V98 M310,82 V98 M236,98 V114 M286,98 V114 M336,98 V114" stroke="#8a7466" stroke-width="2.5"/>
+  <circle cx="285" cy="90" r="17" fill="#fff" stroke="${RED}" stroke-width="5"/><text x="285" y="95" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="${K}">3,5m</text>
+  ${o.train?vlak(170,56,.85):''}`;
+/* autojeřáb: základna od bx, výložník končí na tx,ty, hák na hy */
+function jerab(bx,tx,ty,hy){
+  return `<path d="M${bx+60},160 L${tx},${ty}" stroke="${K}" stroke-width="18" stroke-linecap="round"/><path d="M${bx+60},160 L${tx},${ty}" stroke="${YE}" stroke-width="12" stroke-linecap="round"/><path d="M${bx+60},160 L${tx},${ty}" stroke="${K}" stroke-width="2" stroke-dasharray="6 10"/>
+   <path d="M${tx},${ty} V${hy}" stroke="${K}" stroke-width="3"/><path d="M${tx},${hy} q8,0 8,8 q0,8 -8,8" fill="none" stroke="${K}" stroke-width="4"/>
+   <rect x="${bx}" y="150" width="130" height="60" rx="6" fill="${YE}" ${st}/><rect x="${bx+130}" y="160" width="40" height="50" rx="6" fill="${OR}" ${st}/><rect x="${bx+138}" y="168" width="24" height="18" fill="#bfe3ff" ${st} stroke-width="2"/>
+   <circle cx="${bx+60}" cy="160" r="12" fill="#9aa1b6" ${st}/>${[bx+26,bx+70,bx+146].map(cx=>`<circle cx="${cx}" cy="218" r="17" fill="${K}"/><circle cx="${cx}" cy="218" r="6" fill="#c9ced9"/>`).join('')}`;
+}
+const rychlost=(x,y,c='#fff')=>`<path d="M${x},${y} h-60 M${x+8},${y+20} h-80 M${x},${y+40} h-50" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
+const konfety=()=>[[40,-40,RED],[90,-90,BL],[150,-20,YE],[230,-80,'#16936a'],[300,-30,PK],[360,-100,OR],[70,30,YE],[330,10,BL],[200,-110,PK]].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${c}" transform="rotate(${i*37} ${x} ${y})"/>`).join('');
+const vlocky=(c='#fff')=>[[20,-110],[70,-60],[130,-120],[180,-30],[250,-90],[310,-130],[360,-50],[40,20],[110,60],[220,40],[300,10],[380,80],[160,110],[60,140],[340,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}" opacity=".9"/>`).join('');
+const hvezdy=()=>[[30,-120],[90,-60],[150,-110],[240,-70],[320,-120],[370,-40],[60,10],[200,-20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('');
+
+/* pozadí */
+const skyR=(c='#bfe3ff')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>`;
+const sky=(c)=>skyR(c)+`<circle cx="350" cy="-30" r="22" fill="${YE}"/>`;
+const snih=(y=196)=>`<rect x="-10" y="${y}" width="420" height="${280-y}" fill="${SNOW}"/>`;
+const road=`${snih(196)}<rect y="206" width="400" height="40" fill="#6b6f7a"/><path d="M0,226 H400" stroke="#fff" stroke-width="4" stroke-dasharray="22 18"/><path d="M-10,206 Q60,198 130,206 Q220,196 300,206 Q360,198 410,206" fill="${SNOW}" stroke="#d6e4f5" stroke-width="2"/>`;
+const kopce=`<ellipse cx="80" cy="206" rx="150" ry="56" fill="#e6effa" ${st} stroke-width="2"/><ellipse cx="330" cy="210" rx="160" ry="46" fill="#dde8f7" ${st} stroke-width="2"/>`;
+const jedle=(x,y,s=1,c='#1f7a48')=>g(x,y,s,0,`<rect x="-5" y="-14" width="10" height="14" fill="${BR}"/><path d="M0,-90 L22,-50 H12 L28,-14 H-28 L-12,-50 H-22 Z" fill="${c}" ${st}/><path d="M-8,-74 L0,-88 L8,-74 Z M-18,-40 Q0,-50 18,-40" fill="#fff" stroke="none"/>`);
+const domy=(win='#bfe3ff')=>[[0,90,'#f4c27a'],[90,70,'#e88b6a'],[160,100,'#e9d6b0'],[260,60,'#f4c27a'],[320,90,'#e88b6a']].map(([x,h,c],i)=>{const w=i===2?100:80;return `<rect x="${x}" y="${196-h-20}" width="${w}" height="${h+20}" fill="${c}" ${st} stroke-width="2.5"/><path d="M${x-4},${196-h-20} L${x+w/2},${196-h-56} L${x+w+4},${196-h-20} Z" fill="#c8553d" ${st} stroke-width="2.5"/><path d="M${x+6},${196-h-28} L${x+w/2},${196-h-52} L${x+w-6},${196-h-28}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${[14,48].map(wx=>`<rect x="${x+wx}" y="${196-h}" width="18" height="22" fill="${win}" ${st} stroke-width="2"/>`).join('')}`}).join('');
+const dlazba=c=>`<rect x="-10" y="196" width="420" height="84" fill="${c}"/>${[214,234,254].map(y=>`<path d="M-10,${y} H410" stroke="#0002" stroke-width="2"/>`).join('')}`;
+const lampa=(x,lit)=>`${lit?`<circle cx="${x}" cy="120" r="22" fill="#fff3a0" opacity=".6"/>`:''}<path d="M${x},200 V124" stroke="${K}" stroke-width="5"/><rect x="${x-9}" y="108" width="18" height="18" rx="4" fill="${lit?'#ffe27a':'#c9ced9'}" ${st} stroke-width="2"/>`;
+const hY=x=>250-(x+10)*150/420, HA=-19.65;
+const BG={
+  yard:()=>sky()+`<rect x="180" y="70" width="230" height="130" fill="#c9ced9" ${st}/><path d="M170,74 L295,30 L420,74 Z" fill="#8e94a8" ${st}/><rect x="220" y="110" width="80" height="90" fill="#6b6f7a" ${st}/><path d="M220,130 H300 M220,150 H300 M220,170 H300" stroke="#8e94a8" stroke-width="3"/><path d="M174,72 Q295,40 416,72" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`+road,
+  road:()=>sky()+kopce+road,
+  snowroad:()=>skyR('#c8d8ef')+kopce+road+vlocky(),
+  forest:()=>skyR('#cfe0f5')+`<path d="M-10,200 L90,40 L130,80 L200,-10 L300,110 L410,60 L410,200 Z" fill="#9bb0c9"/><path d="M90,40 L110,66 L78,62 Z M200,-10 L228,26 L186,22 Z" fill="#fff"/>`+[[10,200,'#1f7a48'],[60,190,'#2a8a52'],[350,196,'#2a8a52'],[400,186,'#1f7a48']].map(([x,y,c])=>jedle(x,y,1.5,c)).join('')+snih(200),
+  bridge:()=>sky()+`<ellipse cx="90" cy="206" rx="150" ry="50" fill="#e6effa" ${st} stroke-width="2"/>`+mostPilire+road,
+  bridgeOut:()=>sky()+`<ellipse cx="300" cy="206" rx="150" ry="50" fill="#e6effa" ${st} stroke-width="2"/>`+road,
+  meadow:()=>sky()+`<path d="M-10,150 Q200,120 410,150 L410,210 L-10,210 Z" fill="#e6effa"/>`+Array.from({length:11},(_,i)=>`<path d="M${i*40},150 V186" stroke="${BR}" stroke-width="5"/>`).join('')+`<path d="M0,160 H400 M0,176 H400" stroke="${BR}" stroke-width="4"/>`+road,
+  field:()=>sky()+snih(120)+Array.from({length:11},(_,i)=>`<path d="M${i*40},120 V150" stroke="${BR}" stroke-width="5"/>`).join('')+`<path d="M0,130 H400" stroke="${BR}" stroke-width="4"/>`+[[60,200],[180,240],[300,190],[350,250]].map(([x,y])=>`<path d="M${x-10},${y} l4,-10 M${x},${y} v-12 M${x+10},${y} l-4,-10" stroke="#b0a070" stroke-width="3"/>`).join(''),
+  hill:()=>skyR('#c8d8ef')+vlocky()+`<path d="M-10,250 L410,100 L410,280 L-10,280 Z" fill="${SNOW}" ${st}/><path d="M-10,252 L410,102 L410,116 L-10,266 Z" fill="${ICE}"/><path d="M40,240 l30,-11 M160,197 l40,-14 M290,150 l30,-11" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+  hillfoot:()=>skyR('#c8d8ef')+vlocky()+`<path d="M180,200 L410,100 L410,280 L180,280 Z" fill="${SNOW}" ${st}/><path d="M180,200 L410,100 L410,114 L190,210 Z" fill="${ICE}"/>`+road,
+  view:()=>skyR('#ffb27a')+`<rect x="-10" y="-150" width="420" height="160" fill="#ff9e6a"/>`+[[40,150,'#e9d6b0'],[80,140,'#f4c27a'],[120,146,'#e88b6a'],[230,144,'#f4c27a'],[270,150,'#e9d6b0'],[310,142,'#e88b6a']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="32" height="${190-y}" fill="${c}" ${st} stroke-width="1.5"/><path d="M${x-3},${y} L${x+16},${y-16} L${x+35},${y} Z" fill="#c8553d" ${st} stroke-width="1.5"/><rect x="${x+11}" y="${y+12}" width="10" height="10" fill="#ffe27a"/>`).join('')+`<rect x="166" y="96" width="30" height="94" fill="#e9d6b0" ${st} stroke-width="1.5"/><path d="M162,96 L181,56 L200,96 Z" fill="#2f9e5b" ${st} stroke-width="1.5"/><circle cx="181" cy="116" r="8" fill="#fff" ${st} stroke-width="1.5"/>`+`<path d="M-10,190 Q200,176 410,190 L410,280 L-10,280 Z" fill="#dde8f7"/><path d="M-10,236 L250,236 Q330,236 410,280 L-10,280 Z" fill="${SNOW}" ${st}/>`,
+  square:()=>sky()+domy()+dlazba('#c9c2b8')+lampa(30)+lampa(370),
+  squareEve:()=>skyR('#ffb27a')+`<rect x="-10" y="-150" width="420" height="130" fill="#ff9e6a"/>`+domy('#ffe27a')+dlazba('#b8afa3')+lampa(30,1)+lampa(370,1),
+  squareNight:()=>skyR('#2b3a78')+hvezdy()+domy('#ffe27a')+dlazba('#8f8a9a')+lampa(30,1)+lampa(370,1),
+  eveRoad:()=>skyR('#ffb27a')+`<rect x="-10" y="-150" width="420" height="140" fill="#ff9e6a"/>`+kopce+road,
+  plain:(c='#fff3c4')=>`<rect x="-10" y="-150" width="420" height="420" fill="${c}"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M200,80 L${200+500*Math.cos(a)},${80+500*Math.sin(a)} L${200+500*Math.cos(a+.26)},${80+500*Math.sin(a+.26)} Z" fill="#fff" opacity=".45"/>`}).join('')}`,
+  ice:()=>BG.plain('#d6ecff'),
+  action:()=>BG.plain('#ffd0b5'),
+  gold:()=>BG.plain('#ffc98a'),
+  snowplain:()=>BG.plain('#c8d8ef')+vlocky()
+};
+const naKopci=(x,s,o={},dy=0)=>g(x,hY(x)+dy,1,0,kamion(0,0,s,o),HA);
+
+/* ---------- Příběh. b: bubliny [druh, text] — n = vypravěč, l/r = mluví postava vlevo/vpravo, fx = zvuk.
+   rd = slovo, které čte dítě (jen písmena O S A M E L I U P J T D Y R + dlouhé). rr = rd vpravo. ---------- */
+const P=(bg,art,b,rd,rr)=>({bg,art,b,rd,rr});
+const kids=(y,s=.62)=>kid(60,y,s,PK,'pig',{p:'up',m:'laugh'})+kid(110,y,s,'#16936a','dark',{p:'up',m:'laugh'})+kid(300,y,s,YE,'hair',{p:'up',m:'laugh'})+kid(350,y,s,'#5aa9ff','pig',{p:'up',m:'laugh'});
+const pages=[
+ [P('yard',kamion(120,236,.75,{})+tom(66,250,1.1,{p:'wave'}),[['n','Tohle je řidič Tom. A tohle je jeho velký kamion.']],'TOM','rr'),
+  P('plain',telefon(120,140,1.1)+tom(290,262,1.55,{p:'phone',carry:'phone',m:'open',e:'big'}),[['fx','CRRR!'],['n','Jednou ráno Tomovi zazvonil telefon.']]),
+  P('square',podstavec(110,236,1)+starostka(270,252,1.3,{p:'point',f:1,m:'open'}),[['r','Tome, tady starostka z Městečka! Máme velký problém.'],['r','Na náměstí nemáme vánoční strom!']]),
+  P('plain',hodiny(200,140,1.9,5,0),[['n','Dnes v pět se má strom rozsvítit. Přijdou všechny děti!'],['n','A bez stromu to nejde.']]),
+  P('plain',tom(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,70)+lesk(320,90,.8),[['l','Žádný strach! Přivezu vám strom. Do pěti!']],'JE-DU!'),
+  P('road',kamion(30,236,.78,{drv:1,move:1,smoke:1}),[['n','Tom nastartoval a vyrazil do hor.']],'TÚ TÚ!')],
+
+ [P('forest',stromek(270,236,.7,{lights:false,star:false})+ota(150,250,1.05,{p:'point',f:1})+tom(60,250,1,{p:'wave'}),[['n','V horách čekal hajný Ota. A vedle něj obrovský smrk!']],'STROM!','rr'),
+  P('forest',kamion(30,236,.78,{tree:1,snow:1})+ota(370,250,.9,{p:'up',f:1,m:'laugh'}),[['fx','HÓ RUK!'],['n','Spolu ho naložili na dlouhý návěs. Tak tak se vešel.']]),
+  P('forest',tom(110,250,1.25,{p:'hold',m:'laugh'})+ota(285,250,1.25,{p:'give',f:1,m:'open'})+pytel(206,186,.95),[['r','Tady máš ještě pytel větviček. Na věnečky pro Městečko.']],'JÉ!'),
+  P('plain',hodiny(200,140,1.9,1,0),[['n','Byla jedna hodina. Do pěti zbývají čtyři hodiny.']]),
+  P('road',kamion(30,236,.78,{tree:1,drv:'open',move:1})+`<path d="M330,60 v-26 l14,-4 v26 M300,100 v-22 l12,-4 v22" fill="none" ${st}/><circle cx="326" cy="62" r="6" fill="${K}"/><circle cx="296" cy="102" r="5" fill="${K}"/><circle cx="340" cy="56" r="6" fill="${K}"/>`,[['n','Tom jel z hor a zpíval si.']],'LA LA LA!','rr'),
+  P('bridge',kamion(-190,236,.78,{tree:1,drv:'open'})+most({train:0}),[['n','Vtom uviděl před sebou nízký most. Projede pod ním?']],'JÉ!','rr')],
+
+ [P('bridge',kamion(84,236,.8,{tree:1,drv:'open'})+most()+g(220,110,.7,0,`<path d="M0,-30 L8,-10 L30,-18 L16,0 L34,12 L10,10 L12,32 L0,16 L-12,32 L-10,10 L-34,12 L-16,0 L-30,-18 L-8,-10 Z" fill="${YE}" ${st}/>`),[['fx','ŠKRRT!'],['n','Špička stromu narazila do mostu! Tom zabrzdil.']],'STOP!'),
+  P('bridge',kamion(84,236,.8,{tree:1})+most()+tom(70,250,1.05,{p:'point',m:'open',e:'big'}),[['l','Chybí jen kousíček! Takhle malinký.']],'AJ AJ AJ!','rr'),
+  P('plain',tom(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,70)+lesk(320,90,.8),[['l','Mám nápad! Když kola trochu splasknou, kamion bude nižší.']],'SU-PER!'),
+  P('ice',kolo(250,128,1.4,{air:1})+tom(90,250,1.15,{p:'work',m:'open'}),[['n','Tom z každého kola vypustil trochu vzduchu.']],'PSSS!','rr'),
+  P('bridge',kamion(100,236,.8,{tree:1,low:1,drv:1})+most()+`<path d="M232,110 l-6,-10 M246,108 l0,-12 M260,106 l6,-10" stroke="#2f9e5b" stroke-width="4" stroke-linecap="round"/>`,[['n','Kamion si sedl o kousek níž. A pomalinku, pomalinku…']],'PO-MA-LU!'),
+  P('bridgeOut',g(-300,0,1,0,mostPilire+most())+kamion(84,236,.8,{tree:1,low:1,drv:'open',move:1}),[['n','…projel! Větvičky jen pohladily most.']],'PRO-JEL!')],
+
+ [P('road',kamion(-30,236,.72,{tree:1,low:1})+`<path d="M220,180 Q260,120 300,200" fill="none" stroke="${K}" stroke-width="5"/>`+tom(330,250,1.05,{p:'hose',f:1,m:'laugh'}),[['n','Za mostem Tom kola zase nafoukal. Kamion má svoji pumpu.']],'PUM PUM!'),
+  P('plain',hodiny(200,140,1.9,2,30),[['n','Už bylo půl třetí. Rychle dál!']]),
+  P('meadow',kamion(-196,236,.72,{tree:1,drv:'open'})+koza(170,204,.85,{c:'#fffaf2'})+koza(352,206,.8,{spot:'#8a6a4a'})+koza(262,214,.9,{c:'#d9b48a',f:1}),[['n','Za zatáčkou stálo na silnici celé stádo koz!']],'MÉÉÉ!','rr'),
+  P('meadow',kamion(-196,236,.72,{tree:1,drv:'open'})+koza(180,204,.85,{c:'#d9b48a'})+koza(345,206,.8,{spot:'#8a6a4a',f:1})+koza(268,214,.9,{})+`<path d="M80,120 l20,-10 M84,140 h24" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,[['fx','TŮŮŮT!'],['n','Tom zatroubil. Ale kozy se ani nehnuly.']],'TÚ TÚ!'),
+  P('meadow',kamion(-10,236,.72,{tree:1})+koza(60,214,.78,{twig:1,spot:'#8a6a4a'})+koza(150,210,.82,{twig:1,c:'#d9b48a'})+koza(236,218,.78,{twig:1}),[['fx','CHRUP CHRUP!'],['n','A pak začaly okusovat vánoční strom!']],'AJ AJ AJ!','rr'),
+  P('plain',tom(200,266,1.9,{p:'head',m:'open',e:'big'}),[['l','Nechte ho! To je strom pro děti z Městečka!']],'STOP!')],
+
+ [P('plain',tom(150,266,1.7,{p:'hold',m:'laugh',carry:'sack'})+lesk(320,70)+lesk(290,170,.8),[['l','Mám nápad! Kozy mají rády větvičky. A já mám celý pytel!']],'MÁM TO!'),
+  P('field',tom(100,250,1.2,{p:'throw',m:'laugh'})+vetev(200,40,1,20)+vetev(250,70,1,-30)+vetev(300,40,1,50)+vetev(340,110,1,10)+`<path d="M140,120 Q240,-10 340,150" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="7 7"/>`,[['fx','HOP!'],['n','Tom rozhodil větvičky daleko do louky.']],'TAM!','rr'),
+  P('field',koza(90,196,.72,{run:1,f:1,c:'#d9b48a'})+koza(210,180,.72,{run:1,f:1})+koza(310,200,.72,{run:1,f:1,spot:'#8a6a4a'})+vetev(372,140,1)+rychlost(60,120,'#8e94a8'),[['n','Kozy utíkaly za nimi. Silnice byla volná!']],'DUP DUP!','rr'),
+  P('field',koza(250,178,.7,{eat:1,c:'#d9b48a'})+koza(345,190,.7,{eat:1})+vetev(205,190,.9)+vetev(300,196,.9,20)+tom(100,250,1.2,{p:'wave',m:'laugh'}),[['l','Veselé Vánoce, kozy!']],'PA PA!','rr'),
+  P('meadow',kamion(-60,236,.72,{tree:1})+koza(290,150,.5,{kid:1,run:1,f:1})+`<path d="M330,200 Q330,150 300,140" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="6 6"/>`,[['n','Jenže jedno malé kůzle potichu vyskočilo na návěs…']],'PSST!'),
+  P('road',kamion(30,236,.78,{tree:1,goat:1,drv:1,move:1}),[['n','Tom nic neviděl. A uháněl dál.']],'JE-DE-ME!','rr')],
+
+ [P('snowplain',hodiny(200,140,1.9,3,30),[['n','Půl čtvrté. A začalo sněžit.']]),
+  P('hillfoot',kamion(-60,236,.7,{tree:1,goat:1,drv:'open'}),[['n','Před Tomem byl prudký kopec. Celý zamrzlý.']],'SA-MÝ LED!','rr'),
+  P('hill',naKopci(70,.7,{tree:1,goat:1,spin:1,drv:'open',smoke:1}),[['fx','VRRRM!'],['n','Kola se točila a točila. Ale kamion nejel nahoru.']],'ÚÚÚ!','rr'),
+  P('hill',naKopci(10,.7,{tree:1,goat:1,drv:'open'})+`<path d="M300,150 l40,-14 M310,170 l44,-16" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,[['n','Naopak! Začal pomalu klouzat dolů. Tom honem zabrzdil.']],'DO-LŮ!','rr'),
+  P('hill',person(240,hY(240)+22,1.2,{shirt:BL,zip:1,hat:'beanie',hatc:GN,mus:1,p:'sit',m:'open',e:'big',r:HA})+`<path d="M190,150 l-14,-12 M200,136 l-4,-16 M290,120 l12,-12" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`,[['fx','BÁC!'],['n','Tom vystoupil. A hned sedl na zadek. Tady to klouže!']],'JÉ!'),
+  P('ice',person(200,250,1.7,{shirt:BL,zip:1,hat:'beanie',hatc:GN,mus:1,p:'sit',m:'sad'})+`<rect x="-10" y="236" width="420" height="44" fill="${ICE}"/>`,[['l','Na ledu to klouže. Co by tak neklouzalo?']])],
+
+ [P('hillfoot',bedna(300,236,1.2)+tom(110,250,1.15,{p:'point',m:'open',e:'big'}),[['n','U cesty stála žlutá bedna. A v ní písek na posypání.']],'TAM JE!'),
+  P('plain',tom(200,266,1.9,{p:'up',m:'laugh'})+lesk(80,70)+lesk(320,90,.8),[['l','Mám nápad! Na písku se neklouže. Jako na hřišti!']],'SU-PER!'),
+  P('hill',pisek(160,260,hY)+person(130,hY(130),1.15,{shirt:BL,zip:1,hat:'beanie',hatc:GN,mus:1,p:'shovel',carry:'shovel',m:'laugh'})+`<path d="M210,150 l8,-10 M226,150 l4,-12" stroke="#c48a3e" stroke-width="5" stroke-linecap="round"/>`,[['fx','ŠUP ŠUP!'],['n','Tom sypal písek pod kola. Lopatu za lopatou.']],'SYP SYP!','rr'),
+  P('hill',pisek(-10,400,hY)+person(330,hY(330),1,{shirt:BL,zip:1,hat:'beanie',hatc:GN,mus:1,p:'shovel',carry:'shovel',m:'laugh'}),[['n','Nasypal pískovou cestičku až nahoru.']],'DÁL! DÁL!'),
+  P('hill',pisek(-10,400,hY)+naKopci(90,.7,{tree:1,goat:1,drv:'open',smoke:1}),[['fx','VRRRM!'],['n','Kola se chytla. Kamion jel nahoru!']],'JE-DE!','rr'),
+  P('view',kamion(-70,236,.6,{tree:1,goat:1,drv:1})+hodiny(330,120,.62,4,45),[['n','Nahoře! Dole už svítilo Městečko.'],['n','Ale bylo už tři čtvrtě na pět!']],'JÉ!','rr')],
+
+ [P('squareEve',podstavec(200,236,1)+starostka(90,252,1.15,{p:'head',m:'sad'})+kid(270,252,.65,PK,'pig',{m:'sad'})+kid(330,252,.65,'#16936a','dark',{m:'sad'}),[['n','Na náměstí čekaly děti. Ale strom nikde.'],['l','Kde je jen ten Tom?']]),
+  P('gold',hodiny(200,140,1.9,4,55),[['n','Bylo pět minut před pátou!']]),
+  P('eveRoad',kamion(20,236,.78,{tree:1,goat:1,drv:'open',move:1,lights:1})+rychlost(80,90),[['n','Tom sjel opatrně z kopce. A pak rovnou do Městečka.']],'TÚ TÚ!','rr'),
+  P('squareEve',kid(110,252,.9,PK,'pig',{p:'point',f:1,m:'open',e:'big'})+kid(210,252,.9,'#16936a','dark',{p:'up',m:'open'})+kid(310,252,.9,YE,'hair',{p:'up',m:'laugh'}),[['l','Tamhle! Už jede!']],'TAM JE!','rr'),
+  P('squareEve',kamion(-40,236,.72,{tree:1,goat:1,drv:'open',lights:1})+kid(330,252,.62,PK,'pig',{p:'up',m:'laugh',f:1})+kid(375,252,.62,'#16936a','dark',{p:'up',m:'laugh',f:1}),[['fx','TŮŮŮT!'],['n','Kamion vjel na náměstí. Všichni jásali.']],'TOM! TOM!'),
+  P('squareEve',podstavec(190,236,1)+jerab(240,190,-34,-14)+stromek(190,160,.6,{lights:false})+tom(70,250,1,{p:'up',m:'open'}),[['n','Jeřáb strom zvedl. Opatrně… výš… ještě výš…']],'PO-MA-LU!','rr')],
+
+ [P('squareEve',podstavec(200,236,1)+stromek(200,214,.68)+hodiny(340,90,.55,4,59)+tom(60,250,.95,{p:'up',m:'laugh'}),[['fx','BUM!'],['n','Strom stál! A byla jedna minuta před pátou.']],'STO-JÍ!','rr'),
+  P('squareEve',tom(110,250,1.25,{p:'stand',m:'laugh'})+starostka(290,252,1.3,{p:'up',f:1,m:'laugh'}),[['r','Tome, ty jsi jednička! Děti, počítejte se mnou!']]),
+  P('squareNight',kids(252,.75)+podstavec(200,236,1)+stromek(200,214,.68),[['fx','TŘI! DVA! JEDNA!']]),
+  P('squareNight',konfety()+podstavec(200,236,1)+stromek(200,214,.68,{lit:1})+kids(252,.62),[['n','Strom se rozsvítil tisícem světýlek!']],'JU-PÍ!','rr'),
+  P('squareNight',tom(130,250,1.2,{p:'hold',carry:'pernik',m:'laugh'})+kid(270,252,.85,PK,'pig',{p:'wave',f:1,m:'laugh'})+kid(340,252,.85,YE,'hair',{p:'up',f:1,m:'laugh'}),[['n','Děti daly Tomovi za odměnu velký perník.'],['r','Děkujeme, Tome!']],'SU-PER!'),
+  P('squareNight',podstavec(200,236,1)+stromek(200,214,.68,{lit:1,shake:1}),[['n','Vtom se strom zatřásl. Něco v něm bylo…']],'JÉ!')],
+
+ [P('squareNight',g(200,350,1.5,0,`<path d="M-110,-180 L110,-180 L150,-40 H-150 Z" fill="#1f7a48" ${st}/>`+[[-80,-110,RED],[60,-140,YE],[90,-70,'#5aa9ff'],[-40,-60,PK]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="16" fill="#fff3a0" opacity=".6"/><circle cx="${x}" cy="${y}" r="8" fill="${c}" ${st} stroke-width="2"/>`).join('')+g(0,-120,1.4,0,kozaHlava({kid:1}))),[['n','Ze stromu vykouklo… malé kůzle!']],'MÉÉÉ!','rr'),
+  P('squareNight',tom(200,266,1.9,{p:'up',m:'laugh',e:'shut'}),[['l','Ty jsi jelo celou cestu s námi? Ty jedno kůzle!']]),
+  P('squareNight',koza(205,176,.72,{kid:1,run:1})+`<path d="M290,150 Q260,110 240,128" fill="none" stroke="${K}" stroke-width="3" stroke-dasharray="6 6"/>`+kid(90,252,.9,PK,'pig',{p:'up',m:'laugh'})+kid(320,252,.9,YE,'hair',{p:'up',f:1,m:'laugh'}),[['n','Kůzle seskočilo dolů. Děti ho hladily a smály se.']],'MÉ MÉ!','rr'),
+  P('squareNight',pernik(196,172,.62)+g(262,136,2.3,0,kozaHlava({kid:1}))+[[150,196],[176,184],[124,190],[110,174]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#b0672e" ${st} stroke-width="1.5"/>`).join(''),[['n','A kůzle Tomovi snědlo celý perník!'],['l','No jo. Kozy mají rády všechno!']],'PAP PAP!','rr'),
+  P('field',kamion(-40,236,.62,{drv:'open'})+koza(300,236,.65,{f:1,c:'#d9b48a'})+koza(345,236,.45,{kid:1,f:1}),[['n','Ráno Tom odvezl kůzle domů. K mamince.']],'PA PA!'),
+  P('squareNight',podstavec(200,236,1)+stromek(200,214,.68,{lit:1})+tom(70,250,1,{p:'wave',m:'laugh'})+kid(330,252,.7,PK,'pig',{p:'up',m:'laugh'}),[['n','A strom na náměstí svítil až do Vánoc.']],'A JE TO!')]
+];
+
+const OKR=/^[OÓSAÁMEÉLIÍUÚŮPJTDYÝR\s\-.,!?]+$/;
+pages.flat().forEach((p,i)=>{if(p.rd&&!OKR.test(p.rd))console.warn('Slovo pro dítě má nové písmeno:',p.rd,i)});
+
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sylls=t=>t.split(' ').map(w=>{const m=w.match(/^(.*?)([.,!?]*)$/);let i=0;
+  return `<span class="w">${m[1].split('-').map(s=>`<span class="s ${i++%2?'b':'a'}">${s}</span>`).join('')}${m[2]}</span>`}).join(' ');
+const panel=p=>`<div class="panel"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${BG[p.bg]()}${p.art}</svg>
+  <div class="bub">${p.b.map(([k,t])=>`<div class="${k}">${esc(t)}</div>`).join('')}</div>
+  ${p.rd?`<div class="rd${p.rr?' rt':''}" aria-label="Čte dítě: ${p.rd.replace(/-/g,'')}">${sylls(p.rd)}</div>`:''}</div>`;
+
+const cover=`<section class="sheet"><div class="page cover"><h1>Řidič Tom <span>a vánoční strom</span></h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.snowroad()}${kamion(30,236,.8,{tree:1,snow:1,drv:'open',move:1,smoke:1})}</svg></div>
+  <p>Čteme spolu: vy čtete bubliny, dítě čte slova se žlutým puntíkem <span class="rd">${sylls('TÚ TÚ!')}</span></p></div></section>`;
+const end=`<section class="sheet"><div class="page cover"><h1>Konec</h1>
+  <div class="art"><svg viewBox="0 -140 400 400" preserveAspectRatio="xMidYMax slice">${BG.squareNight()}${podstavec(200,236,1)}${stromek(200,214,.68,{lit:1})}${tom(80,250,1.1,{p:'up',m:'laugh'})}${koza(330,236,.55,{kid:1,f:1})}</svg></div>
+  <p>Zeptejte se: Jak Tom projel pod nízkým mostem? Jak dostal kozy ze silnice? Co pomohlo kamionu na zamrzlém kopci?</p></div></section>`;
+
+const book=document.getElementById('book');
+book.innerHTML=cover+pages.map(pg=>`<section class="sheet"><div class="page">${pg.map(panel).join('')}</div></section>`).join('')+end;
+
+const sheets=[...book.children],pg=document.getElementById('pg'),prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const label=i=>i===0?'Obálka':i===sheets.length-1?'Konec':`${i} / ${pages.length}`;
+const show=i=>{cur=Math.max(0,Math.min(sheets.length-1,i));sheets[cur].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',inline:'center',block:'nearest'});sheets[cur].scrollTop=0};
+const sync=()=>{cur=Math.round(book.scrollLeft/book.clientWidth);pg.textContent=label(cur);prev.disabled=cur===0;next.disabled=cur===sheets.length-1};
+book.addEventListener('scroll',()=>requestAnimationFrame(sync));
+prev.addEventListener('click',()=>show(cur-1));next.addEventListener('click',()=>show(cur+1));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+sync();
+}
+</script>
+</body>
+</html>
