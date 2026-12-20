@@ -46,6 +46,10 @@ body{background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2","Arial Rounde
 .num button:disabled{opacity:.35;cursor:default}
 .num span{color:#fff;font-weight:800;font-size:22px;min-width:5.5em;text-align:center}
 @media (max-aspect-ratio:1/1){
+  /* na výšku: šípky v pevnom pruhu dole, nič nezakrývajú (20. 12. 2026) */
+  .num{position:fixed;inset:auto 0 0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -6px 14px #0003}
+  .num button{width:52px;height:52px}
+  .sheet{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .sheet{place-items:start center}
   .page{width:100%;aspect-ratio:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}
   .panel{aspect-ratio:1/1}

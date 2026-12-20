@@ -92,7 +92,7 @@
   // Levely, písmená, postup a farby slabík zostávajú vo všetkých svetoch rovnaké.
   var WORLDS = {
     doprava: { e: "🚐", loco: "🚐", day: "📦", theme: "doprava", route: "kuryr",
-      fx: ["raketa", "vlak", "kamion", "dort", "ohnostroj", "balony", "lietadlo", "stihacka", "titanic", "autobus", "trolejbus", "tramvaj", "metro", "iveco", "vrtulnik", "konvoj", "popelari", "sanitka", "policie", "hasici"],
+      fx: ["raketa", "vlak", "kamion", "dort", "ohnostroj", "balony", "lietadlo", "stihacka", "titanic", "autobus", "trolejbus", "tramvaj", "metro", "iveco", "vrtulnik", "konvoj", "popelari", "sanitka", "policie", "hasici", "traktor", "motorka", "formule", "bagr", "ufo", "plachetnice", "lanovka", "cyklisti", "monstertruck", "parnik", "raketoplan", "dvojpatro"],
       sparks: ["#ffbe2e", "#ffe08a", "#ee5a43", "#2f62d0", "#16936a", "#ffffff"],
       stickers: ["🚐", "🚛", "🚌", "🚜", "🚒", "🚑", "🚂", "🚀", "✈️", "🚁", "🏎️", "🚚", "🛵", "🚢", "🚓"],
       trophies: ["🏆", "🚀", "🥇", "🏁", "🎉", "🚒", "🌟"] },
@@ -611,7 +611,7 @@
   // (prečítané slovo sa roztrasie, bubnuje sa a vystrelí), potom veľké predstavenie, zakaždým iné. Skončí pred ďalším slovom.
   var W = function () { return innerWidth; }, H = function () { return innerHeight; };
   // Mierka vozidiel: na ležato ju určuje výška, na stojato šírka; má vyplniť veľkú časť obrazovky.
-  var U = function () { return Math.min(innerWidth * 1.3, innerHeight * 1.45); };
+  var U = function () { return Math.min(innerWidth * 1.55, innerHeight * 1.7); }; // rodič 20. 12. 2026: oslavy ešte väčšie
   var flash = 0, lastFlash = 0, tint = null;
   function blink(v) { // záblesk najviac dvakrát za sekundu, rýchle blikanie deťom neprospieva
     var now = Date.now();
@@ -966,6 +966,125 @@
       sfx([["siren", 0, 1.1, 440, 587, 0.35, 0.4], ["engine", 0, 0.7, 120, 80, 0.4, 14], ["noise", 0.65, 1.15, 3000, 2600, 0.5], ["siren", 1.75, 0.75, 440, 587, 0.35, 0.35]], -1);
     },
     // --- svet zvierat ---
+    // ---- 20. 12. 2026: ďalšie oslavy (rodič: väčšie a zakaždým prekvapenie) ----
+    traktor: function () { // traktor pomaly prejde, poskakuje na hrudách a za ním letí hlina
+      var u = U(), sz = u * 0.55, y = H() * 0.62, v = -(W() + sz * 2) / 150;
+      sprite({ e: "🚜", size: sz, x: W() + sz * 0.7, y: y, vx: v, vy: 0, fade: 0,
+        step: function (p) {
+          p.y = y - Math.abs(Math.sin(p.t / 5)) * sz * 0.08; p.rot = Math.sin(p.t / 5) * 0.06;
+          if (p.t % 3 === 0) sparks.push({ x: p.x + sz * 0.4, y: p.y + sz * 0.35, vx: 3 + Math.random() * 4, vy: -4 - Math.random() * 4, life: 1, fade: 0.03, c: "#8a5a2b", w: 8 + Math.random() * 6 });
+          if (p.t % 20 === 0) shake("rumble", 300);
+          if (p.x < -sz) p.life = 0;
+        } });
+      sfx([["engine", 0, 2.8, 55, 70, 0.55, 9], ["noise", 0, 2.8, 180, 260, 0.25], ["horn", 1.2, 0.5, [196, 247], 0.55]], -1);
+    },
+    motorka: function () { // motorka prefrčí po zadnom kolese a za ňou dym
+      var u = U(), sz = u * 0.42, y = H() * 0.64, v = (W() + sz * 2) / 60;
+      sprite({ e: "🏍️", size: sz, x: -sz, y: y, vx: v, vy: 0, flip: true, fade: 0,
+        step: function (p) {
+          p.rot = -0.35 + Math.sin(p.t / 3) * 0.05;
+          if (p.t % 2 === 0) smoke(p.x - sz * 0.45, p.y + sz * 0.25, sz * 0.25, -4, -1);
+          if (p.x > W() + sz) p.life = 0;
+        } });
+      shake("shake", 400);
+      sfx([["engine", 0, 1.4, 180, 520, 0.6, 40], ["noise", 0, 1.3, 900, 2400, 0.35]], 1);
+    },
+    formule: function () { // tri formule závodia, posledná dobehne s vlajkou
+      var u = U(), sz = u * 0.34;
+      ["🏎️", "🏎️", "🏎️"].forEach(function (e, i) {
+        var y = H() * (0.45 + i * 0.13), v = (W() + sz * 2) / (38 + i * 7);
+        sprite({ e: e, size: sz, x: -sz - i * sz * 0.5, y: y, vx: v, vy: 0, flip: true, fade: 0,
+          step: function (p) { if (p.t % 2 === 0) smoke(p.x - sz * 0.5, p.y + sz * 0.15, sz * 0.2, -6, 0); if (p.x > W() + sz) p.life = 0; } });
+      });
+      setTimeout(function () { sprite({ e: "🏁", size: u * 0.45, x: W() / 2, y: H() * 0.28, vx: 0, vy: 0, fade: 0, step: function (p) { p.rot = Math.sin(p.t / 3) * 0.3; if (p.t > 70) p.life -= 0.05; } }); boom(W() / 2, H() * 0.28, 120, 11); }, 900);
+      sfx([["engine", 0, 0.9, 400, 900, 0.5, 60], ["engine", 0.25, 0.9, 380, 850, 0.45, 55], ["engine", 0.5, 0.9, 360, 820, 0.4, 50]], 1);
+      shake("shake", 500);
+    },
+    bagr: function () { // bager príde, nabere a vysype veľkú kopu kamienkov
+      var u = U(), sz = u * 0.55, y = H() * 0.62;
+      sprite({ e: "🏗️", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 35, 100, 145);
+          if (p.t === 55 || p.t === 75) { shake("shake", 300); sfx([["thud", 0, 0.7], ["noise", 0, 0.6, 400, 200, 0.5]]);
+            for (var k = 0; k < 14; k++) sprite({ e: k % 3 ? "🪨" : "✨", size: u * (0.05 + Math.random() * 0.06), x: p.x - sz * 0.35, y: p.y - sz * 0.3, vx: -2 - Math.random() * 6, vy: -8 - Math.random() * 6, g: 0.5, fade: 0.015 }); }
+        } });
+      sfx([["engine", 0, 3, 70, 90, 0.5, 12]], -1);
+    },
+    ufo: function () { // UFO prilieta, zasvieti lúčom a odletí do vesmíru
+      var u = U(), sz = u * 0.45;
+      sprite({ e: "🛸", size: sz, x: -sz, y: H() * 0.3, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          if (p.t < 35) { p.x = -sz + (W() / 2 + sz) * (1 - Math.pow(1 - p.t / 35, 2)); p.y = H() * 0.3 + Math.sin(p.t / 4) * 10; }
+          else if (p.t < 95) { p.x = W() / 2 + Math.sin(p.t / 6) * 12;
+            if (p.t % 2 === 0) for (var k = 0; k < 4; k++) sparks.push({ x: p.x + (Math.random() - 0.5) * sz * 0.6, y: p.y + sz * 0.3, vx: (Math.random() - 0.5) * 2, vy: 5 + Math.random() * 5, life: 1, fade: 0.025, c: ["#7cf2ff", "#c6ff7a", "#ffffff"][k % 3], w: 6 + Math.random() * 6 }); }
+          else { p.y -= 18; p.size *= 0.97; if (p.y < -sz) p.life = 0; }
+        } });
+      sfx([["wail", 0, 2.6, 500, 1400, 0.25, 0.35]]);
+      setTimeout(function () { blink(0.4); }, 700);
+    },
+    plachetnice: function () { // plachetnica sa plaví na vlnách cez obrazovku
+      var u = U(), sz = u * 0.55, y = H() * 0.58, v = -(W() + sz * 2) / 140;
+      for (var k = 0; k < 8; k++) (function (k) { sprite({ e: "🌊", size: u * 0.2, x: (k + 0.5) * W() / 7, y: H() * 0.74, vx: 0, vy: 0, fade: 0, step: function (p) { p.y = H() * 0.74 + Math.sin(p.t / 6 + k) * 10; if (p.t > 140) p.life -= 0.05; } }); })(k);
+      sprite({ e: "⛵", size: sz, x: W() + sz * 0.6, y: y, vx: v, vy: 0, fade: 0,
+        step: function (p) { p.y = y + Math.sin(p.t / 6) * 14; p.rot = Math.sin(p.t / 6) * 0.1; if (p.x < -sz) p.life = 0; } });
+      sfx([["noise", 0, 2.8, 300, 500, 0.4], ["horn", 0.8, 0.9, [262, 330], 0.4]], -1);
+    },
+    lanovka: function () { // lanovka sa prevezie šikmo hore po lane
+      var u = U(), sz = u * 0.36, N = 120;
+      for (var k = 0; k < 3; k++) (function (k) {
+        sprite({ e: "🚡", size: sz, x: -sz - k * sz * 1.4, y: H() * 0.75 + k * sz * 0.6, vx: (W() + sz * 3) / N, vy: -(H() * 0.6) / N, fade: 0,
+          step: function (p) { p.rot = Math.sin(p.t / 7) * 0.08; if (p.x > W() + sz) p.life = 0; } });
+      })(k);
+      sfx([["engine", 0, 2.6, 120, 140, 0.25, 6], ["bell", 0.1, 1320, 0.35], ["bell", 2.0, 1320, 0.35]], 1);
+    },
+    cyklisti: function () { // pelotón cyklistov a za nimi kolobežka a skejt
+      var u = U(), sz = u * 0.3, y = H() * 0.63;
+      ["🚴", "🚴‍♀️", "🚴", "🚴‍♂️", "🛴", "🛹"].forEach(function (e, i) {
+        var v = (W() + sz * 3) / (70 + (i % 3) * 8);
+        sprite({ e: e, size: sz, x: -sz - i * sz * 0.85, y: y + (i % 2) * sz * 0.25, vx: v, vy: 0, flip: true, fade: 0,
+          step: function (p) { p.y += Math.sin(p.t / 2 + i) * 0.8; if (p.x > W() + sz) p.life = 0; } });
+      });
+      var b = [["noise", 0, 2, 1200, 1800, 0.2]]; [0.2, 0.35, 1.1, 1.25].forEach(function (x) { b.push(["bell", x, 2400, 0.35]); });
+      sfx(b, 1);
+    },
+    monstertruck: function () { // obrí pick-up skáče po obrazovke a pri dopade otrasie
+      var u = U(), sz = u * 0.5, gy = H() * 0.64, x = W() + sz, vy = 0, y = gy;
+      sprite({ e: "🛻", size: sz, x: x, y: y, vx: -(W() + sz * 2) / 120, vy: 0, fade: 0,
+        step: function (p) {
+          vy += 1.4; p.y += vy; if (p.y > gy) { p.y = gy; if (vy > 4) { shake("shake", 250); sfx([["thud", 0, 0.8]]); boom(p.x, p.y + sz * 0.3, 40, 7); } vy = -22; }
+          p.rot = vy * 0.012;
+          if (p.x < -sz) p.life = 0;
+        } });
+      sfx([["engine", 0, 2.6, 70, 110, 0.55, 18]], -1);
+    },
+    parnik: function () { // veľký parník zatrúbi trikrát a z komína idú obláčiky
+      var u = U(), sz = u * 0.62, y = H() * 0.6, v = -(W() + sz * 2) / 160;
+      sprite({ e: "🛳️", size: sz, x: W() + sz * 0.6, y: y, vx: v, vy: 0, fade: 0,
+        step: function (p) { p.y = y + Math.sin(p.t / 8) * 6; if (p.t % 6 === 0) smoke(p.x + sz * 0.05, p.y - sz * 0.45, sz * 0.25, 1, -3); if (p.x < -sz) p.life = 0; } });
+      sfx([["horn", 0.2, 0.7, [110, 139, 165], 0.7], ["horn", 1.1, 0.7, [110, 139, 165], 0.7], ["horn", 2.0, 1.0, [110, 139, 165], 0.75]], -1);
+      setTimeout(function () { shake("rumble", 900); }, 300);
+    },
+    raketoplan: function () { // raketoplán štartuje zdola s veľkým oblakom a ohňom
+      var u = U(), sz = u * 0.5, x = W() / 2;
+      sprite({ e: "🚀", size: sz, x: x, y: H() + sz * 0.3, vx: 0, vy: 0, rot: -Math.PI / 4, fade: 0,
+        step: function (p) {
+          if (p.t < 25) { p.x = x + (Math.random() - 0.5) * 6; if (p.t % 2 === 0) smoke(x + (Math.random() - 0.5) * sz, H() - 10, sz * 0.5, (Math.random() - 0.5) * 8, -1); }
+          else { p.vy -= 1.1; p.y += p.vy; for (var k = 0; k < 5; k++) sparks.push({ x: p.x + (Math.random() - 0.5) * 10, y: p.y + sz * 0.45, vx: (Math.random() - 0.5) * 4, vy: 6 + Math.random() * 6, life: 1, fade: 0.04, c: ["#ffd84a", "#ff8a3d", "#ff4d4d"][k % 3], w: 8 + Math.random() * 8 }); }
+          if (p.y < -sz * 2) p.life = 0;
+        } });
+      sfx([["noise", 0, 1, 120, 200, 0.6], ["noise", 0.9, 2, 200, 1600, 0.8], ["thud", 0.9, 0.9]]);
+      setTimeout(function () { shake("rumble", 1400); blink(0.5); }, 800);
+    },
+    dvojpatro: function () { // dvojposchodový autobus zastaví a vyskáču balóniky
+      var u = U(), sz = u * 0.55, y = H() * 0.6;
+      sprite({ e: "🚌", size: sz, x: W() + sz, y: y, vx: 0, vy: 0, fade: 0,
+        step: function (p) {
+          visit(p, y, sz, 35, 90, 135);
+          if (p.t === 40) { sfx([["horn", 0, 0.25, [349, 440], 0.6], ["horn", 0.32, 0.4, [349, 440], 0.6]]); shake("shake", 300);
+            for (var k = 0; k < 10; k++) sprite({ e: "🎈", size: u * (0.1 + Math.random() * 0.06), x: p.x + (Math.random() - 0.5) * sz * 0.8, y: p.y - sz * 0.3, vx: (Math.random() - 0.5) * 4, vy: -4 - Math.random() * 4, fade: 0.008 }); }
+        } });
+      sfx([["engine", 0, 2.6, 90, 130, 0.45, 15]], -1);
+    },
     stado: function () { // stádo koní precvála cez celú obrazovku a zaerdží
       var u = U(), v = -(W() + u * 1.5) / 125;
       [[0, 0.5, 0.36], [0.42, 0.66, 0.44], [0.75, 0.44, 0.34], [1.05, 0.62, 0.42], [1.4, 0.5, 0.36]].forEach(function (h, i) {
@@ -1242,6 +1361,27 @@
     }, TENSE_MS);
     clearTimeout(wipeTimer);
     wipeTimer = setTimeout(function () { if (S.view === "play") { if (raf) cancelAnimationFrame(raf); raf = 0; wipeFx(); } }, SHOW_MS + 2500);
+  }
+  // Rodič 20. 12. 2026: dojazd na konečnú = poriadna oslava (fanfáry, výbuchy, veľký obrázok uprostred).
+  function finale() {
+    if (S.view !== "win") return;
+    var u = U(), pics = [routeT().e, "🏁", world().trophies ? world().trophies[0] : "🏆"];
+    sprite({ e: "🏆", size: u * 0.15, x: W() / 2, y: H() * 0.42, vx: 0, vy: 0, fade: 0,
+      step: function (p) { p.size = u * (0.15 + Math.min(p.t / 18, 1) * 0.4); p.rot = Math.sin(p.t / 5) * 0.12; if (p.t > 150) p.life -= 0.04; } });
+    pics.forEach(function (e, i) {
+      sprite({ e: e, size: u * 0.22, x: i === 1 ? W() / 2 : i ? W() + u * 0.2 : -u * 0.2, y: H() * (i === 1 ? -0.2 : 0.7), vx: 0, vy: 0, flip: i === 0, fade: 0,
+        step: function (p) { var k = Math.min(p.t / 30, 1), tx = W() * [0.2, 0.5, 0.8][i], ty = H() * [0.72, 0.16, 0.72][i];
+          p.x += (tx - p.x) * 0.15 * k + 0; p.y += (ty - p.y) * 0.15; p.rot = Math.sin(p.t / 4 + i) * 0.15; if (p.t > 150) p.life -= 0.04; } });
+    });
+    for (var k = 0; k < 40; k++) sprite({ e: ["🎉", "🎊", "⭐", "✨"][k % 4], size: u * (0.05 + Math.random() * 0.05), x: Math.random() * W(), y: -20 - Math.random() * H() * 0.5, vx: (Math.random() - 0.5) * 3, vy: 3 + Math.random() * 4, fade: 0.006, step: function (p) { p.rot = (p.rot || 0) + 0.08; } });
+    play([[523, 0, 0.18], [523, 0.18, 0.18], [523, 0.36, 0.18], [659, 0.54, 0.5], [587, 1.0, 0.2], [659, 1.2, 0.2], [784, 1.4, 0.9], [1047, 1.4, 0.9]]);
+    sfx([["thud", 0, 0.9], ["noise", 0, 0.8, 300, 1800, 0.5]].concat(sparkle(1.4), sparkle(2.0)));
+    blink(0.5); shake("shake", 700);
+    var n = 0, tm = setInterval(function () {
+      if (S.view !== "win" || ++n > 8) return clearInterval(tm);
+      boom(W() * (0.15 + Math.random() * 0.7), H() * (0.12 + Math.random() * 0.4), 110, 11);
+    }, 480);
+    burst(W() / 2, H() * 0.42, 160, 13);
   }
   var showTimer = 0;
   function fireworks() {
@@ -1567,6 +1707,8 @@
       if (!v.isConnected) return;
       v.style.transform = "translate(" + v.dataset.x + "px," + v.dataset.y + "px)";
       vanSound();
+      var ln = lineNow();
+      if (endChoice() && ln && ln.party !== trip()) { ln.party = trip(); save(); setTimeout(finale, 700); }
     }
     // Rodič 19. 12. 2026: po „Super!“ sa obrazovka sama posunie k trase a až tam vozidlo popojde,
     // aby to bolo vidieť bez posúvania prstom.
@@ -1785,6 +1927,12 @@
         return '<button class="chip-btn theme" data-act="theme" data-v="' + k + '" aria-pressed="' + (store.themes.indexOf(k) >= 0) + '">' + esc(names[k]) + "</button>";
       }).join("") + "</div>" : "") + "</div>";
     var go = ""; // zelené „Pokračovat“ rodič zrušil (19. 12. 2026): rušilo; cieľ ukazuje „Jedeme sem“ pri leveli
+    // rodič 20. 12. 2026: keď je niekde rozjetá jazda, hore je nenápadné tlačidlo späť k nej
+    levels.some(function (lv, i) {
+      var h = openRide(lv.id); if (!h) return false;
+      go = '<button class="btn back-ride" data-act="open" data-i="' + i + '">↩ ' + esc(t("backRide", { x: (i + 1) + ". " + lv.title, a: h.a, b: h.b })) + "</button>";
+      return true;
+    });
     var pr = pair(), li = pr ? pr.n : -1, fi = pr ? pr.f : -1, hint = "";
     if (!pr) levels.forEach(function (lv, i) { if (li < 0 && levelInfo(lv).state === "learning") li = i; });
     if (fi >= 0) hint = t("mixLine", { a: levels[fi].title, b: levels[li].title, x: 5 - store.mix, y: store.mix });
@@ -2095,7 +2243,7 @@
       '<span class="count">' + "" + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
-      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + world().loco + "</span></div>" +
+      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + routeT().e + "</span></div>" +
       '<section class="card mcard">' +
       '<div class="mhead"><div class="eyebrow">' + esc(eyebrow) + '</div><span class="mfb-slot" id="mfb" aria-live="polite">' + fbHtml() + "</span></div>" +
       '<div class="note' + (S.say ? " say" : "") + '">' + esc(note) + "</div>" +
@@ -2106,7 +2254,7 @@
       '<div class="grid">' +
       S.order.map(function (_, i) {
         var cls = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
-        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '">' + (i + 1) + "</button>";
+        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '"' + (cls === "cur" ? ' data-v="' + routeT().e + '"' : "") + ">" + (i + 1) + "</button>";
       }).join("") +
       "</div>" +
       '<details class="tip"><summary>' + esc(t("tipTitle")) + "</summary><p>" + esc(ilv.tip) + "</p></details>" +
@@ -2158,17 +2306,9 @@
     function slot(on, html) { return '<span class="slot' + (on ? "" : " off") + '">' + html + "</span>"; }
     var extras = "";
     var anySyl = S.order.some(hasSyllables), anyPic = S.order.some(function (it) { return it[1]; });
-    if (anySyl) {
-      extras += slot(hasSyllables(item), '<button class="chip-btn" data-act="toggle">' + esc(t(S.split ? "join" : "split")) + "</button>");
-    }
-    if (canSpeak && lv.kind !== "letter") {
-      extras += slot(true, '<button class="chip-btn" data-act="speak">🔊 ' + esc(t("listen")) + "</button>");
-    }
-    if (anyPic) {
-      extras += slot(!!item[1], S.revealed
-        ? '<span class="picture" role="img">' + (item[1] || "") + "</span>"
-        : '<button class="chip-btn" data-act="reveal">🎁 ' + esc(t("showPic")) + "</button>");
-    }
+    // rodič 20. 12. 2026: karta čistá, bez tlačidiel Rozdělit / Poslechni / Co to je;
+    // slabiky sa rozdelia ťuknutím na slovo, obrázok sa ukáže až po prečítaní
+    if (anyPic) extras += slot(true, S.revealed && item[1] ? '<span class="picture" role="img">' + item[1] + "</span>" : '<span class="pic-wait"></span>');
     // Jedna veľkosť písma na celé Sedenie: podľa najdlhšej Položky.
     var size = Math.max.apply(null, S.order.map(function (it) { return sizeN(it, lv); }));
     var note = meta.taste ? t("taste") : meta.vyslovnost ? t("saidAs", { x: meta.vyslovnost }) : "";
@@ -2179,11 +2319,11 @@
       '<span class="count">' + "" + "</span></div>" +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + esc(t("mastered", { a: d, b: n })) + '">' +
       '<div class="track"><div class="fill" style="width:' + pct + '%"></div></div>' +
-      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + world().loco + "</span></div>" +
+      '<span class="loco" style="left:calc(22px + (100% - 44px) * ' + (pct / 100) + ')">' + routeT().e + "</span></div>" +
       '<section class="card">' +
       '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
       '<div class="note">' + esc(note) + "</div>" +
-      '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + '" id="word" data-act="toggle" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
+      '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + '" id="word" data-act="toggle" title="' + esc(t("split")) + '" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
       '<p class="hint">' + esc(lvOf(item).hint) + "</p>" +
       '<div class="extras">' + extras + "</div>" +
       "</section>" +
@@ -2198,7 +2338,7 @@
       '<div class="grid">' +
       S.order.map(function (_, i) {
         var cls = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
-        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '">' + (i + 1) + "</button>";
+        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '"' + (cls === "cur" ? ' data-v="' + routeT().e + '"' : "") + ">" + (i + 1) + "</button>";
       }).join("") +
       "</div>" +
       '<details class="tip"><summary>' + esc(t("tipTitle")) + "</summary><p>" + esc(lv.tip) + "</p></details>" +
@@ -2476,7 +2616,7 @@
     // Bežné „OK“ je len potvrdenie (zvuk, poskočenie slova, zelené číslo), bez prskavky.
     if (el) el.classList.add("pop");
     // Po prečítaní ukáž obrázok ako odmenu (dieťa už slovo prečítalo, nehádalo).
-    var gift = document.querySelector('[data-act="reveal"]');
+    var gift = document.querySelector(".extras .pic-wait");
     if (gift && item[1]) gift.outerHTML = '<span class="picture" role="img">' + item[1] + "</span>";
     // Väčšia oslava po každých `wow` správnych položkách (nastavuje rodič, predvolene 5).
     S.okCount++;

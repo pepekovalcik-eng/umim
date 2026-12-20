@@ -1100,3 +1100,12 @@ html.caps details.tip p { text-transform: none; } /* tip číta rodič */
 .comic-turn { padding: 0 12px; text-align: center; }
 #w-math { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 html.caps .view-welcome .help { text-transform: none; }
+/* rodič 20. 12. 2026: v pruhu postupu ide vozidlo dieťaťa namiesto modrej bodky; karta bez tlačidiel */
+@media (orientation: landscape) and (max-height: 540px) {
+  .view-play .grid button.cur { background: transparent; position: relative; overflow: visible; }
+  .view-play .grid button.cur::after { content: attr(data-v); position: absolute; left: 50%; top: 50%; translate: -50% -55%; scale: -1 1; font-size: 24px; line-height: 1; }
+}
+.extras .pic-wait { display: inline-block; width: 1px; height: 1px; }
+.view-play .extras { justify-content: center; }
+.btn.back-ride { display: block; width: 100%; margin: 6px 0 4px; min-height: 48px; background: var(--paper); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); font-size: .95rem; text-transform: none; }
+html.caps .btn.back-ride { text-transform: uppercase; }
