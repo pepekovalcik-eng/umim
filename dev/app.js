@@ -2537,6 +2537,9 @@
   }
   function fillSettings() {
     $("s-title").textContent = t("settings");
+    $("s-back").setAttribute("aria-label", t("back"));
+    var sx = L().ui.secs || {};
+    ["child", "school", "ride", "reward", "route", "more"].forEach(function (k) { $("s-sec-" + k).textContent = sx[k] || ""; });
     $("s-name-label").textContent = t("sName");
     $("s-lang-label").textContent = t("sLang");
     $("s-case-label").textContent = t("sCase");
@@ -2555,12 +2558,12 @@
     var sc = school();
     $("s-school-field").hidden = !sc;
     if (sc) {
-      $("s-school-label").textContent = t("sSchool");
+      $("s-school-label").textContent = t("secSchoolRead");
       $("s-school-help").textContent = t("sSchoolHelp");
       seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
         schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
     }
-    $("s-mschool-label").textContent = t("sMSchool");
+    $("s-mschool-label").textContent = t("secSchoolMath");
     $("s-mschool-help").textContent = t("sMSchoolHelp");
     seg("s-mschool", MATH_ORDER.map(function (v) { return [String(v), String(v)]; }), String(mathUpTo()), function (v) { store.mschool = +v; });
     $("s-mix-label").textContent = t("sMix");
@@ -2574,10 +2577,10 @@
     $("s-wow").value = store.wow; showWow();
     $("s-world-label").textContent = t("sWorld");
     $("s-world-help").textContent = t("sWorldHelp");
-    seg("s-world", Object.keys(WORLDS).map(function (k) { return [k, WORLDS[k].e + " " + L().ui.worlds[k].name]; }),
+    seg("s-world", Object.keys(WORLDS).map(function (k) { return [k, WORLDS[k].e + " " + L().ui.worlds[k].name]; }),
       WORLDS[store.world] ? store.world : "doprava", function (v) { setWorld(v); $("s-route").value = ownStops(); });
     $("s-kind-label").textContent = t("sRoute");
-    seg("s-kind", Object.keys(L().ui.routes).map(function (k) { return [k, L().ui.routes[k].e + " " + L().ui.routes[k].name]; }), routeKind(), function (v) {
+    seg("s-kind", Object.keys(L().ui.routes).map(function (k) { return [k, L().ui.routes[k].e + " " + L().ui.routes[k].name]; }), routeKind(), function (v) {
       store.routeKind = v; $("s-route").value = ownStops();
     });
     $("s-route-label").textContent = t("sStops");
@@ -2627,9 +2630,13 @@
     $("s-prize").value = R.prize;
     $("s-route").value = ownStops();
     fillSettings();
+    dlg.scrollTop = 0; // vždy od začiatku, nie tam, kde rodič naposledy skončil
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    dlg.scrollTop = 0;
     $("s-title").focus(); // nie pole s menom: bez žltého rámika a bez klávesnice na iPhone (P18)
   }
+  // Šípka späť hore vľavo: Nastavenia sa dajú zavrieť aj vtedy, keď sa v prehliadači nedá posunúť dolu (rodič 20. 12. 2026).
+  $("s-back").addEventListener("click", function () { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); });
   $("s-wow").addEventListener("input", function () {
     store.wow = +this.value; showWow(); save();
   });

@@ -996,3 +996,28 @@ button.slot-c { padding: 0; margin: 0; font: inherit; font-size: clamp(1.6rem, 7
 .board-next { margin: 0; color: var(--muted); font-weight: 800; font-size: .95rem; text-align: center; }
 /* Rodič 20. 12. 2026: „Ještě jednu jízdu“ = utvrdzujeme = žltá ako na trati; ďalší level ostáva zelený */
 .btn.firm { background: #ffd84a; color: #1d2747; border: 0; box-shadow: 0 5px 0 #c9a21a; }
+
+/* ---------- Nastavenia 20. 12. 2026: sekcie, šípka späť, pokojnejšie pre rodiča ---------- */
+#settings { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#settings-form { gap: 14px; padding: 0 16px 20px; }
+#settings .s-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px;
+  margin: 0 -16px; padding: 10px 16px 10px 8px; background: var(--paper); border-bottom: 1px solid var(--line); }
+#settings .s-top h2 { font-size: 1.35rem; margin: 0; }
+#settings .s-back { flex: none; width: 44px; height: 44px; }
+#settings .s-back svg { width: 24px; height: 24px; }
+#settings .s-sec { display: flex; flex-direction: column; gap: 14px; background: #f6f8fd; border: 1px solid var(--line); border-radius: 18px; padding: 14px 14px 16px; }
+#settings .s-sec h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--ink); }
+#settings .field { font-size: .82rem; gap: 6px; letter-spacing: .02em; }
+#settings input[type="text"] { font-size: 1.05rem; padding: 10px 14px; min-height: 44px; border-radius: 14px; }
+#settings .seg { background: #e6ecf8; padding: 4px; gap: 4px; border-radius: 14px; }
+#settings .seg button { font-size: .9rem; padding: 8px 6px; border-radius: 11px; }
+#settings .seg-wrap button, #settings .seg-two button { font-size: .88rem; }
+#settings .help { font-size: .84rem; }
+#settings .dialog-actions { padding-bottom: env(safe-area-inset-bottom); }
+#settings .method { font-size: .9rem; }
+#settings summary { gap: 8px; color: var(--blue); font-weight: 800; }
+#settings summary::before { content: "›"; font-size: 1.4rem; line-height: 1; transition: transform .2s; }
+#settings details[open] summary::before { transform: rotate(90deg); }
+#settings #s-account .btn { font-size: .95rem; padding: 10px 14px; min-height: 44px; }
+#settings .seg:not(.seg-wrap) button[aria-pressed="true"] { background: var(--blue); color: #fff; box-shadow: none; }
+#settings #s-world { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }

@@ -8,7 +8,7 @@
 <meta name="description" content="Dětská výuková appka na čtení v češtině a slovenštině. Dítě čte nahlas písmena, slabiky, slova a krátké věty v devíti levelech, rodič klepnutím potvrdí úspěch a vláček popojede po trati. Barevné slabiky, obrázek po přečtení, prskavky a pohár za dokončený level. Slabikář, čtení pro předškoláky a prvňáčky, reading app for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=15ea6961">
+<link rel="stylesheet" href="styles.css?v=b077144c">
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -24,7 +24,11 @@
 
 <dialog id="settings">
   <form id="settings-form" method="dialog">
-    <h2 id="s-title" tabindex="-1"></h2>
+    <div class="s-top">
+      <button type="button" class="icon-btn s-back" id="s-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h2 id="s-title" tabindex="-1"></h2>
+    </div>
+    <section class="s-sec" aria-labelledby="s-sec-child"><h3 id="s-sec-child"></h3>
     <label class="field" for="s-name"><span id="s-name-label"></span>
       <input id="s-name" type="text" maxlength="20" autocomplete="off">
     </label>
@@ -38,6 +42,8 @@
     <div class="field"><span id="s-case-label"></span>
       <div class="seg" id="s-case"></div>
     </div>
+    </section>
+    <section class="s-sec" aria-labelledby="s-sec-school"><h3 id="s-sec-school"></h3>
     <div class="field" id="s-school-field"><span id="s-school-label"></span>
       <div class="seg seg-wrap" id="s-school"></div>
       <small class="help" id="s-school-help"></small>
@@ -46,27 +52,24 @@
       <div class="seg seg-wrap" id="s-mschool"></div>
       <small class="help" id="s-mschool-help"></small>
     </div>
+    </section>
+    <section class="s-sec" aria-labelledby="s-sec-ride"><h3 id="s-sec-ride"></h3>
     <div class="field"><span id="s-mix-label"></span>
       <div class="seg" id="s-mix"></div>
       <small class="help" id="s-mix-help"></small>
+    </div>
+    <div class="field"><label for="s-wow" id="s-wow-label"></label>
+      <div class="slider"><input id="s-wow" type="range" min="1" max="10" step="1"><output id="s-wow-num" for="s-wow"></output></div>
+    </div>
+    <div class="field"><span id="s-sound-label"></span>
+      <div class="seg" id="s-sound"></div>
     </div>
     <div class="field"><span id="s-variant-label"></span>
       <div class="seg" id="s-variant"></div>
       <small class="help" id="s-variant-help"></small>
     </div>
-    <div class="field"><label for="s-wow" id="s-wow-label"></label>
-      <div class="slider"><input id="s-wow" type="range" min="1" max="10" step="1"><output id="s-wow-num" for="s-wow"></output></div>
-    </div>
-    <div class="field"><span id="s-kind-label"></span>
-      <div class="seg seg-wrap seg-two" id="s-kind"></div>
-    </div>
-    <label class="field" for="s-route"><span id="s-route-label"></span>
-      <input id="s-route" type="text" maxlength="300" autocomplete="off">
-      <small class="help" id="s-route-help"></small>
-    </label>
-    <div class="field"><span id="s-sound-label"></span>
-      <div class="seg" id="s-sound"></div>
-    </div>
+    </section>
+    <section class="s-sec" aria-labelledby="s-sec-reward"><h3 id="s-sec-reward"></h3>
     <div class="field"><span id="s-reward-label"></span>
       <div class="seg" id="s-reward"></div>
       <small class="help" id="s-reward-help"></small>
@@ -82,11 +85,23 @@
         <div class="seg" id="s-per"></div>
       </div>
     </div>
+    </section>
+    <section class="s-sec" aria-labelledby="s-sec-route"><h3 id="s-sec-route"></h3>
+    <div class="field"><span id="s-kind-label"></span>
+      <div class="seg seg-wrap seg-two" id="s-kind"></div>
+    </div>
+    <label class="field" for="s-route"><span id="s-route-label"></span>
+      <input id="s-route" type="text" maxlength="300" autocomplete="off">
+      <small class="help" id="s-route-help"></small>
+    </label>
+    </section>
+    <section class="s-sec" aria-labelledby="s-sec-more"><h3 id="s-sec-more"></h3>
     <div class="field" id="s-account" hidden></div>
     <details class="method">
       <summary id="s-method"></summary>
       <p id="s-method-text"></p>
     </details>
+    </section>
     <div class="dialog-actions">
       <button type="button" class="btn ghost danger" id="s-reset"></button>
       <button type="submit" class="btn primary" id="s-close"></button>
@@ -94,9 +109,9 @@
   </form>
 </dialog>
 
-<script src="content.js?v=04420ecc"></script>
+<script src="content.js?v=acf35d86"></script>
 <script src="slovnik/cs.js?v=ef388d69"></script>
-<script src="app.js?v=512df37a"></script>
+<script src="app.js?v=0c6da393"></script>
 <script src="ucet.js?v=b90474f0"></script>
 <script src="analytika.js?v=34ec576e"></script>
 <div style="position:fixed;left:6px;bottom:6px;z-index:60;padding:2px 8px;border-radius:8px;background:#17233f;color:#fff;font:700 12px sans-serif;pointer-events:none">DEV</div>
