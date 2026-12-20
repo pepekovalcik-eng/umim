@@ -1350,7 +1350,7 @@
       c.sets.slice(-4).map(function (s) { return "<span>" + s.join("") + "</span>"; }).join("") + "</p>" : "";
     return '<section class="coll' + (win && S.collFull ? " full" : "") + '"><div class="coll-head"><strong>' + esc(head) + "</strong><span>" +
       esc(t("collCount", { a: win && S.collFull ? SET : c.got.length, b: SET })) + "</span></div>" +
-      '<div class="slots-c">' + slots + "</div>" + (win ? "" : sets) + "</section>";
+      '<div class="slots-c">' + slots + "</div>" + "</section>"; // hotové zbierky ukazuje tabuľka nálepiek (rodič 20. 12. 2026)
   }
 
   // ---------- týždeň, trasa, „Umím…“, gratulácia ----------
