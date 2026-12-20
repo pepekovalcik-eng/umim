@@ -18,7 +18,7 @@
       which: "Který postup chcete nechat?", whichSub: "Ten druhý se přepíše.", cloud: "Z účtu", local: "Z tohoto zařízení", days: "dní čtení: {n}",
       bad: "Odkaz už neplatí. Pošlete si prosím nový.", badMail: "Zkontrolujte prosím e-mail.", many: "Dnes už odešlo moc e-mailů. Zkuste to prosím zítra.", fail: "Nepovedlo se to. Zkontrolujte připojení a zkuste to znovu.", close: "Zavřít",
       guest: "Host", signed: "Přihlášeno", hi: "Ahoj!",
-      hiText: "Vítejte na stránkách pro prvňáčky. Můžete hned začít jako host, postup se pak pamatuje jen v tomto prohlížeči.",
+      hiText: "Vítejte na stránkách pro školáky v první třídě. Můžete hned začít jako host, postup se pak pamatuje jen v tomto prohlížeči.",
       hiSave: "Chcete postup uložit, třeba pro jiný telefon? Stačí e-mail, heslo není potřeba.",
       asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem", rules: "Info o GDPR", gdpr: "Ukládáme jen e-mail a postup. " },
     sk: { save: "Uložiť postup na viac zariadení", open: "Už mám účet, načítať postup", title: "Účet rodiča", field: "Účet",
@@ -31,7 +31,7 @@
       which: "Ktorý postup chcete nechať?", whichSub: "Ten druhý sa prepíše.", cloud: "Z účtu", local: "Z tohto zariadenia", days: "dní čítania: {n}",
       bad: "Odkaz už neplatí. Pošlite si prosím nový.", badMail: "Skontrolujte prosím e-mail.", many: "Dnes už odišlo priveľa e-mailov. Skúste to prosím zajtra.", fail: "Nepodarilo sa to. Skontrolujte pripojenie a skúste to znova.", close: "Zavrieť",
       guest: "Hosť", signed: "Prihlásené", hi: "Ahoj!",
-      hiText: "Vitajte na stránkach pre prvákov. Môžete hneď začať ako hosť, postup si potom pamätá len tento prehliadač.",
+      hiText: "Vitajte na stránkach pre školákov v prvom ročníku. Môžete hneď začať ako hosť, postup si potom pamätá len tento prehliadač.",
       hiSave: "Chcete postup uložiť, napríklad pre iný telefón? Stačí e-mail, heslo netreba.",
       asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom", rules: "Info o GDPR", gdpr: "Ukladáme len e-mail a postup. " },
   };
