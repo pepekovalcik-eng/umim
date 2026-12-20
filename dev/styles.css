@@ -1286,3 +1286,29 @@ html.caps .btn.back-ride { text-transform: uppercase; }
   .ia-goal .ia-mis .ia-st { width: 32px; height: 32px; font-size: 1.05rem; }
   .ia-goal .ia-mis { gap: 8px; } .ia-goal .ia-gift { font-size: 1.4rem; }
 }
+/* úvod: väčšie kľúčové slová, akčnejšie obrázky, LO-PA-TA a 3 + ? = 8 (rodič 20. 12. 2026) */
+.intro-chips span { font-size: 1.22rem; padding: 12px 20px; display: inline-flex; align-items: center; gap: 8px; }
+.chip-st { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 0 2px #f2b705; font-size: 1rem; }
+.ia-word { font-size: 3.2rem; gap: 6px; align-items: center; }
+.ia-word i { font-style: normal; color: var(--muted); font-size: .7em; }
+.ia-word .a { color: var(--syl); }
+.ia-sum { font-size: 2rem; margin-top: 6px; }
+.ia-sum b { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border: 3px dashed var(--green); border-radius: 10px; color: var(--green); }
+.ia-party .c { font-size: 2.3rem; }
+.ia-party .c5 { left: 40%; top: 4%; animation-delay: .3s; } .ia-party .c6 { right: 38%; bottom: 4%; animation-delay: 1.5s; }
+.ia-party .c2 { animation-name: ia-fly; }
+@keyframes ia-fly { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(6px, -12px) rotate(-12deg); } }
+.ia-big { font-size: 4.8rem; }
+@media (max-height: 640px) and (orientation: portrait) { .ia-word { font-size: 2.4rem; } .ia-sum { font-size: 1.5rem; } .intro-chips span { font-size: 1.05rem; padding: 9px 14px; } .ia-party .c { font-size: 1.7rem; } .ia-big { font-size: 3.4rem; } }
+@media (max-height: 600px) and (orientation: portrait) { .ia-word { font-size: 1.9rem; } .ia-sum { display: block; font-size: 1.2rem; margin-top: 2px; } .ia-read { flex-direction: column; } .intro-chips { gap: 8px; } .intro-chips span { font-size: 1rem; padding: 8px 12px; } .ia-party .c { font-size: 1.3rem; } .ia-big { font-size: 2.6rem; } }
+@media (orientation: landscape) and (max-height: 560px) { .intro-chips span { font-size: 1.05rem; padding: 9px 14px; } .ia-word { font-size: 2.6rem; } .ia-sum { font-size: 1.6rem; } }
+/* po 3. UX review: ozdoby len po krajoch, väčší obrázok, bubliny nevyzerajú ako tlačidlá */
+.ia-party .c5 { left: 3%; right: auto; top: 42%; bottom: auto; } .ia-party .c6 { right: 3%; left: auto; top: 42%; bottom: auto; }
+.ia-goal .ia-mis { gap: 18px; } .ia-goal .ia-mis .ia-st { animation: none; } .ia-goal { gap: 12px; }
+.intro-chips span { box-shadow: none; border: 2px solid var(--line); }
+.intro-art { height: 230px; }
+@media (min-height: 780px) and (orientation: portrait) { .intro-art { height: 290px; } .ia-word { font-size: 3.8rem; } .ia-sum { font-size: 2.4rem; } .ia-big { font-size: 5.6rem; } .ia-party .c { font-size: 2.6rem; } .ia-goal .ia-route { height: 76px; } .ia-goal .ia-veh { font-size: 2.6rem; } .ia-goal .ia-mis .ia-st { width: 60px; height: 60px; font-size: 2rem; } .ia-ten { font-size: 2rem; } .ia-goal .ia-gift { font-size: 2.6rem; } }
+@media (max-height: 640px) and (orientation: portrait) { .intro-art { height: 190px; } .ia-word { font-size: 2.8rem; } .ia-sum { font-size: 1.8rem; } .ia-big { font-size: 4rem; } .ia-party .c { font-size: 2rem; } }
+@media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 165px; } .ia-word { font-size: 2.4rem; } .ia-sum { font-size: 1.5rem; margin-top: 4px; } .ia-big { font-size: 3.4rem; } .ia-party .c { font-size: 1.6rem; }
+  .ia-goal { gap: 10px; } .ia-goal .ia-route { height: 48px; } .ia-goal .ia-veh { font-size: 1.7rem; } .ia-goal .ia-mis { gap: 14px; } .ia-goal .ia-mis .ia-st { width: 42px; height: 42px; font-size: 1.4rem; } .ia-ten { font-size: 1.5rem; } .ia-goal .ia-gift { font-size: 1.9rem; }
+  .ia-route .ia-st.sm { width: 36px; height: 36px; font-size: 1.2rem; } .ia-goal .ia-route i { width: 16px; height: 16px; } }

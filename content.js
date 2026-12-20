@@ -67,7 +67,7 @@ window.CONTENT = {
         cards: [
           { t: "Procvičování, které děti baví", art: "party", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta jako příběh"] },
           { t: "Podle učebnic a výzkumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
-          { t: "Extra motivace: dojet do cíle", art: "goal", chips: ["1 jízda = 1 zastávka", "5 zastávek = nálepka", "10 nálepek = odměna"] }
+          { t: "Extra motivace: dojet do cíle", art: "goal", chips: ["🚏 1 jízda = 1 zastávka", "{st} 5 zastávek = nálepka", "🎁 10 nálepek = odměna"] }
         ]
       },
       guide: {
@@ -472,7 +472,7 @@ window.CONTENT = {
         cards: [
           { t: "Precvičovanie, ktoré deti baví", art: "party", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta ako príbeh"] },
           { t: "Podľa učebníc a výskumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
-          { t: "Extra motivácia: dôjsť do cieľa", art: "goal", chips: ["1 jazda = 1 zastávka", "5 zastávok = nálepka", "10 nálepiek = odmena"] }
+          { t: "Extra motivácia: dôjsť do cieľa", art: "goal", chips: ["🚏 1 jazda = 1 zastávka", "{st} 5 zastávok = nálepka", "🎁 10 nálepiek = odmena"] }
         ]
       },
       guide: {
