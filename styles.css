@@ -1400,3 +1400,85 @@ html.caps .btn.back-ride { text-transform: uppercase; }
 .comic-done { top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); }
 .comic-pop { animation: comic-pop 1.8s ease-out both; }
 @keyframes comic-pop { 0% { transform: scale(.3); opacity: 0; } 20% { transform: scale(1.1); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+/* ---------- karta 2: animovaná ukážka (rodič 20. 12. 2026): príklad, ✓, oslava, obrázok do misie, auto popojde ---------- */
+.ia-demo { position: relative; width: 100%; height: 100%; container-type: size; }
+.ia-demo .ia-svg svg { width: 100%; height: 100%; }
+.dm { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8cqh; opacity: 0; animation: 9s linear infinite both; }
+.dmA { animation-name: dmA; } .dmB { animation-name: dmB; } .dmC { animation-name: dmC; } .dmD { animation-name: dmD; }
+@keyframes dmA { 0%, 38% { opacity: 1; } 41%, 100% { opacity: 0; } }
+@keyframes dmB { 0%, 40% { opacity: 0; } 42%, 58% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes dmC { 0%, 59% { opacity: 0; } 61%, 70% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes dmD { 0%, 70% { opacity: 0; } 72%, 97% { opacity: 1; } 100% { opacity: 0; } }
+.dm-sum { display: flex; align-items: center; gap: .25em; font-family: var(--font-display); font-weight: 800; font-size: 24cqh; line-height: 1; color: var(--ink); }
+.dm-box { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1.15em; border: 3px solid var(--ink); border-radius: 12px; box-sizing: border-box; animation: dmBox 9s linear infinite; }
+.dm-box b { opacity: 0; color: #16936a; animation: dmAns 9s linear infinite; }
+@keyframes dmBox { 0%, 15% { border-color: var(--ink); background: #fff; } 16%, 40% { border-color: #16936a; background: #e6f6ee; } 100% { border-color: var(--ink); } }
+@keyframes dmAns { 0%, 15% { opacity: 0; transform: scale(.4); } 17% { opacity: 1; transform: scale(1.25); } 20%, 40% { opacity: 1; transform: scale(1); } 41%, 100% { opacity: 0; } }
+.dm-keys { display: flex; gap: 3cqw; }
+.dm-keys i { position: relative; display: flex; align-items: center; justify-content: center; width: 17cqh; height: 17cqh; border-radius: 12px; background: #eef3fd; box-shadow: 0 3px 0 var(--line); font-style: normal; font-family: var(--font-display); font-weight: 800; font-size: 10cqh; color: var(--ink); }
+.dm-keys .k8 { animation: dmKey 9s linear infinite; }
+@keyframes dmKey { 0%, 12% { transform: none; background: #eef3fd; } 14% { transform: translateY(3px) scale(.94); background: #cfe0ff; } 17%, 40% { transform: none; background: #eef3fd; } }
+.dm-tap { position: absolute; inset: -4px; border-radius: 50%; border: 4px solid var(--blue); opacity: 0; animation: dmTap 9s linear infinite; }
+@keyframes dmTap { 0%, 11% { opacity: 0; transform: scale(.3); } 13% { opacity: .9; transform: scale(.8); } 17% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; } }
+.dm-ok { position: absolute; top: 4cqh; right: 4cqw; display: flex; align-items: center; justify-content: center; width: 20cqh; height: 20cqh; border-radius: 50%; background: #16936a; color: #fff; font-weight: 900; font-size: 12cqh; opacity: 0; animation: dmOk 9s linear infinite; }
+@keyframes dmOk { 0%, 17% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; transform: scale(1.2); } 23%, 38% { opacity: 1; transform: scale(1); } 41%, 100% { opacity: 0; } }
+.dm-van { position: absolute; left: 0; top: 30cqh; width: 46cqw; aspect-ratio: 120 / 84; height: auto; animation: dmVan 9s linear infinite; }
+@keyframes dmVan { 0%, 41% { transform: translateX(-60cqw); } 50% { transform: translateX(27cqw) translateY(-4cqh); } 52% { transform: translateX(27cqw) translateY(0); } 59%, 100% { transform: translateX(110cqw); } }
+.dmB .ia-svg:not(.dm-van) { position: absolute; width: 16cqh; height: 16cqh; opacity: 0; animation: dmSpark 9s linear infinite; }
+.dm-s1 { left: 8%; top: 8%; } .dm-s2 { right: 10%; top: 10%; animation-delay: .15s !important; } .dm-s3 { left: 44%; top: 4%; animation-delay: .3s !important; }
+.dm-s4 { right: 6%; bottom: 10%; animation-delay: .45s !important; } .dm-s5 { left: 6%; bottom: 8%; animation-delay: .2s !important; }
+@keyframes dmSpark { 0%, 46% { opacity: 0; transform: scale(.2) rotate(0); } 49% { opacity: 1; transform: scale(1.2) rotate(20deg); } 55% { opacity: 1; transform: scale(1) rotate(0); } 58%, 100% { opacity: 0; } }
+.dm-pic { width: 52cqh; height: 52cqh; animation: dmPic 9s linear infinite; }
+@keyframes dmPic { 0%, 60% { transform: scale(.2); } 63% { transform: scale(1.15); } 66% { transform: scale(1); } 71% { transform: translateY(30cqh) scale(.3); } 100% { transform: translateY(30cqh) scale(.3); } }
+.dm-route { position: relative; display: flex; justify-content: space-between; align-items: center; width: 82%; height: 10cqh; margin-top: 10cqh; }
+.dm-line { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; background: var(--line); border-radius: 2px; }
+.dm-route i { position: relative; width: 7cqh; height: 7cqh; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-sizing: border-box; }
+.dm-route i.on { background: var(--blue); }
+.dm-route i.nx { animation: dmNx 9s linear infinite; }
+@keyframes dmNx { 0%, 89% { background: #fff; } 91%, 100% { background: var(--blue); } }
+.dm-rv { position: absolute; top: -16cqh; left: 0; width: 18cqh; aspect-ratio: 120 / 84; height: auto; animation: dmRv 9s ease-in-out infinite; }
+@keyframes dmRv { 0%, 78% { left: calc(25% - 9cqh); } 82% { transform: translateY(-2cqh); } 88%, 100% { left: calc(50% - 9cqh); transform: none; } }
+.dm-slots { display: flex; gap: 2.5cqw; }
+.dm-slots i { display: flex; align-items: center; justify-content: center; width: 16cqh; height: 16cqh; border-radius: 10px; border: 2px dashed #b9c6de; background: #f6f8fd; box-sizing: border-box; font-style: normal; }
+.dm-slots i.got, .dm-slots i.new { border-style: solid; border-color: #ffd23f; background: #fff8dc; }
+.dm-slots i .ia-svg { width: 76%; height: 76%; }
+.dm-slots i.new .ia-svg { animation: dmNew 9s linear infinite; }
+@keyframes dmNew { 0%, 71% { transform: scale(0); } 74% { transform: scale(1.3); } 77%, 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .dm, .dm * { animation: none !important; }
+  .dmD { opacity: 1; } .dm-slots i.new .ia-svg { transform: none; }
+}
+.dm-keys i { width: 24cqh; height: 24cqh; font-size: 14cqh; }
+.dm-slots i { width: 22cqh; height: 22cqh; }
+.dm-route { margin-top: 20cqh; }
+.dm-rv { width: 28cqh; top: -19cqh; }
+@keyframes dmRv { 0%, 78% { left: calc(25% - 14cqh); } 82% { transform: translateY(-3cqh); } 88%, 100% { left: calc(50% - 14cqh); transform: none; } }
+/* UX review ukážky 2026-12-20: slučka 10,5 s, nič nepretečie, viac času na obrázok, väčšie na malom telefóne */
+.intro-art:has(.ia-demo) { overflow: hidden; }
+.dm, .dm-box, .dm-box b, .dm-keys .k8, .dm-tap, .dm-ok, .dm-van, .dmB .ia-svg:not(.dm-van), .dm-pic, .dm-route i.nx, .dm-rv, .dm-slots i.new .ia-svg { animation-duration: 10.5s; }
+@keyframes dmA { 0% { opacity: 0; } 2%, 31% { opacity: 1; } 33%, 100% { opacity: 0; } }
+@keyframes dmB { 0%, 32% { opacity: 0; } 34%, 50% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes dmC { 0%, 51% { opacity: 0; } 53%, 65% { opacity: 1; } 67%, 100% { opacity: 0; } }
+@keyframes dmD { 0%, 65% { opacity: 0; } 67%, 98% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes dmTap { 0%, 8% { opacity: 0; transform: scale(.3); } 10% { opacity: .9; transform: scale(.8); } 13% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; } }
+@keyframes dmKey { 0%, 9% { transform: none; background: #eef3fd; } 11% { transform: translateY(3px) scale(.94); background: #cfe0ff; } 13%, 33% { transform: none; background: #eef3fd; } }
+@keyframes dmBox { 0%, 11% { border-color: var(--ink); background: #fff; } 12%, 33% { border-color: #16936a; background: #e6f6ee; } 100% { border-color: var(--ink); } }
+@keyframes dmAns { 0%, 11% { opacity: 0; transform: scale(.4); } 13% { opacity: 1; transform: scale(1.25); } 15%, 32% { opacity: 1; transform: scale(1); } 33%, 100% { opacity: 0; } }
+@keyframes dmOk { 0%, 13% { opacity: 0; transform: scale(.3); } 16% { opacity: 1; transform: scale(1.2); } 18%, 31% { opacity: 1; transform: scale(1); } 33%, 100% { opacity: 0; } }
+.dm-van { width: auto; height: 60cqh; top: 20cqh; }
+@keyframes dmVan { 0%, 33% { transform: translateX(-60cqw); } 41% { transform: translateX(calc(50cqw - 43cqh)) translateY(-4cqh); } 43% { transform: translateX(calc(50cqw - 43cqh)) translateY(0); } 51%, 100% { transform: translateX(110cqw); } }
+.dmB { background: #fff8dc; }
+.dmB .ia-svg:not(.dm-van) { width: 22cqh; height: 22cqh; }
+@keyframes dmSpark { 0%, 37% { opacity: 0; transform: scale(.2) rotate(0); } 40% { opacity: 1; transform: scale(1.2) rotate(20deg); } 47% { opacity: 1; transform: scale(1) rotate(0); } 50%, 100% { opacity: 0; } }
+@keyframes dmPic { 0%, 52% { transform: scale(.2); } 55% { transform: scale(1.15); } 57%, 61% { transform: scale(1); } 66%, 100% { transform: translateY(19cqh) scale(.3); } }
+@keyframes dmNew { 0%, 66% { transform: scale(0); } 69% { transform: scale(1.3); } 72%, 100% { transform: scale(1); } }
+@keyframes dmRv { 0%, 74% { left: calc(25% - 14cqh); } 79% { transform: translateY(-3cqh); } 84%, 100% { left: calc(50% - 14cqh); transform: none; } }
+@keyframes dmNx { 0%, 84% { background: #fff; } 86%, 100% { background: var(--blue); } }
+.dm-route i { width: 11cqh; height: 11cqh; }
+.dm-sum { font-size: min(24cqh, 15cqw); }
+@media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 150px; padding: 8px; } }
+@media (prefers-reduced-motion: reduce) {
+  .dm, .dm * { animation: none !important; } .dm { opacity: 0; } .dmD { opacity: 1; }
+  .dm-rv { left: calc(50% - 14cqh); } .dm-route i.nx { background: var(--blue); } .dm-slots i.new .ia-svg { transform: none; }
+}
+@media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 146px; } }

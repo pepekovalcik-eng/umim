@@ -1913,6 +1913,16 @@
   function introArt(kind) {
     if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a">LO</span><i>-</i><span class="b">PA</span><i>-</i><span class="a">TA</span></div>' +
       '<div class="ia-sum">3 + <b>?</b> = 8</div></div>';
+    if (kind === "demo") { // rodič 20. 12. 2026: ukážka, ako to naozaj ide: príklad, ✓, oslava, obrázok do misie, auto popojde
+      var dots = "", slots = "";
+      for (var d = 0; d < 5; d++) { dots += '<i class="' + (d < 2 ? "on" : d === 2 ? "nx" : "") + '"></i>'; slots += '<i class="' + (d < 2 ? "got" : d === 2 ? "new" : "") + '">' + (d < 2 ? iaSvg(["star", "balloon"][d]) : d === 2 ? iaSvg("rocket") : "") + "</i>"; }
+      return '<div class="ia-demo" aria-hidden="true">' +
+        '<div class="dm dmA"><div class="dm-sum"><span>3</span><span>+</span><span>5</span><span>=</span><span class="dm-box"><b>8</b></span></div>' +
+        '<div class="dm-keys"><i>6</i><i>7</i><i class="k8">8<em class="dm-tap"></em></i><i>9</i></div><span class="dm-ok">✓</span></div>' +
+        '<div class="dm dmB">' + iaSvg("van", "dm-van") + iaSvg("sparkle", "dm-s1") + iaSvg("star", "dm-s2") + iaSvg("burst", "dm-s3") + iaSvg("sparkle", "dm-s4") + iaSvg("note", "dm-s5") + "</div>" +
+        '<div class="dm dmC">' + iaSvg("rocket", "dm-pic") + "</div>" +
+        '<div class="dm dmD"><div class="dm-route"><span class="dm-line"></span>' + dots + iaSvg("van", "dm-rv", "span") + '</div><div class="dm-slots">' + slots + "</div></div></div>";
+    }
     if (kind === "party") return '<div class="ia-party">' + iaSvg("sparkle", "c c1") + iaSvg("rocket", "c c2") + iaSvg("burst", "c c3") + iaSvg("star", "c c4") +
       iaSvg("note", "c c5") + iaSvg("balloon", "c c6") + iaSvg("city", "ia-city") + '<span class="ia-duo">' + iaSvg("train", "ia-train") + iaSvg("car", "ia-car") + iaSvg("princess", "ia-prc") + "</span></div>";
     if (kind === "goal") { // 1 jazda = 1 zastávka, 5 zastávok = nálepka, 10 nálepiek = odmena
@@ -1952,6 +1962,14 @@
     var I = L().ui.intro, i = at == null ? introAt() : at, last = i >= I.cards.length - 1, b = document.getElementById("intro-next");
     document.querySelectorAll(".intro-dots i").forEach(function (d, k) { d.classList.toggle("on", k === i); d.parentNode.setAttribute("aria-current", k === i ? "true" : "false"); });
     if (b) b.textContent = last ? I.go : I.next + " →";
+    // ukážka beží od začiatku, keď na jej kartu rodič príde; mimo nej stojí
+    document.querySelectorAll(".intro-card").forEach(function (c, k) {
+      var dm = c.querySelector(".ia-demo");
+      if (!dm || !dm.getAnimations) return;
+      var on = k === i, was = dm.dataset.on === "1";
+      dm.dataset.on = on ? "1" : "0";
+      dm.getAnimations({ subtree: true }).forEach(function (an) { if (on && !was) { an.currentTime = 0; an.play(); } else if (!on) an.pause(); });
+    });
   }
   function introEnd(how) {
     track("uvod", { volba: how, karta: introAt() + 1 });

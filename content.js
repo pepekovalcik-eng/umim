@@ -65,8 +65,8 @@ window.CONTENT = {
         skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 3 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
         tagline: "Ahoj!|Vítejte u domácího procvičování pro prvňáčky", cheer: "",
         cards: [
-          { t: "Procvičování, které děti baví", art: "party", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta jako příběh"] },
           { t: "Podle učebnic a výzkumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
+          { t: "Procvičování, které děti baví", art: "demo", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta jako příběh"] },
           { t: "Extra motivace: dojet do cíle", art: "goal", chips: ["🚏 1 jízda = 1 zastávka", "{st} 5 zastávek = nálepka", "🎁 10 nálepek = odměna"] }
         ]
       },
@@ -470,8 +470,8 @@ window.CONTENT = {
         skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 3 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
         tagline: "Ahoj!|Vitajte pri domácom precvičovaní pre prvákov", cheer: "",
         cards: [
-          { t: "Precvičovanie, ktoré deti baví", art: "party", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta ako príbeh"] },
           { t: "Podľa učebníc a výskumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
+          { t: "Precvičovanie, ktoré deti baví", art: "demo", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta ako príbeh"] },
           { t: "Extra motivácia: dôjsť do cieľa", art: "goal", chips: ["🚏 1 jazda = 1 zastávka", "{st} 5 zastávok = nálepka", "🎁 10 nálepiek = odmena"] }
         ]
       },
