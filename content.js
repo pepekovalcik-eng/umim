@@ -63,7 +63,7 @@ window.CONTENT = {
       guideClose: "Zavřít",
       intro: {
         skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 3 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
-        tagline: "Ahoj!|Vítejte u domácího procvičování pro prvňáčky", stops: ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], cheer: "",
+        tagline: "Ahoj :)|Vítej u domácího procvičování pro prvňáčky", stops: ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], cheer: "",
         cards: [
           { t: "Podle učebnic a výzkumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
           { t: "Procvičování, které děti baví", art: "demo", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta jako příběh"] },
@@ -468,7 +468,7 @@ window.CONTENT = {
       guideClose: "Zavrieť",
       intro: {
         skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 3 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
-        tagline: "Ahoj!|Vitajte pri domácom precvičovaní pre prvákov", stops: ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], cheer: "",
+        tagline: "Ahoj :)|Vitaj pri domácom precvičovaní pre prvákov", stops: ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], cheer: "",
         cards: [
           { t: "Podľa učebníc a výskumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
           { t: "Precvičovanie, ktoré deti baví", art: "demo", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta ako príbeh"] },

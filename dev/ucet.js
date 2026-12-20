@@ -181,16 +181,8 @@
     open(function (b) {
       b.appendChild(el("p", "", t("hiText")));
       b.appendChild(el("p", "", t("hiSave")));
-      // Súhlas so štatistikou (web/analytika.js, rodič 20. 12. 2026): nezaškrtnuté, platí po ťuknutí na jedno z tlačidiel.
-      var st = window.STATISTIKY, box = null;
-      if (st && st.choice() == null) {
-        var l = el("label", "stat-check"); box = el("input"); box.type = "checkbox";
-        var tx = el("span", "", st.text("check") + " "); l.appendChild(box); l.appendChild(tx); b.appendChild(l);
-        var m = st.more(); m.addEventListener("click", function (e) { e.stopPropagation(); }); tx.appendChild(m); // odkaz nezaškrtne pole
-      }
-      function agree() { if (box) st.set(box.checked, "uvitani"); }
-      button(t("asGuest"), "primary", function () { agree(); ev("uvitani", { volba: "host" }); dlg.close(); });
-      button(t("saveMail"), "ghost", function () { agree(); ev("uvitani", { volba: "email" }); signInForm(); });
+      button(t("asGuest"), "primary", function () { ev("uvitani", { volba: "host" }); dlg.close(); });
+      button(t("saveMail"), "ghost", function () { ev("uvitani", { volba: "email" }); signInForm(); });
     }, t("hi"));
   }
 
