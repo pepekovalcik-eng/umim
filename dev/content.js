@@ -51,15 +51,14 @@ window.CONTENT = {
       guide: {
         setTitle: "Ještě si můžete nastavit",
         set: [
-          ["🎁", "Odměny", "Nálepky za jízdy a vaše odměna za plnou tabulku", "s-reward-label"],
+          ["🎁", "Sbírka a odměna", "5 obrázků = nálepka; za plnou tabulku můžete slíbit odměnu", "s-reward-label"],
           ["📍", "Kde jsme ve škole", "Dítě čte jen probraná písmena", "s-school-label"],
           ["🔢", "Počítání ve škole", "Příklady jen z probraných čísel", "s-mschool-label"],
           ["✅", "Levely na trati", "Klepněte na ⋯ u levelu: Učí se, Utvrzujeme, Umí", "map"],
           ["🔀", "Smíšená jízda", "Utvrzovaný level se míchá do nového", "s-mix-label"],
           ["🎉", "Velká oslava", "Po kolika správných přijde", "s-wow-label"],
           ["🌍", "Svět", "Doprava, Zvířata nebo Pohádka", "s-world-label"],
-          ["🚐", "Trasa", "Kdo jede a které zastávky", "s-route-label"],
-          ["🧪", "Verze B", "Sbírka obrázků po každé jízdě", "s-variant-label"]
+          ["🚐", "Trasa", "Kdo jede; každý den jiné zastávky", "s-route-label"]
         ],
         howTitle: "Jak appka učí",
         how: [
@@ -92,6 +91,15 @@ window.CONTENT = {
       tipTitle: "Tip pro rodiče",
       winLine1: "{name}!",
       winLine2: "Jsi super!",
+      winCheers: ["Jsi super!", "Paráda!", "Výborně!", "To byla jízda!", "Hurá!", "Jsi šampion!", "Bravo!"],
+      collZoom: "Ukázat obrázek",
+      vanTap: "Pozdravit",
+      boardNext: "Do další nálepky: {a} z {b}",
+      askPrize: "Pro rodiče: chcete za plnou tabulku nálepek slíbit odměnu? Dítě ji uvidí až po zadání.",
+      askPrizeBtn: "Zadat odměnu",
+      boardFullNo: "{name} má plnou tabulku!",
+      certFullNo: "Plná tabulka nálepek!",
+      sPrizeHint: "Např. výlet, zmrzlina (nepovinné)",
       winSub: "Level {n} je celý přečtený.",
       nextLevel: "Další level",
       again: "Znovu, zamíchaně",
@@ -147,8 +155,8 @@ window.CONTENT = {
       sSound: "Zvuky",
       on: "Zapnuto",
       off: "Vypnuto",
-      sReward: "Režim odměn",
-      sRewardHelp: "Každá dokončená jízda dokreslí kousek nálepky. Plná tabulka = odměna, kterou si určíte.",
+      sReward: "Sbírka a nálepky",
+      sRewardHelp: "Po každé dokončené jízdě přibude obrázek do sbírky, 5 obrázků je nálepka na tabulku. Odměnu za plnou tabulku dítě uvidí, jen když ji zadáte.",
       sPrize: "Odměna za plnou tabulku",
       sGoal: "Nálepek na tabulce",
       sPer: "Jízd na jednu nálepku",
@@ -182,7 +190,7 @@ window.CONTENT = {
         vety: "Umím přečíst krátké věty.",
       },
       certSticker: "{name} má novou nálepku",
-      certStickerSub: "Přečtených jízd: {n}",
+      certStickerSub: "Dokončených jízd: {n}",
       certFull: "{name} má plnou tabulku!",
       certFullSub: "Odměna: {x}",
       print: "Vytisknout",
@@ -194,7 +202,7 @@ window.CONTENT = {
       sWow: "Velká oslava po kolika správných?",
       sRoute: "Kdo jezdí po trase",
       sStops: "Vlastní zastávky (nepovinné)",
-      sRouteHelp: "Oddělené čárkou. Prázdné pole = zastávky vybrané trasy. Po každé dokončené jízdě se vozidlo posune o jednu, na konci se otočí.",
+      sRouteHelp: "Oddělené čárkou. Prázdné pole = každý den jiné zastávky vybrané trasy. Po každé dokončené jízdě se vozidlo posune o jednu, na konci se otočí.",
       routes: {
         kuryr: { e: "🚐", look: "road", name: "Kurýr po Praze",
           stops: "Komořany, Modřany, Braník, Kačerov, Vršovice, Hlavní nádraží, Florenc, I. P. Pavlova, Muzeum",
@@ -413,15 +421,14 @@ window.CONTENT = {
       guide: {
         setTitle: "Ešte si môžete nastaviť",
         set: [
-          ["🎁", "Odmeny", "Nálepky za jazdy a vaša odmena za plnú tabuľku", "s-reward-label"],
+          ["🎁", "Zbierka a odmena", "5 obrázkov = nálepka; za plnú tabuľku môžete sľúbiť odmenu", "s-reward-label"],
           ["📍", "Kde sme v škole", "Dieťa číta len prebraté písmená", "s-school-label"],
           ["🔢", "Počítanie v škole", "Príklady len z prebratých čísel", "s-mschool-label"],
           ["✅", "Levely na trati", "Ťuknite na ⋯ pri leveli: Učí sa, Utvrdzujeme, Vie", "map"],
           ["🔀", "Zmiešaná jazda", "Utvrdzovaný level sa mieša do nového", "s-mix-label"],
           ["🎉", "Veľká oslava", "Po koľkých správnych príde", "s-wow-label"],
           ["🌍", "Svet", "Doprava, Zvieratá alebo Rozprávka", "s-world-label"],
-          ["🚐", "Trasa", "Kto ide a ktoré zastávky", "s-route-label"],
-          ["🧪", "Verzia B", "Zbierka obrázkov po každej jazde", "s-variant-label"]
+          ["🚐", "Trasa", "Kto ide; každý deň iné zastávky", "s-route-label"]
         ],
         howTitle: "Ako appka učí",
         how: [
@@ -491,6 +498,15 @@ window.CONTENT = {
       tipTitle: "Tip pre rodičov",
       winLine1: "{name}!",
       winLine2: "Ty si super!",
+      winCheers: ["Ty si super!", "Paráda!", "Výborne!", "To bola jazda!", "Hurá!", "Si šampión!", "Bravo!"],
+      collZoom: "Ukázať obrázok",
+      vanTap: "Pozdraviť",
+      boardNext: "Do ďalšej nálepky: {a} z {b}",
+      askPrize: "Pre rodičov: chcete za plnú tabuľku nálepiek sľúbiť odmenu? Dieťa ju uvidí až po zadaní.",
+      askPrizeBtn: "Zadať odmenu",
+      boardFullNo: "{name} má plnú tabuľku!",
+      certFullNo: "Plná tabuľka nálepiek!",
+      sPrizeHint: "Napr. výlet, zmrzlina (nepovinné)",
       winSub: "Level {n} je celý prečítaný.",
       nextLevel: "Ďalší level",
       again: "Znova, zamiešane",
@@ -504,8 +520,8 @@ window.CONTENT = {
       sSound: "Zvuky",
       on: "Zapnuté",
       off: "Vypnuté",
-      sReward: "Režim odmien",
-      sRewardHelp: "Každá dokončená jazda dokreslí kúsok nálepky. Plná tabuľka = odmena, ktorú si určíte.",
+      sReward: "Zbierka a nálepky",
+      sRewardHelp: "Po každej dokončenej jazde pribudne obrázok do zbierky, 5 obrázkov je nálepka na tabuľku. Odmenu za plnú tabuľku dieťa uvidí, len keď ju zadáte.",
       sPrize: "Odmena za plnú tabuľku",
       sGoal: "Nálepiek na tabuľke",
       sPer: "Jázd na jednu nálepku",
@@ -533,7 +549,7 @@ window.CONTENT = {
         vety: "Viem prečítať krátke vety.",
       },
       certSticker: "{name} má novú nálepku",
-      certStickerSub: "Prečítaných jázd: {n}",
+      certStickerSub: "Dokončených jázd: {n}",
       certFull: "{name} má plnú tabuľku!",
       certFullSub: "Odmena: {x}",
       print: "Vytlačiť",
@@ -545,7 +561,7 @@ window.CONTENT = {
       sWow: "Veľká oslava po koľkých správnych?",
       sRoute: "Kto jazdí po trase",
       sStops: "Vlastné zastávky (nepovinné)",
-      sRouteHelp: "Oddelené čiarkou. Prázdne pole = zastávky vybranej trasy. Po každej dokončenej jazde sa vozidlo posunie o jednu, na konci sa otočí.",
+      sRouteHelp: "Oddelené čiarkou. Prázdne pole = každý deň iné zastávky vybranej trasy. Po každej dokončenej jazde sa vozidlo posunie o jednu, na konci sa otočí.",
       routes: {
         kuryr: { e: "🚐", look: "road", name: "Kuriér po Prahe",
           stops: "Komořany, Modřany, Braník, Kačerov, Vršovice, Hlavní nádraží, Florenc, I. P. Pavlova, Muzeum",
@@ -723,3 +739,77 @@ window.CONTENT = {
     ],
   },
 };
+
+// Rodič 20. 12. 2026: každý deň iná linka, aby vozidlo nejazdilo stále po tých istých zastávkach.
+// Prvá linka je pôvodná trasa; appka každý nový deň prejde na ďalšiu. Známe zastávky metra,
+// autobusov a vlakov v Prahe, mestá v Česku, letiská, hrady. Kľúč = trasa v `routes`, potom jazyk.
+window.ROUTE_LINES = (function () {
+  var kuryr = [
+    "Komořany, Modřany, Braník, Kačerov, Vršovice, Hlavní nádraží, Florenc, I. P. Pavlova, Muzeum",
+    "Zličín, Stodůlky, Lužiny, Nové Butovice, Jinonice, Anděl, Karlovo náměstí, Můstek, Florenc",
+    "Nemocnice Motol, Petřiny, Bořislavka, Dejvická, Hradčanská, Klárov, Staroměstská, Můstek, Muzeum",
+    "Letňany, Prosek, Ládví, Kobylisy, Holešovice, Vltavská, Florenc, Muzeum, Pankrác",
+    "Háje, Opatov, Chodov, Roztyly, Kačerov, Budějovická, Pankrác, Vyšehrad, I. P. Pavlova",
+    "Černý Most, Rajská zahrada, Hloubětín, Kolbenova, Vysočanská, Palmovka, Invalidovna, Křižíkova, Florenc",
+    "Depo Hostivař, Skalka, Strašnická, Želivského, Flora, Jiřího z Poděbrad, Náměstí Míru, Muzeum, Můstek",
+    "Zoo Troja, Stromovka, Letná, Hradčany, Malá Strana, Karlův most, Staroměstské náměstí, Václavské náměstí, Vyšehrad",
+    "Řepy, Bílá Hora, Břevnov, Strahov, Petřín, Smíchov, Barrandov, Zbraslav"
+  ];
+  var vlakPraha = [
+    "Radotín, Velká Chuchle, Smíchov, Hlavní nádraží, Libeň, Kyje, Dolní Počernice, Běchovice, Klánovice",
+    "Hlavní nádraží, Vršovice, Krč, Braník, Modřany, Komořany, Zbraslav, Vrané nad Vltavou",
+    "Hlavní nádraží, Vršovice, Strašnice, Zahradní Město, Hostivař, Horní Měcholupy, Uhříněves, Kolovraty",
+    "Masarykovo nádraží, Holešovice, Bubeneč, Podbaba, Sedlec, Roztoky, Libčice, Kralupy",
+    "Masarykovo nádraží, Libeň, Vysočany, Horní Počernice, Satalice, Kbely, Čakovice, Neratovice"
+  ];
+  var vlakCesko = [
+    "Plzeň, Praha, Pardubice, Česká Třebová, Brno, Olomouc, Přerov, Ostrava",
+    "Praha, Kolín, Kutná Hora, Havlíčkův Brod, Jihlava, Třebíč, Znojmo",
+    "Praha, Beroun, Plzeň, Mariánské Lázně, Cheb, Karlovy Vary, Chomutov",
+    "Praha, Mělník, Litoměřice, Ústí nad Labem, Děčín, Liberec, Jablonec",
+    "Praha, Benešov, Tábor, Písek, České Budějovice, Český Krumlov",
+    "Praha, Nymburk, Poděbrady, Hradec Králové, Pardubice, Chrudim",
+    "Brno, Břeclav, Hodonín, Zlín, Kroměříž, Olomouc, Opava"
+  ];
+  var hrady = [
+    "Pražský hrad, Karlštejn, Točník, Křivoklát, Loket, Zvíkov, Hluboká, Pernštejn, Bouzov",
+    "Kokořín, Bezděz, Trosky, Kost, Hrubá Skála, Frýdlant, Grabštejn, Střekov",
+    "Konopiště, Český Šternberk, Orlík, Rožmberk, Český Krumlov, Jindřichův Hradec, Telč",
+    "Lednice, Valtice, Bítov, Kroměříž, Hukvaldy, Hradec nad Moravicí, Šternberk, Helfštýn"
+  ];
+  return {
+    kuryr: { cs: kuryr }, vlakPraha: { cs: vlakPraha }, vlakCesko: { cs: vlakCesko }, hrady: { cs: hrady },
+    letadlo: {
+      cs: [
+        "Praha, Mnichov, Milán, Řím, Barcelona, Paříž, Londýn, New York",
+        "Praha, Vídeň, Budapešť, Atény, Káhira, Dubaj, Tokio",
+        "Praha, Berlín, Kodaň, Oslo, Stockholm, Helsinky, Reykjavík",
+        "Praha, Amsterdam, Dublin, New York, Chicago, Los Angeles, Havaj",
+        "Praha, Istanbul, Dillí, Bangkok, Singapur, Sydney",
+        "Praha, Lisabon, Kanárské ostrovy, Rio de Janeiro, Buenos Aires, Mexiko"
+      ],
+      sk: [
+        "Praha, Mníchov, Miláno, Rím, Barcelona, Paríž, Londýn, New York",
+        "Praha, Viedeň, Budapešť, Atény, Káhira, Dubaj, Tokio",
+        "Praha, Berlín, Kodaň, Oslo, Štokholm, Helsinki, Reykjavík",
+        "Praha, Amsterdam, Dublin, New York, Chicago, Los Angeles, Havaj",
+        "Praha, Istanbul, Dillí, Bangkok, Singapur, Sydney",
+        "Praha, Lisabon, Kanárske ostrovy, Rio de Janeiro, Buenos Aires, Mexiko"
+      ]
+    },
+    konik: {
+      cs: [
+        "Stáj, Louka, Potok, Les, Mlýn, Rybník, Kopec, Salaš, Ohrada",
+        "Statek, Pole, Most, Sad, Vinice, Jezero, Skála, Jeskyně",
+        "Ranč, Prérie, Řeka, Brod, Kaňon, Hory, Vodopád, Tábor",
+        "Vesnice, Pastvina, Včelín, Seník, Studánka, Lom, Rozhledna, Kaplička"
+      ],
+      sk: [
+        "Stajňa, Lúka, Potok, Les, Mlyn, Rybník, Kopec, Salaš, Ohrada",
+        "Majer, Pole, Most, Sad, Vinica, Jazero, Skala, Jaskyňa",
+        "Ranč, Préria, Rieka, Brod, Kaňon, Hory, Vodopád, Tábor",
+        "Dedina, Pasienok, Včelín, Senník, Studnička, Lom, Rozhľadňa, Kaplnka"
+      ]
+    }
+  };
+})();
