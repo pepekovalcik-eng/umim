@@ -1821,27 +1821,33 @@
   // Uvítanie pri prvom spustení: meno a nepovinné posledné prebraté písmeno. Uloží sa až po „Začít“.
   // Úvod pri prvej návšteve (rodič 20. 12. 2026): 3 posuvné karty pre rodiča, princípy a motivácia, s obrázkami
   // a minimom textu. Normálnym písmom, lebo ich číta rodič. Znova sa dá pustiť z Průvodce (ⓘ).
+  function introFive() { var p = LIB[store.world] || LIB.doprava; return (typeof p === "string" ? p.split(" ") : p).slice(0, 5); }
+  function introSticker() { // nálepka nesmie vyzerať ako ďalší obrázok ani ako vozidlo
+    var five = introFive(); return world().stickers.filter(function (e) { return five.indexOf(e) < 0 && e !== routeT().e; })[0] || "⭐";
+  }
   function introArt(kind) {
     if (kind === "read") return '<div class="ia-read"><div class="ia-word"><span class="a">MA</span><span class="b">MA</span></div>' +
       '<div class="ia-btns"><span class="ok">✓</span><span class="no">✕</span></div><div class="ia-sum">2 + 1 = <b>3</b></div></div>';
+    if (kind === "party") return '<div class="ia-party"><span class="c c1">🎉</span><span class="c c2">⭐</span><span class="c c3">🎊</span><span class="c c4">✨</span>' +
+      '<span class="ia-big">' + routeT().e + '</span><span class="ia-cheer">' + esc(t("winCheers")[1] || "") + "</span></div>";
+    if (kind === "goal") return '<div class="ia-goal">' + introArt("route") + introArt("mission") + "</div>";
     if (kind === "route") return '<div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i class="end">🏁</i>' +
       '<span class="ia-veh">' + routeT().e + "</span></div>";
-    var pics = LIB[store.world] || LIB.doprava, all = typeof pics === "string" ? pics.split(" ") : pics, five = all.slice(0, 5);
-    var st = world().stickers.filter(function (e) { return five.indexOf(e) < 0; })[0] || "⭐"; // nálepka nesmie vyzerať ako ďalší obrázok
+    var five = introFive(), st = introSticker();
     return '<div class="ia-mis"><span class="ia-slots">' + five.map(function (e) { return "<b>" + e + "</b>"; }).join("") +
       '</span><span class="ia-arr">→</span><span class="ia-st">' + st + '</span><span class="ia-arr">→</span><span class="ia-gift">🎁</span></div>';
   }
   function renderIntro() {
     var I = L().ui.intro, n = I.cards.length;
     app.innerHTML = '<section class="intro" aria-roledescription="carousel">' +
-      '<div class="intro-top"><button type="button" class="btn link" data-act="introEnd" data-v="skip">' + esc(I.skip) + "</button></div>" +
+      '<div class="intro-top"><p class="intro-tag">' + esc(I.tagline) + '</p><button type="button" class="btn link" data-act="introEnd" data-v="skip">' + esc(I.skip) + "</button></div>" +
       '<div class="intro-track" id="intro-track">' + I.cards.map(function (c, i) {
         return '<div class="intro-card" role="group" aria-roledescription="slide" aria-label="' + esc(I.card.replace("{a}", i + 1).replace("{b}", n)) + '">' +
           '<div class="intro-art" aria-hidden="true">' + introArt(c.art) + '</div><div class="intro-txt">' +
-          (i ? "" : '<p class="intro-tag">' + esc(I.tagline) + "</p>") + "<h2>" + esc(c.t) + "</h2>" +
+          "<h2>" + esc(c.t) + "</h2>" +
           '<ul class="intro-rows">' + c.rows.map(function (r) {
-            return '<li><span class="e">' + r[0] + "</span><span><b>" + esc(r[1]) + "</b>" + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</span></li>";
-          }).join("") + '</ul><p class="intro-note">' + esc(c.note) + "</p></div></div>";
+            return '<li><span class="e' + (r[0] === "{st}" ? " st" : "") + '">' + r[0].replace("{veh}", routeT().e).replace("{st}", introSticker()) + "</span><span><b>" + esc(r[1]) + "</b>" + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</span></li>";
+          }).join("") + "</ul>" + (c.note ? '<p class="intro-note">' + esc(c.note) + "</p>" : "") + "</div></div>";
       }).join("") + "</div>" +
       '<div class="intro-foot"><div class="intro-dots">' + I.cards.map(function (c, i) {
         return '<button type="button" data-act="introGo" data-v="' + i + '" aria-label="' + esc(I.dot.replace("{a}", i + 1)) + '"><i' + (i ? "" : ' class="on"') + "></i></button>";

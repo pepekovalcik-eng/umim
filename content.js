@@ -65,19 +65,19 @@ window.CONTENT = {
         skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 3 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
         tagline: "Škola jede! · čtení a počítání pro prvňáčky",
         cards: [
-          { t: "Učí jako škola", art: "read", rows: [
-            ["📚", "Jen písmena a čísla, která už zná", "nastavíte, kde jste ve škole (Školák Pepa, Matýsek)"],
-            ["🗣️", "Dítě čte nahlas", "vy klepnete ✓ nebo ✕"],
-            ["🔁", "Co nešlo, vrátí se", "hvězda ⭐ až když to umí i po pár dnech"]],
-            note: "🔬 Stojí na výzkumu: čtení po slabikách, nahlas s dospělým, opakování v rozestupech." },
-          { t: "Každá jízda = kus cesty", art: "route", rows: [
-            ["⏱️", "Jízda trvá 3 až 5 minut", "20 slov nebo 10 příkladů"],
-            ["🚏", "Pak o zastávku dál", "každý den nová linka"]],
-            note: "Na den stačí 1 až 2 jízdy." },
-          { t: "Mise a nálepky", art: "mission", rows: [
-            ["🖼️", "1 jízda = 1 obrázek", ""],
-            ["🏅", "5 obrázků = nálepka", ""],
-            ["🎁", "Plná tabulka = odměna", "slíbíte ji vy"]],
+          { t: "Procvičování, které děti baví", art: "party", rows: [
+            ["🎉", "Oslavy, zvuky a vlastní vozidlo", "svět si vybere dítě"],
+            ["🗣️", "Dítě čte nahlas, vy klepnete ✓ nebo ✕", "počítání kontroluje appka sama"],
+            ["⏱️", "Stačí 5 až 10 minut denně", "1 až 2 jízdy"]],
+            note: "" },
+          { t: "Podle školy a výzkumu", art: "read", rows: [
+            ["📚", "Jen písmena a čísla, která už zná", "nastavíte podle vaší knihy (třeba Školák Pepa)"],
+            ["🔁", "Co nešlo, vrátí se", "dokud to neumí i po pár dnech"]],
+            note: "🔬 Nahlas, po slabikách a s opakováním po pár dnech: tak se podle výzkumů čtení učí nejlépe." },
+          { t: "Děti chtějí dojet až do cíle", art: "goal", rows: [
+            ["{veh}", "1 jízda = o zastávku dál + 1 obrázek", ""],
+            ["{st}", "5 obrázků = nálepka", ""],
+            ["🎁", "Plná tabulka = odměna", "slíbíte ji vy, třeba výlet"]],
             note: "Odměna je za dokončenou jízdu, ne za bezchybnost." }
         ]
       },
@@ -481,19 +481,19 @@ window.CONTENT = {
         skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 3 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
         tagline: "Škola ide! · čítanie a počítanie pre prvákov",
         cards: [
-          { t: "Učí ako škola", art: "read", rows: [
-            ["📚", "Len písmená a čísla, ktoré už pozná", "nastavíte, kde ste v škole (šlabikár, matematika)"],
-            ["🗣️", "Dieťa číta nahlas", "vy ťuknete ✓ alebo ✕"],
-            ["🔁", "Čo nešlo, vráti sa", "hviezda ⭐ až keď to vie aj po pár dňoch"]],
-            note: "🔬 Stojí na výskume: čítanie po slabikách, nahlas s dospelým, opakovanie v rozostupoch." },
-          { t: "Každá jazda = kus cesty", art: "route", rows: [
-            ["⏱️", "Jazda trvá 3 až 5 minút", "20 slov alebo 10 príkladov"],
-            ["🚏", "Potom o zastávku ďalej", "každý deň nová linka"]],
-            note: "Na deň stačia 1 až 2 jazdy." },
-          { t: "Misie a nálepky", art: "mission", rows: [
-            ["🖼️", "1 jazda = 1 obrázok", ""],
-            ["🏅", "5 obrázkov = nálepka", ""],
-            ["🎁", "Plná tabuľka = odmena", "sľúbite ju vy"]],
+          { t: "Precvičovanie, ktoré deti baví", art: "party", rows: [
+            ["🎉", "Oslavy, zvuky a vlastné vozidlo", "svet si vyberie dieťa"],
+            ["🗣️", "Dieťa číta nahlas, vy ťuknete ✓ alebo ✕", "počítanie kontroluje appka sama"],
+            ["⏱️", "Stačí 5 až 10 minút denne", "1 až 2 jazdy"]],
+            note: "" },
+          { t: "Podľa školy a výskumu", art: "read", rows: [
+            ["📚", "Len písmená a čísla, ktoré už pozná", "nastavíte podľa vašej knihy"],
+            ["🔁", "Čo nešlo, vráti sa", "kým to nevie aj po pár dňoch"]],
+            note: "🔬 Nahlas, po slabikách a s opakovaním po pár dňoch: tak sa podľa výskumov čítanie učí najlepšie." },
+          { t: "Deti chcú dôjsť až do cieľa", art: "goal", rows: [
+            ["{veh}", "1 jazda = o zastávku ďalej + 1 obrázok", ""],
+            ["{st}", "5 obrázkov = nálepka", ""],
+            ["🎁", "Plná tabuľka = odmena", "sľúbite ju vy, napríklad výlet"]],
             note: "Odmena je za dokončenú jazdu, nie za bezchybnosť." }
         ]
       },
