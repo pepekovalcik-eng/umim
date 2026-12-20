@@ -1267,3 +1267,22 @@ html.caps .btn.back-ride { text-transform: uppercase; }
   .intro-txt { padding-top: 0; align-self: flex-start; }
   .intro-card { align-items: flex-start; }
 }
+/* úvod bez dlhých textov (rodič 20. 12. 2026): nadpis a pár kľúčových slov */
+.intro-txt h2 { font-size: 1.75rem; margin-bottom: 16px; }
+.intro-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.intro-chips span { background: var(--paper); border-radius: 999px; padding: 10px 16px; font-weight: 700; font-size: 1.05rem; box-shadow: 0 2px 0 var(--line); }
+.ia-goal .ia-route { height: 64px; }
+.ia-route .ia-st.sm { position: relative; width: 40px; height: 40px; font-size: 1.3rem; animation: none; }
+.ia-ten { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--ink); }
+@media (max-height: 640px) and (orientation: portrait) { .intro-txt h2 { font-size: 1.4rem; margin-bottom: 10px; } .intro-chips span { padding: 8px 12px; font-size: .95rem; } }
+@media (max-height: 600px) and (orientation: portrait) { .ia-route .ia-st.sm { width: 30px; height: 30px; font-size: 1rem; } .ia-ten { font-size: 1.2rem; } }
+@media (orientation: landscape) and (max-height: 560px) { .intro-chips { justify-content: flex-start; } .intro-txt h2 { font-size: 1.4rem; } }
+.ia-goal .ia-route { padding-right: 4px; box-sizing: border-box; }
+.ia-goal .ia-mis { gap: 12px; }
+.ia-goal .ia-mis .ia-st { width: 48px; height: 48px; font-size: 1.6rem; }
+@media (max-height: 600px) and (orientation: portrait) {
+  .ia-goal { gap: 2px; } .ia-goal .ia-route { height: 34px; }
+  .ia-goal .ia-veh { font-size: 1.2rem; top: -2px; }
+  .ia-goal .ia-mis .ia-st { width: 32px; height: 32px; font-size: 1.05rem; }
+  .ia-goal .ia-mis { gap: 8px; } .ia-goal .ia-gift { font-size: 1.4rem; }
+}

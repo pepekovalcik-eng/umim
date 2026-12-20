@@ -1830,7 +1830,12 @@
       '<div class="ia-btns"><span class="ok">✓</span><span class="no">✕</span></div><div class="ia-sum">2 + 1 = <b>3</b></div></div>';
     if (kind === "party") return '<div class="ia-party"><span class="c c1">🎉</span><span class="c c2">⭐</span><span class="c c3">🎊</span><span class="c c4">✨</span>' +
       '<span class="ia-big">' + routeT().e + '</span><span class="ia-cheer">' + esc(t("winCheers")[1] || "") + "</span></div>";
-    if (kind === "goal") return '<div class="ia-goal">' + introArt("route") + introArt("mission") + "</div>";
+    if (kind === "goal") { // 1 jazda = 1 zastávka, 5 zastávok = nálepka, 10 nálepiek = odmena
+      var st = introSticker();
+      return '<div class="ia-goal"><div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i></i>' +
+        '<span class="ia-st sm">' + st + '</span><span class="ia-veh">' + routeT().e + '</span></div>' +
+        '<div class="ia-mis"><span class="ia-ten">10 ×</span><span class="ia-st">' + st + '</span><span class="ia-arr">→</span><span class="ia-gift">🎁</span></div></div>';
+    }
     if (kind === "route") return '<div class="ia-route"><span class="ia-line"></span><i class="on"></i><i class="on"></i><i></i><i></i><i class="end">🏁</i>' +
       '<span class="ia-veh">' + routeT().e + "</span></div>";
     var five = introFive(), st = introSticker();
@@ -1845,9 +1850,7 @@
         return '<div class="intro-card" role="group" aria-roledescription="slide" aria-label="' + esc(I.card.replace("{a}", i + 1).replace("{b}", n)) + '">' +
           '<div class="intro-art" aria-hidden="true">' + introArt(c.art) + '</div><div class="intro-txt">' +
           "<h2>" + esc(c.t) + "</h2>" +
-          '<ul class="intro-rows">' + c.rows.map(function (r) {
-            return '<li><span class="e' + (r[0] === "{st}" ? " st" : "") + '">' + r[0].replace("{veh}", routeT().e).replace("{st}", introSticker()) + "</span><span><b>" + esc(r[1]) + "</b>" + (r[2] ? "<small>" + esc(r[2]) + "</small>" : "") + "</span></li>";
-          }).join("") + "</ul>" + (c.note ? '<p class="intro-note">' + esc(c.note) + "</p>" : "") + "</div></div>";
+          (c.chips ? '<div class="intro-chips">' + c.chips.map(function (x) { return "<span>" + esc(x) + "</span>"; }).join("") + "</div>" : "") + "</div></div>";
       }).join("") + "</div>" +
       '<div class="intro-foot"><div class="intro-dots">' + I.cards.map(function (c, i) {
         return '<button type="button" data-act="introGo" data-v="' + i + '" aria-label="' + esc(I.dot.replace("{a}", i + 1)) + '"><i' + (i ? "" : ' class="on"') + "></i></button>";
