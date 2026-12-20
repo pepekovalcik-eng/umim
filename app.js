@@ -1400,7 +1400,14 @@
   var R = store.rewards;
   // Skutočnú odmenu určuje len rodič (20. 12. 2026): kým ju nezadá, dieťa žiadnu nevidí a so svetom sa nemení.
   function prize() { return R.prize || ""; }
-  function stickerAt(i) { var st = world().stickers; return st[(R.claimed * 7 + i) % st.length]; }
+  function stickerAt(i) {
+    // rodič 20. 12. 2026: získaná nálepka si nechá obrázok zo sveta, kde ju dieťa získalo (nemení sa so svetom)
+    var pics = R.pics || (R.pics = []);
+    if (pics[i]) return pics[i];
+    var st = world().stickers, e = st[(R.claimed * 7 + i) % st.length];
+    if (i < R.stickers) { pics[i] = e; save(); }
+    return e;
+  }
   function rideFraction() { return Math.min(1, R.partial / R.per); } // ako ďaleko je rozkreslená nálepka (0 až 1)
   function stickerHtml(e, fill, cls, from) {
     return '<span class="sticker' + (cls ? " " + cls : "") + '" style="--fill:' + Math.round(fill * 100) + '%' +
@@ -1421,7 +1428,8 @@
     for (var i = 0; i < R.goal; i++) {
       var got = coll().got.length, drawing = i === R.stickers && got > 0; // ďalšia nálepka sa plní obrázkami zo zbierky
       cells += '<span class="bubble' + (i < R.stickers ? " has" : drawing ? " drawing" : "") + '">' +
-        (i < R.stickers ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") :
+        (i < R.stickers && !setOf(i).length ? stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") : // nálepka zo starej verzie nemá misiu
+         i < R.stickers ? '<button type="button" class="st-btn" data-act="stickerPics" data-i="' + i + '" aria-label="' + esc(t("stickerPics")) + '">' + stickerHtml(stickerAt(i), 1, i === newIdx ? "new" : "") + "</button>" :
           drawing ? stickerHtml(stickerAt(i), got / SET, "", -1) : "") + "</span>";
     }
     return '<section class="board' + (full ? " full" : "") + '" aria-label="' + esc(t("board")) + '">' +
@@ -1477,7 +1485,10 @@
     used.push(e); c.got.push(e); S.collNew = e; S.collFull = null; S.grewFrom = -1;
     if (c.got.length < SET) { save(); return -1; }
     S.collFull = c.got.slice(); c.sets.push(c.got.slice()); c.got = [];
-    if (R.stickers < R.goal) { R.stickers++; save(); return R.stickers - 1; }
+    if (R.stickers < R.goal) {
+      var at = R.stickers; (R.sets || (R.sets = []))[at] = S.collFull.slice(); stickerAt(at); // obrázok aj 5 obrázkov misie ostanú pri nálepke
+      R.stickers++; stickerAt(at); save(); return at;
+    }
     save(); return -1;
   }
   function collHtml(win) {
@@ -1700,6 +1711,30 @@
     sfx(sparkle(0));
     setTimeout(function () { if (z.isConnected) z.remove(); }, 2600);
   }
+  function setOf(i) { var cs = coll().sets; return (R.sets || [])[i] || cs[cs.length - R.stickers + i] || []; } // staršie nálepky: misia z histórie zbierky
+  // Ťuknutie na nálepku na tabuľke: veľká nálepka a pod ňou 5 obrázkov jej misie (rodič 20. 12. 2026).
+  function showSet(i) {
+    var set = setOf(i), z = document.createElement("button");
+    z.type = "button"; z.className = "zoom zoom-set"; z.setAttribute("aria-label", t("close"));
+    z.innerHTML = '<span class="zoom-pic">' + stickerAt(i) + "</span>" +
+      (set.length ? '<span class="zoom-row">' + set.map(function (e, k) { return '<span style="animation-delay:' + (0.25 + k * 0.12) + 's">' + e + "</span>"; }).join("") + "</span>" : "");
+    z.addEventListener("click", function () { z.remove(); });
+    document.body.appendChild(z); z.focus();
+    sfx(sparkle(0).concat(sparkle(0.4)));
+  }
+  // Nová nálepka = veľká oslava (rodič 20. 12. 2026): nálepka narastie uprostred, fanfáry a výbuchy; aj z komiksu.
+  function stickerParty(e) {
+    scrollTo(0, 0);
+    var z = document.createElement("div");
+    z.className = "sticker-party"; z.setAttribute("aria-hidden", "true");
+    z.innerHTML = '<span class="zoom-pic">' + e + '</span><strong>' + esc(t("newSticker")) + "</strong>";
+    document.body.appendChild(z);
+    fanfare(); sfx([["thud", 0, 0.8]].concat(sparkle(0.5), sparkle(1.0)));
+    if (!calm) { blink(0.4); shake("shake", 500); burst(innerWidth / 2, innerHeight * 0.42, 150, 12);
+      var n = 0, tm = setInterval(function () { if (++n > 4 || !z.isConnected) return clearInterval(tm); burst(innerWidth * (0.2 + Math.random() * 0.6), innerHeight * (0.2 + Math.random() * 0.4), 90, 10); }, 450); }
+    var close = function () { if (z.isConnected) { z.classList.add("out"); setTimeout(function () { z.remove(); }, 400); } };
+    z.addEventListener("click", close); setTimeout(close, 2800);
+  }
   function moveVan() { // po vykreslení víťaznej obrazovky dodávka prejde na novú zastávku
     var v = document.querySelector(".route .van");
     if (!v) return;
@@ -1725,7 +1760,7 @@
       addEventListener("scrollend", once); // vozidlo sa pohne, až keď posun dobehne
       aim.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
       setTimeout(once, calm ? 100 : 1100);
-    }, popNew() ? 2300 : 1800);
+    }, S.newSticker >= 0 && S.partied !== S.winSeed ? (S.partied = S.winSeed, stickerParty(stickerAt(S.newSticker)), 3300) : popNew() ? 2300 : 1800);
   }
   function canDoHtml(lv) {
     var line = (L().ui.canDo || {})[lv.base || lv.id];
@@ -1867,6 +1902,7 @@
     store.comics[f] = today(); save(); track("komiks-docitany", { komiks: f });
     if (!first || !isB()) return;
     var idx = collect(); markDay();
+    if (idx >= 0) { stickerParty(stickerAt(idx)); return; }
     var box = document.createElement("div");
     box.className = "comic-done"; box.setAttribute("role", "status");
     box.innerHTML = '<span class="pic">' + S.collNew + "</span><span><strong>" + esc(t("comicDone")) + "</strong><br>" +
@@ -2745,7 +2781,8 @@
       openSettings();
       setTimeout(function () { var f = $("s-prize"); f.scrollIntoView({ block: "center" }); f.focus(); }, 60);
     }
-    else if (act === "claim") { R.stickers = 0; R.partial = 0; R.claimed++; S.newSticker = -1; save(); render(); }
+    else if (act === "claim") { R.stickers = 0; R.partial = 0; R.claimed++; R.pics = []; R.sets = []; S.newSticker = -1; save(); render(); }
+    else if (act === "stickerPics") showSet(+b.dataset.i);
     else if (act === "themesToggle") { S.themesOpen = !S.themesOpen; render(); }
     else if (act === "theme") {
       var at = store.themes.indexOf(b.dataset.v);
