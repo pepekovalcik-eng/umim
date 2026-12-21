@@ -21,7 +21,7 @@ window.CONTENT = {
     speech: "cs-CZ",
     ui: {
       appName: "Škola jede! · {name}",
-      appTitle: "Škola jede!",
+      appTitle: "Škola jede! Procvičování pro prvňáky: čtení a počítání",
       wTitle: "Škola jede!",
       wName: "Jak se jmenuje dítě?",
       wNameMissing: "Napište jméno",
@@ -429,7 +429,7 @@ window.CONTENT = {
     speech: "sk-SK",
     ui: {
       appName: "Škola jede! · {name}",
-      appTitle: "Škola jede!",
+      appTitle: "Škola jede! Precvičovanie pre prvákov: čítanie a počítanie",
       wTitle: "Škola jede!",
       wName: "Ako sa volá dieťa?",
       wNameMissing: "Napíšte meno",

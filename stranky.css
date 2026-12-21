@@ -1,0 +1,87 @@
+/* Vstupné stránky pre rodičov (úkoly pro prvňáky, Školák Pepa, Matýsek). Farby a písmo ako appka,
+   text normálnym písmom, lebo ho číta rodič. */
+:root { --ink: #17233f; --mut: #4f5c7a; --sky: #e6f0fb; --line: #cfdcee; --blue: #2f62d0; --blue-deep: #1f469c; --green: #16936a; --green-deep: #0e6e4f; --orange: #c2520f; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--sky); color: var(--ink); font: 500 18px/1.55 Nunito, "Segoe UI", system-ui, -apple-system, sans-serif; }
+h1, h2, h3, .brand, .cta { font-family: "Baloo 2", Nunito, system-ui, sans-serif; }
+a { color: var(--blue-deep); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.brand { font-weight: 800; font-size: 1.45rem; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .28em; min-height: 44px; }
+.brand em { font-style: normal; color: var(--blue); }
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 28px; border-radius: 999px; background: var(--green); color: #fff; font-weight: 800; font-size: 1.3rem; line-height: 1.15; text-decoration: none; box-shadow: 0 5px 0 var(--green-deep); text-align: center; }
+.cta.small { min-height: 44px; padding: 6px 18px; font-size: 1.2rem; box-shadow: 0 4px 0 var(--green-deep); }
+.cta:hover { filter: brightness(1.07); }
+.cta:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-deep); }
+.cta:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: center; padding: 18px 0 36px; }
+.hero h1 { font-size: clamp(2rem, 5.4vw, 3.1rem); line-height: 1.08; font-weight: 800; margin: 0 0 14px; }
+.hero h1 em { font-style: normal; color: var(--blue); }
+.lead { font-size: 1.2rem; margin: 0 0 22px; max-width: 34em; }
+.free { margin: 14px 0 0; color: var(--mut); font-size: 1rem; }
+.phones { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
+.phone { width: 46%; max-width: 230px; border-radius: 26px; border: 6px solid var(--ink); background: #fff; overflow: hidden; box-shadow: 0 10px 0 var(--line); }
+.phone img { display: block; width: 100%; height: auto; }
+.phone + .phone { margin-top: 34px; }
+
+section { padding: 8px 0 30px; }
+h2 { font-size: clamp(1.5rem, 3.6vw, 2rem); line-height: 1.15; font-weight: 800; margin: 0 0 14px; }
+h3 { font-size: 1.2rem; line-height: 1.2; font-weight: 800; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+section > p, details p { max-width: 760px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.card { background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 5px 0 var(--line); }
+.card p:last-child, .card ul:last-child, .card ol:last-child, .steps li p:last-child { margin-bottom: 0; }
+.cards.four { grid-template-columns: 1fr; }
+@media (min-width: 520px) { .cards.four { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 900px) { .cards.four { grid-template-columns: repeat(4, 1fr); } }
+.card p > a:only-child { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.card.read { box-shadow: inset 0 8px 0 var(--blue), 0 5px 0 var(--line); padding-top: 26px; }
+.card.math { box-shadow: inset 0 8px 0 var(--green), 0 5px 0 var(--line); padding-top: 26px; }
+.card.comic { box-shadow: inset 0 8px 0 var(--orange), 0 5px 0 var(--line); padding-top: 26px; }
+ul, ol { margin: 0 0 12px; padding-left: 1.25em; }
+li { margin-bottom: 4px; }
+.story { background: #fff; border-radius: 22px; padding: 22px; box-shadow: 0 5px 0 var(--line); border-left: 8px solid var(--blue); max-width: 760px; }
+.story .who { color: var(--mut); margin: 0; }
+.letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.letters li { margin: 0; min-width: 40px; height: 40px; padding: 0 8px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--line); font: 800 1.15rem "Baloo 2", sans-serif; }
+.letters li:nth-child(even) { color: var(--green-deep); }
+.letters li:nth-child(odd) { color: var(--blue); }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.steps li { counter-increment: s; background: #fff; border-radius: 22px; padding: 20px 20px 20px 70px; position: relative; box-shadow: 0 5px 0 var(--line); margin: 0; }
+.steps li::before { content: counter(s); position: absolute; left: 18px; top: 18px; width: 38px; height: 38px; border-radius: 50%; background: var(--blue); color: #fff; font: 800 1.2rem/38px "Baloo 2", sans-serif; text-align: center; }
+details { background: #fff; border-radius: 18px; box-shadow: 0 4px 0 var(--line); margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 800; padding: 14px 18px; min-height: 52px; list-style-position: inside; }
+details p { padding: 0 18px 16px; margin: 0; }
+.again { text-align: center; padding: 14px 0 40px; }
+.again p { margin: 12px 0 0; color: var(--mut); }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 760px; margin: 0 auto; }
+.shots figure { margin: 0; text-align: center; }
+.shots .phone { width: 100%; max-width: none; margin: 0 0 12px; }
+.shots figcaption { font-weight: 700; font-size: 1rem; line-height: 1.3; }
+footer { border-top: 2px solid var(--line); padding: 22px 0 40px; color: var(--mut); font-size: 1rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 12px; }
+footer nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+footer p { margin: 0 0 6px; }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 6px; }
+  .cta { width: 100%; }
+  .cta.small { width: auto; }
+  .phones { max-width: 420px; margin: 0 auto; }
+  /* snímky na mobile: rad, ktorý sa posúva do strany, aby boli čitateľné */
+  .shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 12px; max-width: none; }
+  .shots figure { flex: 0 0 190px; scroll-snap-align: center; }
+}
+
+/* Mobil na šírku: hlavné tlačidlo musí byť vidno bez posúvania. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .top { padding: 6px 0; }
+  .hero { padding: 4px 0 24px; gap: 20px; }
+  .hero h1 { font-size: 1.75rem; margin-bottom: 8px; }
+  .lead { font-size: 1.02rem; line-height: 1.4; margin-bottom: 12px; }
+  .hero .cta { min-height: 48px; font-size: 1.2rem; padding: 6px 24px; }
+  .free { margin-top: 10px; font-size: .92rem; }
+}
