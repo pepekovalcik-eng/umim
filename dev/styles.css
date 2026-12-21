@@ -1686,3 +1686,5 @@ html.caps .stat-ask, html.caps .stat-ask *, html.caps #stat-dlg, html.caps #stat
 @media (orientation: landscape) and (max-height: 560px) { .intro-card .intro-hi { min-height: 44px; align-items: center; } }
 @media (prefers-reduced-motion: reduce) { .dmA, .dm-box b, .dm-ok { opacity: 1 !important; } }
 @media (orientation: landscape) and (max-height: 560px) and (max-width: 720px) { .intro-card h1.intro-hi { font-size: 1.12rem; padding-left: 60px; padding-right: 84px; } } /* pozdrav na jeden riadok */
+/* odozva v rohu karty: ikona, nie znak z písma (iPhone ho kreslil maličký) */
+.mfb svg { width: 24px; height: 24px; }

@@ -206,8 +206,8 @@ window.DRUHAK = function (A) {
     });
   }
   function yi(x) { return "íý".indexOf(x) >= 0 ? ["í", "ý"] : ["i", "y"]; }
-  function pick(type, rows) { // [otázka, správne, iné..., prečo]
-    return rows.map(function (r) { return item(type + ":" + r[0] + r[1], type, { k: "pick", text: r[0], opts: r[2], ans: r[1], why: r[3] || "", shuffle: true }, true); });
+  function pick(type, rows) { // [kľúč položky, správne, možnosti, prečo, pokyn, obsah]
+    return rows.map(function (r) { return item(type + ":" + r[0] + r[1], type, { k: "pick", ask: r[4], main: r[5], opts: r[2], ans: r[1], why: r[3] || "", shuffle: true }, true); });
   }
   var ABC = "auto balón cibule dům eskymák fotbal garáž had indián jablko kolo les motor noha okno pes rak sova traktor ulice vlak zebra".split(" ");
   function abeceda() {
@@ -226,9 +226,9 @@ window.DRUHAK = function (A) {
     SYN = [["kluk", "chlapec", "dědeček", "soused"], ["auto", "vůz", "vlak", "garáž"], ["hezký", "pěkný", "velký", "rychlý"], ["dívka", "holka", "teta", "babička"], ["běžet", "utíkat", "sedět", "ležet"], ["mluvit", "povídat", "spát", "psát"], ["maminka", "máma", "sestra", "teta"], ["chytrý", "bystrý", "vysoký", "tichý"]],
     SUP = [["jablko, hruška, švestka", "ovoce", "zelenina", "stromy"], ["pes, kočka, kráva", "zvířata", "ptáci", "hračky"], ["mrkev, okurka, zelí", "zelenina", "ovoce", "pečivo"], ["auto, vlak, tramvaj", "dopravní prostředky", "nářadí", "budovy"], ["kladivo, pila, kleště", "nářadí", "nádobí", "hračky"], ["červená, modrá, zelená", "barvy", "tvary", "čísla"], ["sova, vrána, kos", "ptáci", "ryby", "hmyz"], ["židle, stůl, skříň", "nábytek", "nádobí", "oblečení"], ["tričko, svetr, kalhoty", "oblečení", "nábytek", "obuv"], ["leden, únor, březen", "měsíce", "dny", "hodiny"]];
   function vyznam() {
-    return pick("opak", OPP.map(function (r) { return ["Co je opak slova „" + r[0] + "“?", r[1], r.slice(1), r[0] + " × " + r[1]]; }))
-      .concat(pick("stejne", SYN.map(function (r) { return ["Které slovo znamená totéž co „" + r[0] + "“?", r[1], r.slice(1), r[0] + " = " + r[1]]; })))
-      .concat(pick("skupina", SUP.map(function (r) { return ["Jak se jim říká dohromady? " + r[0], r[1], r.slice(1), r[0] + ": " + r[1]]; })));
+    return pick("opak", OPP.map(function (r) { return ["Co je opak slova „" + r[0] + "“?", r[1], r.slice(1), r[0] + " × " + r[1], "Co je opak?", r[0]]; }))
+      .concat(pick("stejne", SYN.map(function (r) { return ["Které slovo znamená totéž co „" + r[0] + "“?", r[1], r.slice(1), r[0] + " = " + r[1], "Které slovo znamená totéž?", r[0]]; })))
+      .concat(pick("skupina", SUP.map(function (r) { return ["Jak se jim říká dohromady? " + r[0], r[1], r.slice(1), r[0] + ": " + r[1], "Jak se jim říká dohromady?", r[0]]; })));
   }
   var LEN = { a: "á", e: "é", i: "í", o: "ó", u: "ú" }, SHORTOF = { "á": "a", "é": "e", "í": "i", "ó": "o" };
   var DELKA = "tr[á]va 🌿,k[á]va ☕,v[á]za 🏺,ž[á]ba 🐸,kr[á]va 🐄,m[á]k 🌺,k[á]men 🪨,sl[á]ma 🌾,br[á]na ⛩️,h[a]d 🐍,l[a]mpa 💡,m[a]pa 🗺️,t[a]ška 👜,r[a]keta 🚀,b[a]nán 🍌,p[e]s 🐕,l[e]s 🌲,m[e]d 🍯,ř[e]ka 🏞️,ml[é]ko 🥛,l[é]to ☀️,chl[é]b 🍞,c[í]l 🏁,j[í]dlo 🍲,č[í]slo 🔢,kl[í]č 🔑,l[i]ška 🦊,l[i]st 🍃,ž[i]rafa 🦒,s[í]ť 🥅".split(",");
@@ -435,13 +435,14 @@ window.DRUHAK = function (A) {
       return '<p class="g2-q">' + esc(low(x.ask)) + "</p>" + (S.g2show ? '<div class="g2-word long"><span class="mans">' + esc(low(x.ans)) + "</span></div>" : '<button type="button" class="btn ghost g2-say" data-act="g2-reread">↩\uFE0E Přečíst znovu</button>');
     }
     if (x.k === "paper") {
-      if (S.stage === 0) return (x.cue ? '<span class="g2-cue" aria-hidden="true">' + x.cue + "</span>" : "") + '<p class="g2-q">' + esc(low("Poslechni slovo a napiš ho na papír.")) + '</p><button type="button" class="btn ghost g2-say" data-act="g2-say">🔊 Přehrát slovo</button>' + '<button type="button" class="btn link" data-act="g2-peek">' + (S.peek ? esc(x.word) : "Nejde zvuk? Ukázat rodiči") + "</button>";
+      if (S.stage === 0) return (x.cue ? '<span class="g2-cue" aria-hidden="true">' + x.cue + "</span>" : "") + '<p class="g2-q">' + esc(low("Napiš slovo na papír.")) + '</p><button type="button" class="btn ghost g2-say" data-act="g2-say">🔊 Přehrát slovo</button>' + '<button type="button" class="btn link" data-act="g2-peek">' + (S.peek ? esc(x.word) : "Nejde zvuk? Ukázat rodiči") + "</button>";
       return '<p class="g2-ask">Máš to stejně?</p><p class="g2-word" style="--n:' + x.word.length + '"><span>' + esc(low(x.word)) + "</span></p>" + (x.why ? '<p class="g2-why">' + esc(x.why) + "</p>" : "");
     }
     if (x.big) h += '<div class="g2-word g2-big">' + esc(x.big) + " " + boxHtml(x) + "</div>";
     if (x.cue) h += '<span class="g2-cue" aria-hidden="true">' + x.cue + "</span>";
     if (x.text) h += '<p class="g2-q' + (x.k === "num" ? " g2-story" : "") + '">' + esc(low(x.text)) + (x.tail ? " " + boxHtml(x) : "") + "</p>";
     if (x.ask) h += '<p class="g2-ask">' + esc(low(x.ask)) + "</p>";
+    if (x.main) { var on = S.g2show || S.fb === "ok"; h += '<p class="g2-main' + (x.main.indexOf(",") > 0 ? " list" : "") + '">' + esc(low(x.main)) + '</p><div class="g2-slot' + (on ? " on" : "") + '">' + (on ? esc(low(x.ans)) : "") + "</div>"; }
     if (x.show) h += rowsHtml(x.rows);
     if (x.pre != null) h += '<div class="g2-word' + (x.long ? " long" : "") + '" style="--n:' + (x.pre + x.ans + x.post).length + '"><span>' + esc(low(x.pre)) + boxHtml(x) + esc(low(x.post)) + "</span></div>";
     if (x.row) h += '<div class="g2-eq" style="--w:' + x.row.reduce(function (w, v) { return w + 0.24 + (v === null ? 1.65 : String(v).length * 0.62); }, 0).toFixed(2) + '">' + x.row.map(function (v) { return v === null ? boxHtml(x) : "<span>" + v + "</span>"; }).join("") + "</div>";
@@ -456,7 +457,7 @@ window.DRUHAK = function (A) {
       else if (x.rows && x.row) h += large(x.rows) ? (S.g2show ? "" : bigHelp(x)) : rowsHtml(x.rows);
       else if (x.side && !S.g2show) h += '<p class="g2-why">Vlevo je dohromady ' + x.side + ". Vpravo musí být taky " + x.side + ".</p>";
     }
-    if (S.g2show && x.why && !(x.row && x.k === "num" && x.why === x.row.map(function (v) { return v === null ? x.ans : v; }).join(" "))) h += '<p class="g2-why">' + esc(low(x.why)) + "</p>";
+    if (S.g2show && x.why && !x.main && !(x.row && x.k === "num" && x.why === x.row.map(function (v) { return v === null ? x.ans : v; }).join(" "))) h += '<p class="g2-why">' + esc(low(x.why)) + "</p>";
     return h;
   }
   function shuffled(x) { // možnosti sa zamiešajú raz na príklad, i/y a e/ě majú stále miesto
@@ -464,14 +465,17 @@ window.DRUHAK = function (A) {
     if (S.optAt !== S.order || S.optPos !== S.pos) { S.optAt = S.order; S.optPos = S.pos; S.opts = A.shuffle(x.opts.slice()); }
     return S.opts;
   }
+  function padKind(x) { // koľko miesta pod kartou druh úlohy potrebuje, aj keď tam je práve „Dál“
+    return x.inline ? "none" : x.k === "order" || (x.k === "pick" || x.k === "text" && S.stage === 1) && x.opts.some(function (v) { return v.length > 3; }) ? "opts" : x.k === "pick" ? "letters" : x.k === "num" ? "num" : "one";
+  }
   function pad(x) {
     var go = function (act, label) { return '<div class="controls g2-one"><button type="button" class="btn primary" data-act="' + act + '">' + label + "</button></div>"; };
-    if (S.g2show) return go("g2-next", "Dál →");
+    if (S.g2show) return go("g2-next", "Dál " + A.ic().fwd);
     if (x.k === "text" && S.stage === 0) return go("g2-stage", "Přečteno ✓");
     if (x.k === "text" && S.stage === 2) return go("g2-talked", "Hotovo ✓");
     if (x.k === "paper" && S.stage === 0) return go("g2-stage", "Mám napsáno");
     if (x.k === "paper") return '<div class="controls"><button class="ok" data-act="ok" aria-label="Správně">' + A.ic().yes + '</button><button class="nope" data-act="retry" aria-label="Ještě potrénujeme">' + A.ic().no + "</button></div>";
-    if (x.inline) return "";
+    if (x.inline) return '<div class="controls g2-one"></div>';
     if (x.k === "order") {
       var sel = S.sel || [];
       return '<div class="controls g2-opts">' + shuffledOrder(x).map(function (o) { return '<button type="button" class="mkey" data-act="g2-ord" data-v="' + esc(o) + '"' + (sel.indexOf(o) >= 0 ? " disabled" : "") + ">" + esc(low(o)) + "</button>"; }).join("") + "</div>";
@@ -493,6 +497,7 @@ window.DRUHAK = function (A) {
   function speakRow(r) { return r.map(function (v) { return v === null ? "kolik" : { "+": "plus", "−": "mínus", "·": "krát", ":": "děleno", "=": "je" }[v] || v; }).join(" "); }
   function say(x) {
     if (x.k === "paper") return x.word;
+    if (x.main) return x.ask + " " + x.main;
     if (x.text && x.k !== "text") return x.text;
     if (x.k === "text") return S.stage === 2 ? x.talk : S.stage ? x.ask : "";
     if (x.long && !x.raw && !S.g2show) return x.pre + ", " + x.post; // spojku neprezradí
@@ -508,7 +513,7 @@ window.DRUHAK = function (A) {
     A.app.innerHTML =
       '<div class="topbar"><button class="icon-btn" data-act="map" aria-label="Zpět">' + A.ic().back + "</button><h1>" + A.rideTitle(A.level()) + '</h1><span class="count"></span></div>' +
       '<div class="rail" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + d + '" aria-label="' + d + " / " + n + '"><div class="track"><div class="fill" style="width:' + pct + '%"></div></div><span class="loco" style="left:calc(22px + (100% - 44px) * ' + pct / 100 + ')">' + A.vehicle() + "</span></div>" +
-      '<section class="card mcard g2card' + (x.raw || lv.raw ? " raw" : "") + '"><div class="mhead"><div class="eyebrow">' + esc(A.t("of", { kind: A.t("kinds")[lv.kind] || "", a: A.shownNo(), b: n })) + '</div><span class="mfb-slot" id="mfb" aria-live="polite">' + A.fbHtml() + "</span></div>" +
+      '<section class="card mcard g2card' + (x.raw || lv.raw ? " raw" : "") + " g2-" + S.mod + '" data-pad="' + padKind(x) + '"><div class="mhead"><div class="eyebrow">' + esc(A.t("of", { kind: A.t("kinds")[lv.kind] || "", a: A.shownNo(), b: n })) + '</div><span class="mfb-slot" id="mfb" aria-live="polite">' + A.fbHtml() + "</span></div>" +
       '<div class="g2-body" id="word">' + body(x) + "</div>" +
       '<p class="hint mhint">' + (sound ? '<button class="chip-btn" data-act="g2-say" aria-label="Poslechni">🔊</button> ' : "") + "<span>" + esc(hint) + "</span></p></section>" + (x.raw || lv.raw ? pad(x).replace('class="controls', 'class="raw controls') : pad(x)) +
       '<div class="grid">' + S.order.map(function (_, i) { var c = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : ""; return '<button class="' + c + '" data-act="jump" data-i="' + i + '"' + (c === "cur" ? ' data-v="' + A.vehicle() + '"' : "") + ">" + (i + 1) + "</button>"; }).join("") + "</div>" +
@@ -523,7 +528,7 @@ window.DRUHAK = function (A) {
     if (x.k !== "num") return x.k === "order" ? "Které je v abecedě dřív?" : "";
     v = +v;
     if (x.trap === v && x.type === "vaha2") return "Vpravo je ještě něco. Obě strany mají mít stejně.";
-    if (x.trap === v && x.type === "zacatek") return "Na začátku toho bylo víc. Něco ubylo a tohle zůstalo.";
+    if (x.trap === v && x.type === "zacatek") return "Na začátku bylo víc. Něco ubylo.";
     if (x.trap === v && x.type === "slozit") return "Desítky píšeme vlevo, jednotky vpravo.";
     if (x.trap === v) return "Kolik jsou ty desítky dohromady?";
     if (x.add === v && v !== x.ans) return "To je plus. Krát znamená stejné řady.";

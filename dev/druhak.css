@@ -121,7 +121,7 @@
   .g2-word.long { font-size: 1.6rem; }
   .g2-eq { font-size: clamp(1.4rem, min(calc((100vw - 320px) / var(--w, 6)), 15vh), 3.4rem); }
   .g2-line { width: min(100%, 330px); }
-  .g2-rows { --h: 78px; }
+  .g2-rows { --h: 70px; }
   .g2-text { font-size: 1.15rem; line-height: 1.45; max-width: 60ch; }
   .g2-q { font-size: 1.15rem; max-width: 48ch; }
   .view-play .controls.g2-num { grid-row: 3 / 5; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; }
@@ -135,3 +135,120 @@
 @media (max-width: 360px) { .station:not(.compact) .title { padding-right: 40px; } }
 #app.view-map .topbar h1 { font-size: min(2rem, 6.3vw); white-space: nowrap; }
 .station.compact.empty { padding-right: 10px; }
+
+/* typografia 2. ročníka: pokyn (.g2-ask) < dôvod (.g2-why) < obsah (.g2-main, .g2-q, .g2-story, .g2-text) */
+.g2-ask { font-size: 1.15rem; line-height: 1.2; text-wrap: balance; }
+.g2card .mhint { font-size: 1.1rem; }
+.g2-why { font-size: 1.25rem; line-height: 1.25; }
+.g2-q { font-size: 1.9rem; line-height: 1.25; }
+.g2-story { font-size: 1.6rem; line-height: 1.3; font-weight: 700; }
+.g2-text { font-size: 1.45rem; line-height: 1.5; }
+.g2-title { font-size: 1.8rem; }
+.g2-word.long { font-size: clamp(1.75rem, 8vw, 2.6rem); }
+.g2-main { margin: auto 0; font-family: var(--font-display); font-weight: 800; font-size: 3.2rem; line-height: 1.15; text-wrap: balance; }
+.g2-main.list { font-size: 2.2rem; }
+.g2-slot { flex: none; box-sizing: border-box; width: min(100%, 320px); height: 60px; display: grid; place-items: center; border: 3px dashed var(--line); border-radius: 16px; font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; line-height: 1; white-space: nowrap; color: var(--green); }
+.g2-slot.on { border-style: solid; border-color: var(--green); background: #e3f4ea; }
+.g2-sent button { font-size: 1.8rem; line-height: 1.1; }
+.g2-slots { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g2-slots span { min-width: 0; padding: 6px 2px; font-size: min(1.5rem, 5.2vw); }
+html.caps .g2-slots span { font-size: min(1.25rem, 4.3vw); }
+.controls.g2-opts button { min-height: 60px; font-size: 1.6rem; line-height: 1.1; }
+.controls.g2-one svg { width: 30px; height: 30px; }
+#app .g2card .mfb.no { font-size: .95rem; white-space: nowrap; padding: 8px 12px; }
+@media (orientation: portrait) {
+  /* tieň karty má 6 bodov, preto 14: medzi kartou a tlačidlom ostane vidieť 8 */
+  .g2card + .controls { margin-top: 4px; margin-bottom: 4px; align-content: start; }
+  /* miesto pre tlačidlá je rovnaké pred odpoveďou aj pri „Dál“, mriežka pod nimi sa nehýbe */
+  .g2card[data-pad="opts"] + .controls { min-height: 200px; }
+  .g2card[data-pad="num"] + .controls { min-height: 124px; }
+  .g2card[data-pad="letters"] + .controls { min-height: 84px; }
+  .g2card[data-pad="none"] + .controls { min-height: 72px; }
+}
+.g2card:has(.g2-text) .mhint { display: none; } /* pri čítaní príbehu je riadok nápovedy vždy prázdny */
+@media (max-height: 780px) and (orientation: portrait) {
+  #app.view-play:has(.g2card) { padding-top: 8px; gap: 8px; }
+  .view-play:has(.g2card) .rail { margin: 0; }
+  .g2-body { height: clamp(218px, calc(100svh - 442px), 300px); gap: 6px; }
+  .g2card.g2-math .g2-body { height: clamp(264px, calc(100svh - 400px), 300px); }
+  .g2card + .controls { margin-top: 6px; }
+  .g2-ask { font-size: 1.05rem; } .g2card .mhint { font-size: 1rem; }
+  .g2-why { font-size: 1.12rem; line-height: 1.2; }
+  .g2-body:has([data-act="g2-peek"]) .g2-q { font-size: 1.35rem; }
+  .g2-q { font-size: 1.8rem; line-height: 1.2; }
+  .g2-story { font-size: 1.35rem; line-height: 1.25; }
+  .g2-text { font-size: 1.35rem; line-height: 1.5; }
+  .g2-title { font-size: 1.6rem; }
+  .g2-word.long { font-size: clamp(1.65rem, 8.4vw, 2rem); }
+  .g2-main { font-size: 2.8rem; line-height: 1.1; }
+  .g2-main.list { font-size: 1.9rem; }
+  .g2-slot { height: 50px; font-size: 1.6rem; }
+  .g2-sent button { font-size: 1.6rem; min-height: 48px; }
+  .controls.g2-num button { min-height: 50px; }
+  .g2-letters .mkey { min-height: 76px; }
+  .controls.g2-opts { gap: 8px; }
+  .controls.g2-opts button { min-height: 50px; font-size: 1.45rem; padding: 2px 8px; }
+  .g2card[data-pad="opts"] + .controls { min-height: 166px; }
+  .g2card[data-pad="num"] + .controls { min-height: 108px; }
+  .g2card[data-pad="letters"] + .controls { min-height: 76px; }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .view-play:has(.g2card) .topbar .icon-btn { width: 44px; height: 44px; }
+  .view-play:has(.g2card) .rail { height: 38px; } .view-play:has(.g2card) .rail .loco { font-size: 1.7rem; }
+  .g2-body { height: 180px; }
+  .g2card.g2-math .g2-body { height: 226px; }
+  .g2-body:has(.g2-text) { min-height: 180px; }
+  .controls.g2-opts { grid-template-columns: 1fr; gap: 8px; }
+  .controls.g2-opts button { min-height: 48px; font-size: 1.4rem; padding: 2px 8px; }
+  .g2card[data-pad="opts"] + .controls { min-height: 160px; }
+  .g2-say { min-height: 48px; }
+}
+@media (max-height: 570px) and (orientation: portrait) { /* najmenší telefón: tri odpovede pod sebou bez posúvania */
+  .g2card { padding: 6px 14px 4px; }
+  .g2-body, .g2-body:has(.g2-text) { height: 160px; min-height: 160px; }
+  .g2-body:has(.g2-text) { height: auto; }
+  .g2card.g2-math .g2-body { height: 204px; }
+  .g2card + .controls { margin-bottom: 0; }
+  .controls.g2-opts { gap: 6px; } .controls.g2-opts button { min-height: 46px; }
+  .g2card[data-pad="opts"] + .controls { min-height: 150px; }
+  .g2-cue:has(~ .g2-say) { display: none; }
+  .g2-sent { gap: 6px; } .g2-sent button { min-height: 44px; }
+  .g2-main { font-size: 2.5rem; } .g2-main.list { font-size: 1.75rem; }
+  .g2-slot { height: 46px; }
+  .g2-cue { font-size: 1.7rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .g2-ask { font-size: 1.2rem; }
+  .g2-why { font-size: 1.2rem; max-width: 48ch; }
+  .g2-q { font-size: 1.8rem; }
+  .g2-story { font-size: 1.5rem; }
+  .g2-text { font-size: 1.3rem; line-height: 1.4; max-width: none; } .g2-title { margin: 0; font-size: 1.5rem; }
+  .g2-say { min-height: 48px; }
+  .g2-word.long { font-size: 2rem; }
+  .g2-main { font-size: 3.2rem; } .g2-main.list { font-size: 2.3rem; }
+  .g2-slot { height: 56px; }
+  .g2-sent button { font-size: 1.8rem; }
+  .view-play .controls.g2-opts button { font-size: 1.45rem; }
+  .view-play .controls.g2-one:empty { display: none; }
+  .view-play:has(.g2-sent) .g2card { grid-column: 1; } /* „Dál“ po chybe karte neprekryje roh */
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 740px) {
+  .g2-story { font-size: 1.25rem; line-height: 1.25; }
+  .g2-cue { font-size: 1.8rem; }
+  .g2card .g2-body { gap: 6px; }
+}
+/* VEĽKÉ písmo je asi o pätinu širšie: o stupeň menšie len tam, kde by text pribudol o riadok */
+html.caps .g2card .mhint { font-size: .95rem; }
+html.caps .g2card [data-act="g2-peek"] { font-size: .85rem; }
+@media (orientation: portrait) and (max-height: 780px) {
+  html.caps .g2-story { font-size: 1.2rem; }
+  html.caps .g2-text { font-size: 1.2rem; }
+  html.caps .g2-sent button { font-size: 1.4rem; padding: 4px 9px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  html.caps .g2-story { font-size: 1.35rem; } html.caps .g2-text { font-size: 1.2rem; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 740px) { html.caps .g2-story { font-size: 1.05rem; line-height: 1.2; } }
+html.caps .g2-slot { font-size: 1.4rem; }
+@media (max-width: 330px) { html.caps .g2card .mhint { font-size: .85rem; } }
+@media (orientation: portrait) and (max-height: 570px) { html.caps .g2-why { font-size: 1rem; } html.caps .g2-q:not(.g2-story) { font-size: 1.6rem; } }

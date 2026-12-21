@@ -2524,7 +2524,7 @@
     return String(q.ans);
   }
   function fbHtml() {
-    return S.fb === "ok" ? '<span class="mfb ok" aria-hidden="true">✓</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : S.fb === "x" ? '<span class="mfb x" aria-hidden="true">✕</span>' : "";
+    return S.fb === "ok" ? '<span class="mfb ok" aria-hidden="true">' + IC.yes + '</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : S.fb === "x" ? '<span class="mfb x" aria-hidden="true">' + IC.no + '</span>' : "";
   }
   function renderMathPlay() {
     var lv = L().levels[S.level], n = S.order.length, item = S.order[S.pos], meta = item[2] || {};
