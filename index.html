@@ -24,10 +24,10 @@
     if (h === "#hrat" && !saved) addEventListener("hashchange", function () { if (!location.hash && !known()) location.reload(); });
   }
   else addEventListener("hashchange", function () { if (location.hash === "#hrat") location.reload(); });
-  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=36ae64a0">' : '<link rel="stylesheet" href="stranky.css?v=2371c866">');
+  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=36ae64a0">' : '<link rel="stylesheet" href="stranky.css?v=1f86df8d">');
 })();
 </script>
-<noscript><link rel="stylesheet" href="stranky.css?v=2371c866"></noscript>
+<noscript><link rel="stylesheet" href="stranky.css?v=1f86df8d"></noscript>
 <style>html.hraje #vstup, html:not(.hraje) #fx, html:not(.hraje) #app { display: none; }</style>
 <link rel="canonical" href="https://skolajede.cz/">
 <meta property="og:type" content="website">
@@ -56,7 +56,7 @@
     <h1>Úkoly pro prvňáky, které děti <em>baví</em></h1>
     <p class="lead">Domácí procvičování na pár minut denně. Podle učebnic Školák Pepa a Matýskova matematika.</p>
     <p class="chips"><a class="read" href="#cteni">Čtení</a><a class="math" href="#pocitani">Počítání</a><a class="comic" href="#komiksy">Komiksy</a></p>
-    <a class="cta" href="./#hrat" data-umami-event="vstup-otevrit" data-umami-event-stranka="uvod" data-umami-event-kde="uvod">Začít</a>
+    <a class="cta" href="./#hrat" data-stranka="uvod" data-kde="uvod">Začít</a>
     <p class="free">Celé je to zdarma, aby se děti mohly učit. Bez registrace a bez nutnosti instalovat aplikaci.</p>
   </div>
   <div class="phones">
@@ -155,7 +155,7 @@
 </section>
 
 <div class="again">
-  <a class="cta" href="./#hrat" data-umami-event="vstup-otevrit" data-umami-event-stranka="uvod" data-umami-event-kde="dole">Začít</a>
+  <a class="cta" href="./#hrat" data-stranka="uvod" data-kde="dole">Začít</a>
   <p>Bez registrace a bez instalace.</p>
 </div>
 </main>
@@ -270,6 +270,6 @@
   </form>
 </dialog>
 
-<script>document.write(HRAJE ? '<script src="content.js?v=1de173f1"><\/script><script src="slovnik/cs.js?v=f5d581f1"><\/script><script src="prenos.js?v=daa5cb65"><\/script><script src="app.js?v=b2fea8f7"><\/script><script src="analytika.js?v=b6302ae4"><\/script><script src="ucet.js?v=c340ea02"><\/script>' : '<script src="stranky.js?v=eb3972bc"><\/script>');</script>
+<script>document.write(HRAJE ? '<script src="content.js?v=1de173f1"><\/script><script src="slovnik/cs.js?v=f5d581f1"><\/script><script src="prenos.js?v=daa5cb65"><\/script><script src="app.js?v=dd49087d"><\/script><script src="analytika.js?v=780dd681"><\/script><script src="ucet.js?v=c340ea02"><\/script>' : '<script src="stranky.js?v=bc2bdb1e"><\/script>');</script>
 </body>
 </html>

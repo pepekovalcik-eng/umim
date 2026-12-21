@@ -13,6 +13,7 @@ a { color: var(--blue-deep); }
 .brand em { font-style: normal; color: var(--blue); }
 .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px 28px; border-radius: 999px; background: var(--green); color: #fff; font-weight: 800; font-size: 1.3rem; line-height: 1.15; text-decoration: none; box-shadow: 0 5px 0 var(--green-deep); text-align: center; }
 .hero .cta, .again .cta { min-width: 220px; }
+.cta[aria-busy] { opacity: .7; }
 .cta:hover { filter: brightness(1.07); }
 .cta:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-deep); }
 .cta:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }

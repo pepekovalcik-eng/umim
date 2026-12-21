@@ -376,6 +376,7 @@
   // iPhone občas zvuk „uspí“ (zamknutie, hovor, iná appka, dlhé ticho) a stav ostane prerušený.
   // Pri každom ťuknutí ho preto zobudíme; keď sa nezobudí, vytvoríme zvuk nanovo, aby netrebalo obnoviť stránku.
   function newAudio() {
+    if (window.ZVUK) { actx = window.ZVUK; window.ZVUK = null; tapped = true; setupAudio(actx); return; } // odomknutý ťuknutím na „Začít“ (web/stranky.js)
     try { if (actx && actx.state !== "closed") actx.close(); } catch (e) { /* nic */ }
     // iPhone: zvuk appky hrá aj pri stlmenom zvonení (vypína sa v nastaveniach appky)
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* nic */ }
@@ -1954,10 +1955,10 @@
       '</span><span class="ia-arr">→</span><span class="ia-st">' + st + '</span><span class="ia-arr">→</span><span class="ia-gift">🎁</span></div>';
   }
   // Kto prišiel z úvodnej stránky webu cez „Začít“, 1. kartu nevidí: opakovala by, čo práve čítal (rodič 21. 12. 2026).
-  // Z Průvodce, na /dev/ a v artifacte (bez úvodnej stránky) sú všetky 4.
+  // Z Průvodce, na /dev/ a v artifacte sú všetky 4: 1. karta je bez zvuku a ten sa odomkne až ťuknutím.
   function introCards() {
     var c = L().ui.intro.cards;
-    return window.HRAJE && location.hash === "#hrat" && S.introFrom !== "home" ? c.slice(1) : c;
+    return window.ZACATEK && S.introFrom !== "home" ? c.slice(1) : c;
   }
   function renderIntro() {
     var I = L().ui.intro, cards = introCards(), n = cards.length;

@@ -55,13 +55,14 @@
   }
   window.STATISTIKY = { choice: choice, set: set };
 
-  var s = document.createElement("script");
-  s.defer = true; s.src = "https://cloud.umami.is/script.js";
+  // Po „Začít“ na úvodnej stránke už Umami beží (stranky.js), druhýkrát sa nenačíta.
+  var had = document.querySelector('script[src="https://cloud.umami.is/script.js"]'), s = had || document.createElement("script");
+  s.defer = true; if (!had) s.src = "https://cloud.umami.is/script.js";
   s.setAttribute("data-website-id", UMAMI_ID);
   if (myId()) s.setAttribute("data-distinct-id", myId());
   if (/^\/dev\//.test(location.pathname)) s.setAttribute("data-tag", "dev");
   s.onload = function () { var q = queue; queue = []; q.forEach(send); };
-  document.head.appendChild(s);
+  if (!had) document.head.appendChild(s);
 
   // ---------- otázka a nastavenie ----------
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
