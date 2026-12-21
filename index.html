@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Škola jede! Úkoly pro prvňáky, které děti baví: čtení a počítání</title>
+<title>Úkoly pro prvňáky a 1. třídu: čtení a počítání | Škola jede!</title>
 <meta name="apple-mobile-web-app-title" content="Škola jede!">
-<meta name="description" content="Procvičování pro prvňáky zdarma: čtení a počítání do 10 podle učebnic Školák Pepa a Matýskova matematika. Krátké úkoly, které děti baví: trasa, oslavy, nálepky a komiksy. Bez registrace a bez reklam.">
+<meta name="description" content="Procvičování učiva 1. třídy zdarma: čtení, slabiky a počítání do 10 podle učebnic Školák Pepa a Matýskova matematika. Krátké úkoly, které děti baví. Bez registrace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
 <script>
@@ -24,10 +24,10 @@
     if (h === "#hrat" && !saved) addEventListener("hashchange", function () { if (!location.hash && !known()) location.reload(); });
   }
   else addEventListener("hashchange", function () { if (location.hash === "#hrat") location.reload(); });
-  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=36ae64a0">' : '<link rel="stylesheet" href="stranky.css?v=1f86df8d">');
+  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=36ae64a0">' : '<link rel="stylesheet" href="stranky.css?v=43fbcc87">');
 })();
 </script>
-<noscript><link rel="stylesheet" href="stranky.css?v=1f86df8d"></noscript>
+<noscript><link rel="stylesheet" href="stranky.css?v=43fbcc87"></noscript>
 <style>html.hraje #vstup, html:not(.hraje) #fx, html:not(.hraje) #app { display: none; }</style>
 <link rel="canonical" href="https://skolajede.cz/">
 <meta name="seznam-wmt" content="yAVi61LEiWouNw9mhfYaflx1dR0Gx0Yq">
@@ -41,7 +41,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Škola jede!","url":"https://skolajede.cz/","description":"Domácí procvičování čtení a počítání pro prvňáky podle učebnic Školák Pepa a Matýskova matematika.","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":["cs","sk"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CZK"},"audience":{"@type":"EducationalAudience","educationalRole":"student"},"image":"https://skolajede.cz/nahled.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Škola jede!","url":"https://skolajede.cz/","description":"Domácí procvičování čtení a počítání pro 1. třídu podle učebnic Školák Pepa a Matýskova matematika.","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":["cs","sk"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CZK"},"audience":{"@type":"EducationalAudience","educationalRole":"student"},"image":"https://skolajede.cz/nahled.png"}</script>
 </head>
 <body>
 <div id="vstup">
@@ -55,7 +55,7 @@
 <div class="hero">
   <div>
     <h1>Úkoly pro prvňáky, které děti <em>baví</em></h1>
-    <p class="lead">Domácí procvičování na pár minut denně. Podle učebnic Školák Pepa a Matýskova matematika.</p>
+    <p class="lead">Domácí procvičování čtení a počítání pro 1. třídu, na pár minut denně. Podle učebnic Školák Pepa a Matýskova matematika.</p>
     <p class="chips"><a class="read" href="#cteni">Čtení</a><a class="math" href="#pocitani">Počítání</a><a class="comic" href="#komiksy">Komiksy</a></p>
     <a class="cta" href="./#hrat" data-stranka="uvod" data-kde="uvod">Začít</a>
     <p class="free">Celé je to zdarma, aby se děti mohly učit. Bez registrace a bez nutnosti instalovat aplikaci.</p>
@@ -75,7 +75,7 @@
 </section>
 
 <section>
-  <h2>Co se procvičuje</h2>
+  <h2>Co se z učiva 1. třídy procvičuje</h2>
   <div class="cards">
     <div class="card read" id="cteni">
       <h3>Čtení</h3>
@@ -87,6 +87,7 @@
         <li>delší slova, shluky souhlásek, měkké slabiky</li>
         <li>krátké věty</li>
       </ul>
+      <p><a href="cteni-slabik">Čtení slabik</a></p>
       <p><a href="skolak-pepa">Čtení podle učebnice Školák Pepa</a></p>
     </div>
     <div class="card math" id="pocitani">
@@ -106,6 +107,7 @@
       <img class="cover" loading="lazy" src="komiks/nahled/zlaty-klic-obalka.webp" width="400" height="312" alt="Obálka komiksu Kurýr Adam a zlatý klíč">
       <p>Osm krátkých příběhů s misí a dobrým koncem. Rodič čte bubliny, dítě velká slova.</p>
       <p>Každý komiks jde stáhnout jako PDF a vytisknout.</p>
+      <p><a href="komiksy-pro-prvni-cteni">Komiksy pro první čtení</a></p>
     </div>
   </div>
 </section>
@@ -150,7 +152,8 @@
 <section>
   <h2>Časté otázky</h2>
   <details><summary>Musím se registrovat?</summary><p>Ne. Postup se ukládá v prohlížeči vašeho zařízení. Kdo chce mít postup i na jiném zařízení, může si ho uložit e-mailem, bez hesla.</p></details>
-  <details><summary>Pro jak staré děti to je?</summary><p>Pro prvňáky a pro předškoláky, kteří začínají číst a počítat do 10.</p></details>
+  <details><summary>Pro jak staré děti to je?</summary><p>Pro děti v 1. třídě a pro předškoláky, kteří začínají číst a počítat do 10.</p></details>
+  <details><summary>Je tu celé učivo 1. třídy?</summary><p>Ne. Procvičuje se čtení velkých tiskacích písmen, slabik, slov a krátkých vět a počítání do 10. Psaní a počítání do 20 tu zatím nejsou.</p></details>
   <details><summary>Jak dlouho denně?</summary><p>Stačí jedna až dvě jízdy denně. Krátce a pravidelně je lepší než dlouho a jednou za týden.</p></details>
   <details><summary>Máme ve škole jinou učebnici. Dá se to použít?</summary><p>Dá se to použít, jen bez nastavení písmen: jejich pořadí je podle učebnice Školák Pepa. Když písmeno nenastavíte, dítě čte slova ze všech písmen, velkými tiskacími. Počítání do 10 funguje s každou učebnicí.</p></details>
 </section>
@@ -164,6 +167,8 @@
 <footer>
   <nav aria-label="Další stránky">
     <a href="./#hrat">Otevřít appku</a>
+    <a href="cteni-slabik">Čtení slabik</a>
+    <a href="komiksy-pro-prvni-cteni">Komiksy</a>
     <a href="skolak-pepa">Čtení podle Školáka Pepy</a>
     <a href="matyskova-matematika">Počítání podle Matýska</a>
     <a href="zasady.html">Ochrana údajů</a>

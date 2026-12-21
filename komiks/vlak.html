@@ -388,5 +388,13 @@ addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(at()+1);if(e.key==='
 sync();
 }
 </script>
+<style>.dalsi{display:inline-flex;align-items:center;min-height:48px;margin-top:8px;padding:2px 22px;border-radius:999px;background:#c2520f;color:#fff;font-weight:800;font-size:19px;text-decoration:none}.dalsi:focus-visible{outline:4px solid var(--ink);outline-offset:3px}@media print{.dalsi{display:none}}</style>
+<script>
+if (window.top === window) {
+  var konec = document.querySelector("#book > :last-child .cover p:last-of-type"), dalsi = document.createElement("a");
+  dalsi.className = "dalsi"; dalsi.href = "/komiksy-pro-prvni-cteni"; dalsi.textContent = "Další komiksy";
+  if (konec) { konec.appendChild(document.createElement("br")); konec.appendChild(dalsi); }
+}
+</script>
 </body>
 </html>
