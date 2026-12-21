@@ -22,7 +22,8 @@ window.DRUHAK = function (A) {
     ["6+, 5+ a 14−, 15−", "6 + 8, 15 − 7"], ["Celé do 20", "3 + 9, 17 − 8"], ["Celé desítky", "30 + 40"], ["Do 100 bez přechodu", "34 + 5, 34 + 20"],
     ["Do 100 s přechodem", "27 + 9, 35 − 7"], ["Dvě dvojciferná čísla", "43 + 28"]];
   var TABLES = [2, 3, 4, 5, 10, 6, 7, 8, 9];
-  function cfg() { var g = store.g2 || (store.g2 = {}); if (!(g.step >= 1 && g.step <= STEPS.length)) g.step = 1; if (!Array.isArray(g.times)) g.times = []; if (!(g.spell >= 1 && g.spell <= SPELL.length)) g.spell = 1; return g; }
+  var OPEN_ALL = true; // DOČASNE (rodič 21. 12. 2026, na prezretie): raz odomkne všetko, pôvodné nastavenie je v g2.before
+  function cfg() { var g = store.g2 || (store.g2 = {}); if (OPEN_ALL && !g.all) { g.before = { step: g.step || 1, times: g.times || [], spell: g.spell || 1 }; g.step = STEPS.length; g.times = TABLES.slice(); g.spell = SPELL.length; g.all = 1; } if (!(g.step >= 1 && g.step <= STEPS.length)) g.step = 1; if (!Array.isArray(g.times)) g.times = []; if (!(g.spell >= 1 && g.spell <= SPELL.length)) g.spell = 1; return g; }
   function tables() { var g = cfg(); return TABLES.filter(function (n) { return g.times.indexOf(n) >= 0; }); }
 
   function item(key, type, q2, focus, pic) { q2.type = type; return [key, pic || null, { temy: ["zaklad"], narocnost: focus ? 2 : 1, type: type, focus: focus !== false, q2: q2 }]; }
