@@ -133,3 +133,5 @@
   .view-play:has(.g2-sent) .g2card { grid-column: 1 / -1; }
 }
 @media (max-width: 360px) { .station:not(.compact) .title { padding-right: 40px; } }
+#app.view-map .topbar h1 { font-size: min(2rem, 6.3vw); white-space: nowrap; }
+.station.compact.empty { padding-right: 10px; }

@@ -432,7 +432,7 @@ window.DRUHAK = function (A) {
     if (x.k === "text") {
       if (S.stage === 0) return '<h2 class="g2-title">' + esc(low(x.title)) + '</h2><p class="g2-text">' + esc(low(x.text)) + "</p>";
       if (S.stage === 2) return '<p class="g2-ask">Na povídání</p><p class="g2-q">' + esc(low(x.talk)) + "</p>";
-      return '<p class="g2-q">' + esc(low(x.ask)) + "</p>" + (S.g2show ? '<div class="g2-word long"><span class="mans">' + esc(low(x.ans)) + "</span></div>" : '<button type="button" class="btn ghost g2-say" data-act="g2-reread">↩ Přečíst znovu</button>');
+      return '<p class="g2-q">' + esc(low(x.ask)) + "</p>" + (S.g2show ? '<div class="g2-word long"><span class="mans">' + esc(low(x.ans)) + "</span></div>" : '<button type="button" class="btn ghost g2-say" data-act="g2-reread">↩\uFE0E Přečíst znovu</button>');
     }
     if (x.k === "paper") {
       if (S.stage === 0) return (x.cue ? '<span class="g2-cue" aria-hidden="true">' + x.cue + "</span>" : "") + '<p class="g2-q">' + esc(low("Poslechni slovo a napiš ho na papír.")) + '</p><button type="button" class="btn ghost g2-say" data-act="g2-say">🔊 Přehrát slovo</button>' + '<button type="button" class="btn link" data-act="g2-peek">' + (S.peek ? esc(x.word) : "Nejde zvuk? Ukázat rodiči") + "</button>";

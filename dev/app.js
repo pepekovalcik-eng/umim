@@ -2218,7 +2218,7 @@
     // rodič 20. 12. 2026: keď je niekde rozjetá jazda, hore je nenápadné tlačidlo späť k nej
     levels.some(function (lv, i) {
       var h = openRide(lv.id); if (!h) return false;
-      go = '<button class="btn back-ride" data-act="open" data-i="' + i + '">↩ ' + esc(t("backRide", { x: (i + 1) + ". " + lv.title, a: h.a, b: h.b })) + "</button>";
+      go = '<button class="btn back-ride" data-act="open" data-i="' + i + '">↩\uFE0E ' + esc(t("backRide", { x: (i + 1) + ". " + lv.title, a: h.a, b: h.b })) + "</button>";
       return true;
     });
     var pr = pair(), li = pr ? pr.n : -1, fi = pr ? pr.f : -1, hint = "";
@@ -2244,7 +2244,7 @@
         if (lv.make && empty) {
           if (levels.slice(0, i).some(function (x) { return x.make && levelInfo(x).state === "empty"; })) return "";
           var later = levels.filter(function (x) { return levelInfo(x).state === "empty"; }).length - 1;
-          if (later) label += " · a další: " + later;
+          if (later) label += " · +" + later;
         }
         var tag = label && !done1 ? '<span class="tag st-' + f.state + '">' + esc(label) + "</span>" : "";
         var dots = empty ? "" : '<span class="wins" aria-label="' + esc(t("winsAria", { a: f.wins, b: KNOWN_DAYS })) + '">' +
