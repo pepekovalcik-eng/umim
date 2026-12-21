@@ -3,12 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Škola jede! Procvičování pro prvňáky: čtení a počítání</title>
+<title>Škola jede! Úkoly pro prvňáky, které děti baví: čtení a počítání</title>
 <meta name="apple-mobile-web-app-title" content="Škola jede!">
 <meta name="description" content="Procvičování pro prvňáky zdarma: čtení a počítání do 10 podle učebnic Školák Pepa a Matýskova matematika. Krátké úkoly, které děti baví: trasa, oslavy, nálepky a komiksy. Bez registrace a bez reklam.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=36ae64a0">
+<script>
+(function () {
+  // Appka si stav uloží hneď pri otvorení, preto sa ráta až uložené meno alebo nejaká jazda.
+  function has(k) {
+    try { var s = JSON.parse(localStorage.getItem(k) || "null"); return !!s && !!(s.name || Object.keys(s.mem || {}).length || /\["|\[\d/.test(JSON.stringify([s.days, s.log, s.progress]))); } catch (e) { return false; }
+  }
+  function known() { return has("vlacek-v1") || has("skolajede-dev"); }
+  var h = location.hash, saved = known();
+  window.HRAJE = saved || h === "#hrat" || h.indexOf("#prenos=") === 0 || /[?&]oobCode=/.test(location.search);
+  if (saved && h === "#hrat") try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* nic */ }
+  if (HRAJE) {
+    document.documentElement.className = "hraje";
+    // Späť z úvodných kariet: kto ešte nezačal, vráti sa na úvodnú stránku.
+    if (h === "#hrat" && !saved) addEventListener("hashchange", function () { if (!location.hash && !known()) location.reload(); });
+  }
+  else addEventListener("hashchange", function () { if (location.hash === "#hrat") location.reload(); });
+  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=36ae64a0">' : '<link rel="stylesheet" href="stranky.css?v=35445583">');
+})();
+</script>
+<noscript><link rel="stylesheet" href="stranky.css?v=35445583"></noscript>
+<style>html.hraje #vstup, html:not(.hraje) #fx, html:not(.hraje) #app { display: none; }</style>
 <link rel="canonical" href="https://skolajede.cz/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="cs_CZ">
@@ -23,13 +43,140 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Škola jede!","url":"https://skolajede.cz/","description":"Domácí procvičování čtení a počítání pro prvňáky podle učebnic Školák Pepa a Matýskova matematika.","applicationCategory":"EducationalApplication","operatingSystem":"Web","inLanguage":["cs","sk"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"CZK"},"audience":{"@type":"EducationalAudience","educationalRole":"student"},"image":"https://skolajede.cz/nahled.png"}</script>
 </head>
 <body>
+<div id="vstup">
+<!-- Úvodná stránka hlavnej adresy pre nového návštevníka (rodič 21. 12. 2026). tools/web.py ju vloží do index.html. -->
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./">Škola <em>jede!</em></a>
+  <a class="cta small" href="./#hrat" data-umami-event="vstup-otevrit" data-umami-event-stranka="uvod" data-umami-event-kde="nahore">Otevřít appku</a>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <h1>Úkoly pro prvňáky, které děti <em>baví</em></h1>
+    <p class="lead">Domácí procvičování na pár minut denně. Podle učebnic Školák Pepa a Matýskova matematika.</p>
+    <p class="chips"><a class="read" href="#cteni">Čtení</a><a class="math" href="#pocitani">Počítání</a><a class="comic" href="#komiksy">Komiksy</a></p>
+    <a class="cta" href="./#hrat" data-umami-event="vstup-otevrit" data-umami-event-stranka="uvod" data-umami-event-kde="uvod">Začít</a>
+    <p class="free">Celé je to zdarma, aby se děti mohly učit. Bez registrace a bez nutnosti instalovat aplikaci.</p>
+  </div>
+  <div class="phones">
+    <div class="phone"><img src="snimky/cteni.webp" width="600" height="1299" alt="Čtení v appce: slovo LU-PA rozdělené na dvě barevné slabiky, pod ním velká tlačítka ✓ a ✕"></div>
+    <div class="phone"><img src="snimky/pocitani.webp" width="600" height="1299" alt="Počítání v appce: příklad na odčítání a tlačítka s čísly 0 až 10"></div>
+  </div>
+</div>
+
+<section>
+  <div class="story">
+    <h2>Proč to vzniklo</h2>
+    <p>Chtěl jsem se synem doma procvičovat čtení, ale nebavilo ho to. Od dalších rodičů slyším totéž. Tak jsem udělal procvičování, které má hlavu a patu a u kterého dítě vidí, že někam jede: po každé jízdě popojede o zastávku dál.</p>
+    <p class="who">táta prvňáka z Prahy</p>
+  </div>
+</section>
+
+<section>
+  <h2>Co se procvičuje</h2>
+  <div class="cards">
+    <div class="card read" id="cteni">
+      <h3>Čtení</h3>
+      <p>Devět levelů od písmen po krátké věty:</p>
+      <ul>
+        <li>písmena a slabiky</li>
+        <li>dvouslabičná slova (MÁ-MA, AU-TO)</li>
+        <li>slova ze tří hlásek (LES, PES)</li>
+        <li>delší slova, shluky souhlásek, měkké slabiky</li>
+        <li>krátké věty</li>
+      </ul>
+      <p><a href="skolak-pepa">Čtení podle učebnice Školák Pepa</a></p>
+    </div>
+    <div class="card math" id="pocitani">
+      <h3>Počítání do 10</h3>
+      <p>Různé druhy úloh, aby se za den vystřídaly:</p>
+      <ul>
+        <li>kolik jich je a porovnávání</li>
+        <li>sčítání a odčítání</li>
+        <li>rozklad čísla</li>
+        <li>doplňovačka (5 + ? = 10)</li>
+        <li>příklady se třemi čísly</li>
+      </ul>
+      <p><a href="matyskova-matematika">Počítání podle Matýskovy matematiky</a></p>
+    </div>
+    <div class="card comic" id="komiksy">
+      <h3>Komiksy na společné čtení</h3>
+      <img class="cover" loading="lazy" src="komiks/nahled/zlaty-klic-obalka.webp" width="400" height="312" alt="Obálka komiksu Kurýr Adam a zlatý klíč">
+      <p>Osm krátkých příběhů s misí a dobrým koncem. Rodič čte bubliny, dítě velká slova.</p>
+      <p>Každý komiks jde stáhnout jako PDF a vytisknout.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Proč to děti baví</h2>
+  <div class="cards four">
+    <div class="card"><h3>Jede se po trase</h3><p>Po každé dokončené jízdě popojede vozidlo o zastávku dál. Kurýr po Praze, vlak, letadlo, kůň nebo drak.</p></div>
+    <div class="card"><h3>Velké oslavy</h3><p>Po pár správných odpovědích přejedou přes obrazovku hasiči, vrtulník nebo popeláři. Se zvukem a pokaždé jinak.</p></div>
+    <div class="card"><h3>Mise a nálepky</h3><p>1 jízda = 1 obrázek. 5 obrázků = nálepka. Za plnou tabulku nálepek můžete dítěti slíbit odměnu.</p></div>
+    <div class="card"><h3>Tři světy</h3><p>Doprava, Zvířata nebo Pohádka. Dítě si vybere, co ho baví, a podle toho vypadají obrázky i oslavy.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Drží se toho, co berou ve škole</h2>
+  <div class="cards">
+    <div class="card"><h3>Jen to, co už ve škole brali</h3><p>Nastavíte poslední probrané písmeno a číslo, do kterého dítě počítá. Nic jiného na trati nebude.</p></div>
+    <div class="card"><h3>Co nešlo, se vrací</h3><p>Slovo nebo příklad s chybou přijde znovu. Level se počítá jako zvládnutý až po čase, ne po jednom povedeném dni.</p></div>
+    <div class="card"><h3>Krátké, aby se to stihlo</h3><p>Jedna jízda je 20 slov nebo 10 příkladů. Na den stačí jedna až dvě.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Jak to vypadá</h2>
+  <div class="shots">
+    <figure><div class="phone"><img loading="lazy" src="snimky/uvod.webp" width="600" height="1299" alt="Úvod appky: dlaždice Čtení, Počítání a Komiksy"></div><figcaption>Čtení, počítání, komiksy</figcaption></figure>
+    <figure><div class="phone"><img loading="lazy" src="snimky/trat-cteni.webp" width="600" height="1299" alt="Trať čtení s levely Písmena, Slabiky, Dvě slabiky a dalšími"></div><figcaption>Trať čtení po levelech</figcaption></figure>
+    <figure><div class="phone"><img loading="lazy" src="snimky/trat-pocitani.webp" width="600" height="1299" alt="Trať počítání: Porovnávání, Sčítání, Odčítání, Rozklad čísla, Doplňovačka"></div><figcaption>Trať počítání po druzích úloh</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Jak začít</h2>
+  <ol class="steps">
+    <li><h3>Otevřete appku</h3><p>Na mobilu, tabletu nebo počítači. Nic se neinstaluje.</p></li>
+    <li><h3>Řekněte, kde jste ve škole</h3><p>Jméno dítěte, poslední probrané písmeno a do kolika počítá.</p></li>
+    <li><h3>Čtěte spolu</h3><p>Dítě čte nahlas, vy klepnete ✓ nebo ✕. Příklady počítá dítě samo a appka je zkontroluje.</p></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Časté otázky</h2>
+  <details><summary>Je to opravdu zdarma?</summary><p>Ano. Appka je zdarma, bez reklam a nic se v ní nekupuje.</p></details>
+  <details><summary>Musím se registrovat?</summary><p>Ne. Postup se ukládá v prohlížeči vašeho zařízení. Kdo chce mít postup i na jiném zařízení, může si ho uložit e-mailem, bez hesla.</p></details>
+  <details><summary>Pro jak staré děti to je?</summary><p>Pro prvňáky a pro předškoláky, kteří začínají číst a počítat do 10.</p></details>
+  <details><summary>Jak dlouho denně?</summary><p>Stačí jedna až dvě jízdy denně. Krátce a pravidelně je lepší než dlouho a jednou za týden.</p></details>
+  <details><summary>Máme ve škole jinou učebnici. Dá se to použít?</summary><p>Dá se to použít, jen bez nastavení písmen: jejich pořadí je podle učebnice Školák Pepa. Když písmeno nenastavíte, dítě čte slova ze všech písmen, velkými tiskacími. Počítání do 10 funguje s každou učebnicí.</p></details>
+  <details><summary>Jde to i slovensky?</summary><p>Ano, v Nastavení se dá přepnout jazyk na slovenštinu. Slovenská verze je zatím jednodušší: nenastavuje se v ní poslední písmeno a komiksy jsou jen česky.</p></details>
+</section>
+
+<div class="again">
+  <a class="cta" href="./#hrat" data-umami-event="vstup-otevrit" data-umami-event-stranka="uvod" data-umami-event-kde="dole">Začít</a>
+  <p>Bez registrace a bez instalace.</p>
+</div>
+</main>
+
+<footer>
+  <nav aria-label="Další stránky">
+    <a href="./#hrat">Otevřít appku</a>
+    <a href="skolak-pepa">Čtení podle Školáka Pepy</a>
+    <a href="matyskova-matematika">Počítání podle Matýska</a>
+    <a href="zasady.html">Ochrana údajů</a>
+  </nav>
+  <p>Škola jede! · domácí procvičování pro prvňáčky</p>
+</footer>
+</div>
+</div>
+<script>if (HRAJE) document.getElementById("vstup").remove();</script>
 <canvas id="fx" aria-hidden="true"></canvas>
 <main id="app"></main>
-<noscript><div style="max-width:640px;margin:0 auto;padding:24px 18px;font:18px/1.5 system-ui,sans-serif">
-<h1>Škola jede! Procvičování pro prvňáky</h1>
-<p>Čtení a počítání do 10 podle učebnic Školák Pepa a Matýskova matematika, s trasou, oslavami a nálepkami. Appka potřebuje zapnutý JavaScript.</p>
-<p><a href="ukoly-pro-prvnaky">Úkoly pro prvňáky</a> · <a href="skolak-pepa">Čtení podle Školáka Pepy</a> · <a href="matyskova-matematika">Počítání podle Matýskovy matematiky</a></p>
-</div></noscript>
 
 <dialog id="guide">
   <div id="guide-box">
@@ -126,11 +273,6 @@
   </form>
 </dialog>
 
-<script src="content.js?v=1de173f1"></script>
-<script src="slovnik/cs.js?v=f5d581f1"></script>
-<script src="prenos.js?v=daa5cb65"></script>
-<script src="app.js?v=4746e5a9"></script>
-<script src="analytika.js?v=b6302ae4"></script>
-<script src="ucet.js?v=c340ea02"></script>
+<script>document.write(HRAJE ? '<script src="content.js?v=1de173f1"><\/script><script src="slovnik/cs.js?v=f5d581f1"><\/script><script src="prenos.js?v=daa5cb65"><\/script><script src="app.js?v=4746e5a9"><\/script><script src="analytika.js?v=b6302ae4"><\/script><script src="ucet.js?v=c340ea02"><\/script>' : '<script src="stranky.js?v=eb3972bc"><\/script>');</script>
 </body>
 </html>
