@@ -62,12 +62,13 @@ window.CONTENT = {
       guideTitle: "Průvodce pro rodiče",
       guideClose: "Zavřít",
       intro: {
-        skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 3 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
+        skip: "Přeskočit", next: "Dál", go: "Začínáme!", replay: "Úvod ve 4 kartách", card: "Karta {a} ze {b}", dot: "Karta {a}",
         tagline: "Ahoj :)|Vítej u domácího procvičování pro prvňáčky", stops: ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], cheer: "",
         cards: [
           { t: "Podle učebnic a výzkumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
           { t: "Procvičování, které děti baví", art: "demo", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta jako příběh"] },
-          { t: "Extra motivace: dojet do cíle", art: "goal", chips: ["🚏 1 jízda = 1 zastávka", "{st} 5 zastávek = nálepka", "🎁 10 nálepek = odměna"] }
+          { t: "Další motivace: dojet do cíle", art: "goal", chips: ["🚏 1 jízda = 1 zastávka", "{st} 5 zastávek = nálepka", "🎁 10 nálepek = odměna"] },
+          { t: "Jednoduché příběhy pro společné čtení", art: "comic", chips: ["💬 Komiksy", "🖨️ PDF na tisk"] }
         ]
       },
       guide: {
@@ -467,12 +468,13 @@ window.CONTENT = {
       guideTitle: "Sprievodca pre rodičov",
       guideClose: "Zavrieť",
       intro: {
-        skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 3 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
+        skip: "Preskočiť", next: "Ďalej", go: "Začíname!", replay: "Úvod v 4 kartách", card: "Karta {a} z {b}", dot: "Karta {a}",
         tagline: "Ahoj :)|Vitaj pri domácom precvičovaní pre prvákov", stops: ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], cheer: "",
         cards: [
           { t: "Podľa učebníc a výskumu", art: "read", chips: ["📕 Školák Pepa", "📗 Matýsek"] },
           { t: "Precvičovanie, ktoré deti baví", art: "demo", chips: ["🔊 Vtipné zvuky a oslavy", "🗺️ Cesta ako príbeh"] },
-          { t: "Extra motivácia: dôjsť do cieľa", art: "goal", chips: ["🚏 1 jazda = 1 zastávka", "{st} 5 zastávok = nálepka", "🎁 10 nálepiek = odmena"] }
+          { t: "Ďalšia motivácia: dôjsť do cieľa", art: "goal", chips: ["🚏 1 jazda = 1 zastávka", "{st} 5 zastávok = nálepka", "🎁 10 nálepiek = odmena"] },
+          { t: "Jednoduché príbehy na spoločné čítanie", art: "comic", chips: ["💬 Komiksy", "🖨️ PDF na tlač"] }
         ]
       },
       guide: {

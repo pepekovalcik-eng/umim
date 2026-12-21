@@ -1495,7 +1495,7 @@ html.caps .btn.back-ride { text-transform: uppercase; }
 @keyframes glDone { 0%, 4% { width: 0; } 12%, 16% { width: 20%; } 24%, 28% { width: 40%; } 36%, 40% { width: 60%; } 48%, 95% { width: 80%; opacity: .55; } 97% { width: 80%; opacity: 0; } 98%, 100% { width: 0; opacity: 0; } }
 .gl-st { top: 24%; width: 0; height: 0; }
 .gl-st i { position: absolute; left: 0; top: 0; width: 11cqh; height: 11cqh; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-sizing: border-box; animation: 10s linear infinite both; }
-.gl-st em { position: absolute; left: 0; top: 8cqh; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: max(11px, 8cqh); color: var(--muted); white-space: nowrap; }
+.gl-st em { position: absolute; left: 0; top: 8cqh; transform: translateX(-50%); font-style: normal; font-weight: 800; font-size: max(11px, min(8cqh, 4.6cqw)); color: var(--muted); white-space: nowrap; }
 .gl-st0 i { animation-name: gl0; } .gl-st1 i { animation-name: gl1; } .gl-st2 i { animation-name: gl2; } .gl-st3 i { animation-name: gl3; } .gl-st4 i { animation-name: gl4; }
 @keyframes gl0 { 0%, 5% { background: var(--sun); } 7%, 98% { background: #fff; } 99%, 100% { background: var(--sun); } }
 @keyframes gl1 { 0%, 11% { background: #fff; } 12%, 17% { background: var(--sun); } 19%, 100% { background: #fff; } }
@@ -1636,3 +1636,53 @@ html.caps .stat-ask, html.caps .stat-ask *, html.caps #stat-dlg, html.caps #stat
 @media (orientation: landscape) and (max-height: 560px) { .intro-hi .hi0, .intro-hi .hi1 { font-size: 1em; } }
 @media (min-height: 780px) and (orientation: portrait) { .intro-art { height: 160px; } }
 @media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 112px; } .intro-hi .hi1 { margin-top: 4px; } }
+
+/* rodič 21. 12. 2026: pozdrav je len na 1. karte; na 2. až 4. je hore nadpis karty, o stupeň väčší */
+.intro-card .intro-hi { flex: none; margin: 0; display: flex; flex-direction: column; justify-content: center; }
+.intro-card .intro-head span { display: block; font-size: 1.25em; }
+@media (orientation: landscape) and (max-height: 560px) { .intro-card .intro-head span { font-size: 1.05em; } }
+@media (orientation: landscape) and (max-height: 560px) {
+  .intro-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 22px; row-gap: 6px; align-items: center; padding-top: 0; }
+  .intro-card .intro-hi { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: .35em; line-height: 1.2; padding-right: 90px; padding-left: 90px; }
+  .intro-card .intro-hi span { display: inline; }
+}
+@media (orientation: landscape) and (max-height: 560px) { .intro-card { grid-template-columns: 42% 1fr; } .intro-card .intro-art { align-self: stretch; height: auto; } }
+@media (orientation: landscape) and (max-height: 560px) { .intro-card .intro-art { width: auto; justify-self: stretch; flex: none; } }
+/* nadpis je hore, dole ostalo miesto: obrázky kariet vyššie */
+@media (min-height: 641px) and (max-height: 779px) and (orientation: portrait) { .intro-art { height: 150px; } }
+@media (min-height: 780px) and (orientation: portrait) { .intro-art { height: 206px; } }
+@media (max-height: 600px) and (orientation: portrait) { .intro-art { height: 134px; } }
+
+/* karta 4: komiksy (rodič 21. 12. 2026) – v zozname ťuk na „PDF na tisk“, stiahnutie, potom 2 skutočné strany cez celé okno. Veľkosti podľa menšieho rozmeru. */
+.intro-chips .chip-comics { background: #c2540f; border-color: #8a3a08; color: #fff; }
+.intro-art:has(.ia-comic) { padding: 8px; }
+.ia-comic .cm-card { position: absolute; left: 3cqw; right: 3cqw; top: calc(50cqh - min(44cqh, 21cqw)); height: min(88cqh, 42cqw); display: flex; align-items: center; gap: 4cqw; background: #f4f7ff; border: 2px solid #d6e0f2; border-radius: 14px; padding: 0 3cqw; box-sizing: border-box; animation: cmCard 8s infinite; }
+.ia-comic .cm-cover { position: relative; flex: none; width: 40cqw; height: min(72cqh, 34cqw); border: 2px solid #24324f; border-radius: 8px; overflow: hidden; }
+.ia-comic .cm-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 60%; }
+.ia-comic .cm-cover b { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 2px solid #24324f; font: 800 min(9cqh, 4.2cqw)/1.5 var(--font-display); text-align: center; color: #24324f; white-space: nowrap; }
+.ia-comic .cm-side { display: flex; flex-direction: column; align-items: flex-start; gap: min(7cqh, 3.4cqw); min-width: 0; }
+.ia-comic .cm-t { font: 800 min(14cqh, 6.4cqw)/1.1 var(--font-display); color: #24324f; white-space: nowrap; }
+.ia-comic .cm-btn { position: relative; display: inline-flex; align-items: center; gap: 1.6cqw; padding: 0 3.4cqw; height: min(28cqh, 12.5cqw); border-radius: 99px; background: #fff; border: 2px solid #24324f; font: 800 min(11cqh, 4.8cqw)/1 var(--font-display); color: #24324f; white-space: nowrap; overflow: hidden; }
+.ia-comic .cm-ar { font-style: normal; color: #2f62d0; animation: cmAr 8s infinite; }
+.ia-comic .cm-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #2f9e6b; transform-origin: left; transform: scaleX(0); animation: cmBar 8s infinite; }
+.ia-comic .cm-tap { position: absolute; left: 50%; top: 50%; width: 10cqw; height: 10cqw; margin: -5cqw 0 0 -5cqw; border-radius: 50%; background: rgba(47,98,208,.35); opacity: 0; animation: cmTap 8s infinite; }
+.ia-comic .cm-pg { position: absolute; width: min(66cqw, 98cqh); height: auto; box-sizing: border-box; padding: 4px; background: #fff; border: 2px solid #24324f; border-radius: 8px; box-shadow: 0 6px 16px rgba(36,50,79,.28); opacity: 0; }
+.ia-comic .pg2 { left: 0; top: max(0px, calc(50cqh - 34cqw)); --r: -3deg; animation: cmPg2 8s infinite; }
+.ia-comic .pg1 { right: 0; bottom: max(0px, calc(50cqh - 34cqw)); --r: 2deg; animation: cmPg1 8s infinite; }
+@keyframes cmCard { 0%, 40% { opacity: 1; } 47%, 93% { opacity: .25; } 98%, 100% { opacity: 1; } }
+@keyframes cmTap { 0%, 16% { opacity: 0; transform: scale(.3); } 19% { opacity: 1; transform: scale(1); } 25%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes cmAr { 0%, 21%, 37%, 100% { transform: translateY(0); } 25%, 33% { transform: translateY(3px); } 29% { transform: translateY(-2px); } }
+@keyframes cmBar { 0%, 22% { transform: scaleX(0); opacity: 1; } 38% { transform: scaleX(1); opacity: 1; } 42%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes cmPg2 { 0%, 39% { opacity: 0; transform: scale(.15) rotate(0); } 45% { opacity: 1; transform: scale(1.05) rotate(var(--r)); } 48%, 93% { opacity: 1; transform: scale(1) rotate(var(--r)); } 98%, 100% { opacity: 0; transform: scale(1) rotate(var(--r)); } }
+@keyframes cmPg1 { 0%, 46% { opacity: 0; transform: scale(.15) rotate(0); } 52% { opacity: 1; transform: scale(1.05) rotate(var(--r)); } 55%, 93% { opacity: 1; transform: scale(1) rotate(var(--r)); } 98%, 100% { opacity: 0; transform: scale(1) rotate(var(--r)); } }
+@media (prefers-reduced-motion: reduce) { .ia-comic * { animation: none !important; } .ia-comic .cm-card { opacity: .25; } .ia-comic .cm-pg { opacity: 1; transform: rotate(var(--r)); } }
+/* okno komiksu je väčšie: pod ním je len jeden rad bublín */
+@media (min-height: 641px) and (max-height: 779px) and (orientation: portrait) { .intro-art:has(.ia-comic) { height: 246px; } }
+@media (min-height: 780px) and (orientation: portrait) { .intro-art:has(.ia-comic) { height: 276px; } }
+@media (max-height: 640px) and (orientation: portrait) { .intro-art:has(.ia-comic) { height: 200px; } }
+/* UX review 21. 12. 2026: úvod so 4 kartami */
+.intro-card .hi0 { white-space: nowrap; flex: none; }
+.ia-comic .cm-cover b { font-size: max(11px, min(9cqh, 4.2cqw)); }
+@media (orientation: landscape) and (max-height: 560px) { .intro-card .intro-hi { min-height: 44px; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .dmA, .dm-box b, .dm-ok { opacity: 1 !important; } }
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 720px) { .intro-card h1.intro-hi { font-size: 1.12rem; padding-left: 60px; padding-right: 84px; } } /* pozdrav na jeden riadok */

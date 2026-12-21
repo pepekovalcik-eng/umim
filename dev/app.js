@@ -1904,7 +1904,9 @@
     gift: '<svg viewBox="0 0 24 24"><g ' + O + ' stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="1.5" fill="#ff6b6b"/><rect x="3" y="7" width="18" height="4" rx="1.2" fill="#ff8fa0"/>' +
       '<path d="M12 7v14" stroke-width="2" stroke="#ffd23f"/><path d="M12 7q-6-6-6 0zM12 7q6-6 6 0z" fill="#ffd23f"/></g></svg>'
   };
-  var CHIP_ICON = { "🔊": "speaker", "🗺️": "map", "📕": "bookR", "📗": "bookG", "🚏": "stop", "🎁": "gift" };
+  IA.bubble = '<svg viewBox="0 0 24 24"><path d="M4 5h16a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 17h-9l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 5z" fill="#fff" ' + O + ' stroke-width="2"/><path d="M7 10h10M7 13h6" stroke="#24324f" stroke-width="2" stroke-linecap="round"/></svg>';
+  IA.print = '<svg viewBox="0 0 24 24"><g ' + O + ' stroke-width="2"><rect x="6" y="3" width="12" height="6" fill="#fff"/><rect x="3" y="9" width="18" height="8" rx="2" fill="#9fb4d9"/><rect x="6" y="14" width="12" height="7" fill="#fff"/></g><path d="M8.5 17h7M8.5 19h5" stroke="#24324f" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var CHIP_ICON = { "🔊": "speaker", "🗺️": "map", "📕": "bookR", "📗": "bookG", "🚏": "stop", "🎁": "gift", "💬": "bubble", "🖨️": "print" };
   function iaSvg(k, cls, tag) { tag = tag || "i"; return "<" + tag + ' class="ia-svg ' + (cls || "") + '" aria-hidden="true">' + IA[k] + "</" + tag + ">"; }
   function introFive() { var p = LIB[store.world] || LIB.doprava; return (typeof p === "string" ? p.split(" ") : p).slice(0, 5); }
   function introSticker() { // nálepka nesmie vyzerať ako ďalší obrázok ani ako vozidlo
@@ -1920,6 +1922,13 @@
       return '<div class="ia-demo" aria-hidden="true">' +
         '<div class="dm dmA"><div class="dm-sum"><span>3</span><span>+</span><span>5</span><span>=</span><span class="dm-box"><b>8</b></span></div>' +
         '<div class="dm-keys"><i>6</i><i>7</i><i class="k8">8<em class="dm-tap"></em></i><i>9</i></div><span class="dm-ok">✓</span></div></div>';
+    }
+    if (kind === "comic") { // rodič 21. 12. 2026: komiks v zozname, ťuk na „PDF na tisk“, stiahne sa a cez celé okno vyskočia 2 skutočné strany komiksu
+      var im = function (n, cls) { return '<img class="' + cls + '" src="komiks/nahled/zlaty-klic-' + n + '.webp" alt="" decoding="async">'; };
+      return '<div class="ia-live ia-comic" aria-hidden="true">' +
+        '<div class="cm-card"><span class="cm-cover">' + im("obalka", "cm-img") + '<b>ZLATÝ KLÍČ</b></span>' +
+        '<span class="cm-side"><b class="cm-t">Kurýr Adam</b><span class="cm-btn"><i class="cm-ar">⬇</i> ' + esc(t("comicPdf")) + '<em class="cm-tap"></em><s class="cm-bar"></s></span></span></div>' +
+        im(2, "cm-pg pg2") + im(1, "cm-pg pg1") + "</div>";
     }
     if (kind === "goal") { // rodič 20. 12. 2026: živá ukážka ako v appke – auto ide po zastávkach, v cieli nálepka letí na tabuľku, 10 nálepiek = darček
       var names = L().ui.intro.stops || ["Zličín", "Anděl", "Můstek", "Letná", "Háje"], stops = "", cells = "";
@@ -1945,14 +1954,16 @@
     var I = L().ui.intro, n = I.cards.length;
     app.innerHTML = '<section class="intro" aria-roledescription="carousel">' +
       '<div class="intro-top"><button type="button" class="btn link" data-act="introEnd" data-v="skip">' + esc(I.skip) + "</button></div>" +
-      '<h1 class="intro-hi">' + I.tagline.split("|").map(function (x, i) { return '<span class="hi' + i + '">' + esc(x) + "</span>"; }).join("") + "</h1>" +
       '<div class="intro-track" id="intro-track">' + I.cards.map(function (c, i) {
-        return '<div class="intro-card" role="group" aria-roledescription="slide" aria-label="' + esc(I.card.replace("{a}", i + 1).replace("{b}", n)) + '">' +
+        // rodič 21. 12. 2026: pozdrav len na 1. karte; na ďalších je hore namiesto neho nadpis karty (väčší)
+        var head = i ? '<h2 class="intro-hi intro-head"><span>' + esc(c.t) + "</span></h2>"
+          : '<h1 class="intro-hi">' + I.tagline.split("|").map(function (x, k) { return '<span class="hi' + k + '">' + esc(x) + "</span>"; }).join("") + "</h1>";
+        return '<div class="intro-card" role="group" aria-roledescription="slide" aria-label="' + esc(I.card.replace("{a}", i + 1).replace("{b}", n)) + '">' + head +
           '<div class="intro-art" aria-hidden="true">' + introArt(c.art) + '</div><div class="intro-txt">' +
-          "<h2>" + esc(c.t) + "</h2>" +
+          (i ? "" : "<h2>" + esc(c.t) + "</h2>") +
           (c.chips ? '<div class="intro-chips">' + c.chips.map(function (x) {
             var st = x.indexOf("{st}") === 0, sp = x.indexOf(" "), ic = CHIP_ICON[x.slice(0, sp)];
-            return "<span>" + (st ? iaSvg("sticker", "chip-ic") + esc(x.slice(5)) : ic ? iaSvg(ic, "chip-ic") + esc(x.slice(sp + 1)) : esc(x)) + "</span>";
+            return "<span" + (ic === "bubble" ? ' class="chip-comics"' : "") + ">" + (st ? iaSvg("sticker", "chip-ic") + esc(x.slice(5)) : ic ? iaSvg(ic, "chip-ic") + esc(x.slice(sp + 1)) : esc(x)) + "</span>";
           }).join("") + "</div>" : "") + "</div></div>";
       }).join("") + "</div>" +
       '<div class="intro-foot"><div class="intro-dots">' + I.cards.map(function (c, i) {
@@ -1963,12 +1974,18 @@
     var tm = 0; // počas plynulého posunu bodky nepreskakujú: prepočítajú sa až keď posun dobehne
     tr.addEventListener("scroll", function () { clearTimeout(tm); tm = setTimeout(function () { introDots(); }, 90); }, { passive: true });
     introDots(0);
+    introHeads(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(introHeads); window.removeEventListener("resize", introHeads); window.addEventListener("resize", introHeads);
     tr.addEventListener("click", function (e) {
       var art = e.target.closest(".intro-art"); if (!art) return;
       var k = [].indexOf.call(tr.querySelectorAll(".intro-art"), art), dm = art.querySelector(".ia-demo, .ia-live, .ia-read");
       if (dm) { dm.dataset.on = "0"; introDots(k); }
       var sb = document.querySelector(".ia-sound"); if (sb) sb.remove(); introSnd.heard = true;
     });
+  }
+  function introHeads() { // hlavičky kariet rovnako vysoké, aby obrázky na všetkých kartách boli na tom istom mieste
+    var hs = document.querySelectorAll(".intro-card .intro-hi"), m = 0;
+    hs.forEach(function (h) { h.style.minHeight = ""; m = Math.max(m, h.offsetHeight); });
+    if (m) hs.forEach(function (h) { h.style.minHeight = m + "px"; });
   }
   function introAt() { var tr = document.getElementById("intro-track"); return tr ? Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)) : 0; }
   function introDots(at) {
@@ -1982,7 +1999,7 @@
       var on = k === i, was = dm.dataset.on === "1";
       dm.dataset.on = on ? "1" : "0";
       dm.getAnimations({ subtree: true }).forEach(function (an) { if (on && !was) { an.currentTime = 0; an.play(); } else if (!on) an.pause(); });
-      if (on && !was) introSound(dm.classList.contains("ia-live") ? "goal" : dm.classList.contains("ia-read") ? "read" : "demo"); else if (!on && was) introSound(null);
+      if (on && !was) introSound(dm.classList.contains("ia-comic") ? "comic" : dm.classList.contains("ia-live") ? "goal" : dm.classList.contains("ia-read") ? "read" : "demo"); else if (!on && was) introSound(null);
     });
   }
   // Zvuky k ukážkam na úvodných kartách (rodič 20. 12. 2026), v čase podľa animácie; mimo karty ticho
@@ -2012,6 +2029,8 @@
       ? { len: 8000, at: [[400, thud(220)], [720, thud(196)], [1040, thud(175)], [1280, thud(220)], [1600, thud(196)], [1920, thud(175)], [2400, step(523)], [2880, step(659)], [3360, step(784)], [4480, chime]] }
       : kind === "demo"
       ? { len: 8000, at: [[960, tap], [1300, chime], [1700, party]] }
+      : kind === "comic"
+      ? { len: 8000, at: [[1440, tap], [1760, function () { play([[880, 0, 0.1], [660, 0.08, 0.1], [440, 0.16, 0.14]]); }], [3200, pop], [3760, pop], [4400, chime]] }
       : { len: 10000, at: [[500, vanSound], [1200, step(523)], [2400, step(587)], [3600, step(659)], [4800, fanfare], [5300, function () { sfx(sparkle(0)); }], [6750, chime]] };
     var run = function () { plan.at.forEach(function (x) { introSnd.timers.push(setTimeout(function () { if (S.view === "intro" || document.querySelector(".intro")) x[1](); }, x[0])); }); };
     run(); introSnd.loop = setInterval(function () { introSnd.timers = []; run(); }, plan.len);
@@ -3168,6 +3187,6 @@
 
   migrateMemory();
   // Bez mena (nový prehliadač, alebo staršia chyba uložila prázdne meno): najprv uvítanie, postup ostane.
-  if (isNew || !store.name) S.view = isNew ? "intro" : "welcome"; // nový prehliadač: najprv 3 karty úvodu
+  if (isNew || !store.name) S.view = isNew ? "intro" : "welcome"; // nový prehliadač: najprv 4 karty úvodu
   render();
 })();
