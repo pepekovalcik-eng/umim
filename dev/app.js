@@ -8,7 +8,7 @@
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
     lines: {}, wins: 0, comics: {}, today: null, tipSeen: false,
-    grade: 1, g2: null, capsBy: {}, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
+    grade: 1, g2: null, g3: null, capsBy: {}, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -54,7 +54,7 @@
   // 2. ročník: druhak.js pridáva do stránky len skúšobná verzia (tools/web.py --dev); bez neho je G2 null a nič sa nemení.
   // Je len po česky, lebo pravopis je český.
   var G2 = null;
-  function grade2() { return !!G2 && store.grade === 2 && store.lang === "cs"; }
+  function grade2() { return !!G2 && store.grade > 1 && G2.grades.indexOf(store.grade) >= 0 && store.lang === "cs"; }
   function setGrade(g) { // každý ročník si pamätá svoje písmo; druhák začína malými písmenami
     if (g === store.grade) return;
     store.capsBy[store.grade] = store.caps; store.grade = g;
@@ -62,7 +62,7 @@
     S.mod = "read"; S.mqOpen = false; S.lvMenu = -1;
   }
   function gradeBtns(act) {
-    return [1, 2].map(function (g) { return '<button type="button" data-act="' + act + '" data-v="' + g + '" aria-pressed="' + (store.grade === g) + '">' + g + ". ročník</button>"; }).join("");
+    return G2.grades.map(function (g) { return '<button type="button" data-act="' + act + '" data-v="' + g + '" aria-pressed="' + (store.grade === g) + '">' + g + ". ročník</button>"; }).join("");
   }
   function L() {
     var c = window.CONTENT[store.lang];
@@ -1801,7 +1801,7 @@
     S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !(it[2] && it[2].taste) && itemLevel(it) === lv.id) (boring(it) ? dull : picks).push(it); });
     picks = picks.concat(dull).slice(0, 3);
     return '<section class="cando"><span class="cando-title">' + esc(t("canDoTitle")) + "</span><strong>" + esc(line) + "</strong>" +
-      (picks.length ? '<span class="cando-words">' + picks.map(function (it) { return "<span>" + esc(it[2] && it[2].q ? mathText(it[2].q) : it[2] && it[2].q2 ? G2.text(it) : cased(plain(it))) + "</span>"; }).join("") + "</span>" : "") +
+      (picks.length ? '<span class="cando-words">' + picks.map(function (it) { return it[2] && it[2].q ? mathText(it[2].q) : it[2] && it[2].q2 ? G2.text(it) : cased(plain(it)); }).filter(Boolean).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</span>" : "") +
       "</section>";
   }
   function askPrizeHtml() { // po prvej nálepke sa appka rodiča raz spýta, či chce za plnú tabuľku niečo sľúbiť
@@ -2966,7 +2966,7 @@
     if (act === "home") { S.view = "home"; render(); }
     else if (act === "grade") { setGrade(+b.dataset.v); save(); render(); track("nastaveni", { pole: "grade", hodnota: b.dataset.v, kde: "uvod" }); }
     else if (act === "wGrade") { var nm = $("w-name").value; setGrade(+b.dataset.v); render(); $("w-name").value = nm; }
-    else if (act.indexOf("g2-") === 0) { if (grade2()) G2.act(act, b); }
+    else if (/^g[23]-/.test(act)) { if (grade2()) G2.act(act, b); }
     else if (act === "comics") { S.view = "comics"; render(); window.scrollTo(0, 0); }
     else if (act === "comic") {
       S.comic = b.dataset.v; track("komiks", { komiks: S.comic }); S.view = "comic"; render(); window.scrollTo(0, 0);
@@ -3136,7 +3136,7 @@
     if (G2) { // pole ročníka a „co bereme“ pre 2. ročník; v index.html nie sú, aby hlavná verzia ostala bez nich
       if (!$("s-grade")) $("s-sec-school").insertAdjacentHTML("afterend", '<div class="field" id="s-grade-field"><span id="s-grade-label">Ročník</span><div class="seg" id="s-grade"></div><small class="help">Každý ročník má vlastní úkoly a vlastní postup. Nic se nesmaže, můžete se kdykoli vrátit.</small></div><div id="s-g2"></div>');
       $("s-grade-field").hidden = store.lang !== "cs";
-      seg("s-grade", [["1", "1. ročník"], ["2", "2. ročník"]], store.grade, function (v) { setGrade(+v); if (S.view !== "home") S.view = "map"; });
+      seg("s-grade", G2.grades.map(function (g) { return [String(g), g + ". ročník"]; }), store.grade, function (v) { setGrade(+v); if (S.view !== "home") S.view = "map"; });
       $("s-mschool-label").closest(".field").hidden = grade2();
       $("s-g2").innerHTML = grade2() ? G2.settings() : "";
       $("s-g2").onclick = function (e) { var b = e.target.closest("[data-act]"); if (b) G2.act(b.dataset.act, b); };
@@ -3180,7 +3180,7 @@
     $("guide-title").textContent = t("guideTitle");
     $("guide-close").textContent = t("guideClose");
     var G = L().ui.guide;
-    var tiles = G2 && !grade2() && store.lang === "cs" ? [["🎓", "Ročník", "Druhák má vlastní trať a postup", "s-grade-label"]].concat(G.set) : G.set;
+    var tiles = G2 && !grade2() && store.lang === "cs" ? [["🎓", "Ročník", "Každý ročník má vlastní trať a postup", "s-grade-label"]].concat(G.set) : G.set;
     $("guide-body").innerHTML = "<h3>" + esc(G.setTitle) + '</h3><div class="g-grid">' + tiles.map(function (x) {
       return '<button type="button" class="g-tile" data-field="' + x[3] + '"><span class="g-e">' + x[0] + '</span><b>' + esc(x[1]) + "</b><small>" + esc(x[2]) + "</small></button>";
     }).join("") + "</div><h3>" + esc(G.howTitle) + '</h3><ol class="g-how">' + G.how.map(function (x) {

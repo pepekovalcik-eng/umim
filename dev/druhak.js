@@ -367,16 +367,23 @@ window.DRUHAK = function (A) {
   // Text pre oba ročníky (len tam, kde je 2. ročník)
   C.ui.intro.tagline = "Ahoj :)|Vítej u domácího procvičování pro prvňáčky a druháky";
 
+  // 3. ročník (tretak.js) pridáva len obsah a svoje nastavenie, obrazovka úlohy je spoločná
+  var T3 = window.TRETAK ? window.TRETAK({ item: item, uniq: uniq, forms: forms, fill: fill, times: times, divide: divide, dict: dict, texts: texts, setSelect: setSelect, select: select, store: store, esc: esc, PAIR: PAIR,
+    stories: function () { return texts(DLOUHE, "delsi"); },
+    spell2: function (ids) { return SPELL.filter(function (s) { return ids.indexOf(s[0]) >= 0; }).reduce(function (o, s) { return o.concat(s[5]().map(function (it) { it[2].type = s[0]; return it; })); }, []); } }) : null;
+  function third() { return !!T3 && store.grade === 3; }
+  if (T3) C.ui.intro.tagline = "Ahoj :)|Vítej u domácího procvičování pro první až třetí třídu";
   var memo = {};
   function ctx(mod) {
-    var g = cfg(), key = mod + "/" + g.step + "/" + tables().join(".") + "/" + g.spell;
+    var t3 = third(), g = cfg(), key = t3 ? "3/" + mod + "/" + T3.sig() : mod + "/" + g.step + "/" + tables().join(".") + "/" + g.spell;
     if (memo[key]) return memo[key];
     var c = Object.create(C), ui = Object.create(C.ui), k;
     if (mod === "math") for (k in C.math.ui) ui[k] = C.math.ui[k];
     for (k in UI) if (k !== "mapTitle" && k !== "mapSub") ui[k] = UI[k];
+    if (t3) for (k in T3.UI) ui[k] = T3.UI[k];
     ui.mapTitle = mod === "math" ? "Trať počítání" : mod === "spell" ? "Trať pravopisu" : UI.mapTitle; ui.mapSub = UI.mapSub;
     c.ui = ui; c.school = null;
-    c.levels = mod === "math" ? mathLevels() : mod === "spell" ? spellLevels() : readLevels();
+    c.levels = t3 ? T3.levels(mod) : mod === "math" ? mathLevels() : mod === "spell" ? spellLevels() : readLevels();
     return (memo[key] = c);
   }
 
@@ -386,6 +393,7 @@ window.DRUHAK = function (A) {
   function spellBtns(act) { var g = cfg(); return SPELL.map(function (s, i) { return '<button type="button" data-act="' + act + '" data-v="' + (i + 1) + '" aria-pressed="' + (g.spell === i + 1) + '"><b>' + esc(s[1]) + "</b><small>" + s[3] + "</small></button>"; }).join(""); }
   var ASK = { step: "Co právě berete v počítání?", times: "Které násobilky už berete?", spell: "Kam jste došli v pravopisu?" };
   function quick() {
+    if (third()) return T3.quick(S.mod, !!S.mqOpen);
     if (S.mod === "read") return "";
     var g = cfg(), ts = tables(), line = S.mod === "math" ? "Bereme: " + STEPS[g.step - 1][1] + (ts.length ? " · násobilky " + ts.join(", ") : "") : "Došli jsme k: " + SPELL[g.spell - 1][1];
     return '<div class="mquick"><button type="button" class="mquick-btn" data-act="mqToggle" aria-expanded="' + !!S.mqOpen + '">' + esc(line) + " " + (S.mqOpen ? "▴" : "▾") + "</button>" +
@@ -396,6 +404,7 @@ window.DRUHAK = function (A) {
   function stepName(s) { return s[1] + " · " + s[0]; }
   function setSelect(ch, lab, list, cur) { return '<select class="g2-select" data-ch="' + ch + '" aria-labelledby="' + lab + '">' + list.map(function (x, i) { return '<option value="' + (i + 1) + '"' + (cur === i + 1 ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select>"; }
   function settings() {
+    if (third()) return T3.settings();
     var g = cfg();
     return '<div class="field"><span id="s-g2math-label">' + ASK.step + '</span>' + setSelect("g2-step", "s-g2math-label", STEPS.map(stepName), g.step) + '<small class="help">Podle Matýskovy matematiky 2. Máte jinou učebnici? Vyberte krok, který právě děláte.</small></div>' +
       '<div class="field"><span>' + ASK.times + '</span><div class="g2-times">' + timesBtns() + "</div></div>" +
@@ -403,11 +412,12 @@ window.DRUHAK = function (A) {
   }
   function select(id, label, list, cur) { return '<label class="field" for="' + id + '"><span>' + label + '</span><select id="' + id + '" class="g2-select">' + list.map(function (x, i) { return '<option value="' + (i + 1) + '"' + (cur === i + 1 ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label>"; }
   function welcome() {
+    if (third()) return T3.welcome();
     var g = cfg();
     return select("w-step", ASK.step, STEPS.map(stepName), g.step) + select("w-spell", ASK.spell, SPELL.map(function (s) { return s[1]; }), g.spell) +
-      '<small class="help">Když nevíte, nechte první možnost. Změnit to můžete přímo na trati, zapnete tam i násobilky.</small>';
+      '<small class="help">Když nevíte, nechte to tak. Změnit to můžete přímo na trati, zapnete tam i násobilky.</small>';
   }
-  function welcomed() { var g = cfg(), a = document.getElementById("w-step"), b = document.getElementById("w-spell"); if (a) g.step = +a.value; if (b) g.spell = +b.value; }
+  function welcomed() { if (third()) return T3.welcomed(); var g = cfg(), a = document.getElementById("w-step"), b = document.getElementById("w-spell"); if (a) g.step = +a.value; if (b) g.spell = +b.value; }
 
   // ---------- obrazovka úlohy ----------
   function q() { return S.order[S.pos][2].q2; }
@@ -440,9 +450,10 @@ window.DRUHAK = function (A) {
     }
     if (x.big) h += '<div class="g2-word g2-big">' + esc(x.big) + " " + boxHtml(x) + "</div>";
     if (x.cue) h += '<span class="g2-cue" aria-hidden="true">' + x.cue + "</span>";
+    if (x.table) h += '<table class="g2-table"><caption>' + esc(low(x.table.title)) + "</caption><tr>" + x.table.head.map(function (c) { return '<th scope="col">' + esc(low(c)) + "</th>"; }).join("") + "</tr><tr>" + x.table.vals.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr></table>";
     if (x.text) h += '<p class="g2-q' + (x.k === "num" ? " g2-story" : "") + '">' + esc(low(x.text)) + (x.tail ? " " + boxHtml(x) : "") + "</p>";
     if (x.ask) h += '<p class="g2-ask">' + esc(low(x.ask)) + "</p>";
-    if (x.main) { var on = S.g2show || S.fb === "ok"; h += '<p class="g2-main' + (x.main.indexOf(",") > 0 ? " list" : "") + '">' + esc(low(x.main)) + '</p><div class="g2-slot' + (on ? " on" : "") + '">' + (on ? esc(low(x.ans)) : "") + "</div>"; }
+    if (x.main) { var on = S.g2show || S.fb === "ok"; h += '<p class="g2-main' + (x.main.indexOf(",") > 0 || x.main.length > 12 ? " list" : "") + '">' + esc(low(x.main)) + '</p><div class="g2-slot' + (on ? " on" : "") + '">' + (on ? esc(low(x.ans)) : "") + "</div>"; if (S.g2show && x.because) h += '<p class="g2-why">' + esc(low(x.why)) + "</p>"; }
     if (x.show) h += rowsHtml(x.rows);
     if (x.pre != null) h += '<div class="g2-word' + (x.long ? " long" : "") + '" style="--n:' + (x.pre + x.ans + x.post).length + '"><span>' + esc(low(x.pre)) + boxHtml(x) + esc(low(x.post)) + "</span></div>";
     if (x.row) h += '<div class="g2-eq" style="--w:' + x.row.reduce(function (w, v) { return w + 0.24 + (v === null ? 1.65 : String(v).length * 0.62); }, 0).toFixed(2) + '">' + x.row.map(function (v) { return v === null ? boxHtml(x) : "<span>" + v + "</span>"; }).join("") + "</div>";
@@ -450,7 +461,7 @@ window.DRUHAK = function (A) {
     if (x.inline) h += '<div class="g2-sent">' + x.opts.map(function (o) { return '<button type="button" data-act="g2-pick" data-v="' + esc(o) + '" class="' + ((S.g2show || S.fb === "ok") && o === x.ans ? "right" : "") + '">' + esc(low(o)) + "</button>"; }).join("") + "</div>";
     if (x.k === "order") {
       var sel = S.g2show || S.fb === "ok" ? x.ans : S.sel || [];
-      h += '<div class="g2-slots">' + x.ans.map(function (_, i) { return '<span class="' + (sel[i] ? "on" : "") + '">' + (sel[i] ? esc(low(sel[i])) : i + 1) + "</span>"; }).join("") + "</div>";
+      h += '<div class="g2-slots' + (x.list ? " list" : "") + '">' + x.ans.map(function (_, i) { return '<span class="' + (sel[i] ? "on" : "") + '">' + (sel[i] ? esc(low(sel[i])) : i + 1) + "</span>"; }).join("") + "</div>";
     }
     if (help && !x.show) {
       if (x.line) h += lineSvg(x.line, S.g2show, x.row && x.row.indexOf(null) !== x.row.length - 1 && x.row[0] !== null);
@@ -494,7 +505,7 @@ window.DRUHAK = function (A) {
     }
     return S.opts;
   }
-  function speakRow(r) { return r.map(function (v) { return v === null ? "kolik" : { "+": "plus", "−": "mínus", "·": "krát", ":": "děleno", "=": "je" }[v] || v; }).join(" "); }
+  function speakRow(r) { return r.map(function (v) { return v === null ? "kolik" : { "+": "plus", "−": "mínus", "·": "krát", ":": "děleno", "=": "je", "zb.": "zbytek" }[v] || v; }).join(" "); }
   function say(x) {
     if (x.k === "paper") return x.word;
     if (x.main) return x.ask + " " + x.main;
@@ -523,6 +534,8 @@ window.DRUHAK = function (A) {
   // Nápoveda podľa toho, čo dieťa odpovedalo.
   function diagnose(x, v) {
     var a = x.a, b = x.b;
+    if (x.traps && x.traps[v]) return x.traps[v];
+    if (x.tip && !x.s && x.trap !== +v) return x.tip;
     if (x.k === "text") return "Najdi to v příběhu.";
     if (x.k === "pick" && x.row) return x.row.length > 3 ? "Nejdřív spočítej levou stranu." : "Nejdřív se podívej na desítky.";
     if (x.k !== "num") return x.k === "order" ? "Které je v abecedě dřív?" : "";
@@ -537,11 +550,11 @@ window.DRUHAK = function (A) {
       if (x.s === "+" && v === x.ans - 10) return "Jedna desítka se ztratila.";
       if (x.s === "−" && a % 10 < b % 10 && v % 10 === b % 10 - a % 10) return "Skákej k desítce a pak dál.";
       if (v > 9 && v < 100 && v % 10 * 10 + Math.floor(v / 10) === x.ans) return "Prohozené číslice. Desítky jsou vlevo.";
-      if (Math.abs(v - x.ans) === 1) return "Skoro! Zkus to po skocích.";
+      if (Math.abs(v - x.ans) === 1) return x.line ? "Skoro! Zkus to po skocích." : "Skoro! " + x.tip;
     }
     if (x.type === "rozlozit") return "Kolik je v čísle desítek a kolik jednotek?";
     if (x.rows && large(x.rows)) return "Pomůže, co už víš.";
-    return x.line ? "Zkus to po skocích." : x.side ? "Obě strany mají mít stejně." : x.rows ? "Spočítej řady." : x.text ? "Přečti si to znovu: co se stalo?" : "";
+    return x.tip ? x.tip : x.line ? "Zkus to po skocích." : x.side ? "Obě strany mají mít stejně." : x.rows ? "Spočítej řady." : x.text ? "Přečti si to znovu: co se stalo?" : "";
   }
   function right() {
     S.fb = "ok"; S.g2hint = ""; S.typed = "";
@@ -566,11 +579,12 @@ window.DRUHAK = function (A) {
     if (x.k === "text") { S.stage = 2; S.fb = "ok"; A.chime(); return A.render(); }
     right();
   }
-  function digit(v) { if (S.busy || S.g2show) return; S.fb = ""; S.typed = ((S.typed || "") + v).replace(/^0+(?=\d)/, "").slice(0, 3); paint(); }
+  function digit(v) { if (S.busy || S.g2show) return; S.fb = ""; S.typed = ((S.typed || "") + v).replace(/^0+(?=\d)/, "").slice(0, 4); paint(); }
   function paint() { var b = document.querySelector(".g2card .mbox"); if (!b) return A.render(); b.textContent = S.typed || "?"; b.classList.toggle("typed", !!S.typed); var f = document.getElementById("mfb"); if (f) f.innerHTML = A.fbHtml(); }
   function setup(key, v) { A.save(); A.track("nastaveni", { pole: key, hodnota: v }); }
   function act(name, b) {
-    var v = b.dataset.v, x, g = cfg();
+    var v = b.dataset.v, x, g = cfg(), t3 = third() && T3.set(name, v);
+    if (t3) { setup(t3[0], t3[1]); return A.refresh(name === "g3-times"); }
     if (name === "g2-step") { g.step = +v; setup("g2-step", v); return A.refresh(); }
     if (name === "g2-spell") { g.spell = +v; setup("g2-spell", v); return A.refresh(); }
     if (name === "g2-times") { var i = g.times.indexOf(+v); if (i >= 0) g.times.splice(i, 1); else g.times.push(+v); setup("g2-times", tables().join(",") || "0"); return A.refresh(true); }
@@ -601,10 +615,10 @@ window.DRUHAK = function (A) {
   }
   function text(it) { // na víťaznú obrazovku
     var x = it[2].q2;
-    if (x.k === "text") return x.title; if (x.k === "paper") return x.word; if (x.full) return x.full; if (x.big) return x.big + " " + x.ans;
+    if (x.k === "text") return x.title; if (x.k === "paper") return x.word; if (x.table) return ""; if (x.full) return x.full; if (x.main) return x.main + " – " + x.ans; if (x.big) return x.big + " " + x.ans;
     if (x.row) return x.row.map(function (v) { return v === null ? x.ans : v; }).join(" ");
-    if (x.k === "order") return x.ans.join(", "); if (x.tail) return x.text + x.ans; if (x.inline) return x.ans;
+    if (x.k === "order") return x.ans.join(x.list ? " " : ", "); if (x.tail) return x.text + x.ans; if (x.inline) return x.ans;
     return x.why || String(x.ans);
   }
-  return { ctx: ctx, quick: quick, settings: settings, welcome: welcome, welcomed: welcomed, render: render, act: act, key: key, text: text, cfg: cfg, stepBtns: stepBtns, timesBtns: timesBtns, spellBtns: spellBtns, ASK: ASK, _levels: { m: mathLevels, p: spellLevels, c: readLevels } };
+  return { grades: T3 ? [1, 2, 3] : [1, 2], ctx: ctx, quick: quick, settings: settings, welcome: welcome, welcomed: welcomed, render: render, act: act, key: key, text: text, cfg: cfg, stepBtns: stepBtns, timesBtns: timesBtns, spellBtns: spellBtns, ASK: ASK, _levels: { m: mathLevels, p: spellLevels, c: readLevels } };
 };

@@ -252,3 +252,30 @@ html.caps .g2card [data-act="g2-peek"] { font-size: .85rem; }
 html.caps .g2-slot { font-size: 1.4rem; }
 @media (max-width: 330px) { html.caps .g2card .mhint { font-size: .85rem; } }
 @media (orientation: portrait) and (max-height: 570px) { html.caps .g2-why { font-size: 1rem; } html.caps .g2-q:not(.g2-story) { font-size: 1.6rem; } }
+/* 3. ročník: tabuľka nad otázkou, zoradené vety pod sebou, tri ročníky v jednom riadku */
+.g2-table { border-collapse: separate; border-spacing: 4px; table-layout: fixed; width: min(100%, 360px); font-family: var(--font-display); font-weight: 800; }
+.g2-table caption { font: 700 1rem var(--font-body, inherit); margin-bottom: 2px; }
+.g2-table th { font-size: 1.05rem; }
+.g2-table td { font-size: 1.35rem; text-align: center; background: #eef3fb; border-radius: 8px; padding: 2px 0; }
+.g2-slots.list { grid-template-columns: 1fr; gap: 6px; }
+.g2-slots.list span, html.caps .g2-slots.list span { font-size: 1.05rem; line-height: 1.15; padding: 6px 8px; min-height: 0; height: auto; }
+.seg.g3-order { display: grid; grid-template-columns: 1fr; }
+.g2-main.list + .g2-slot { margin-top: 0; }
+.g2-body:has(.g2-table) .g2-eq { font-size: 2.2rem; }
+@media (max-height: 600px) and (orientation: portrait) { .g2-table caption { display: none; } .g2-slot:has(+ .g2-why) { height: 38px; font-size: 1.4rem; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .g2-table caption { display: none; } .g2-table { border-spacing: 4px 0; } .g2-table th { font-size: .95rem; } .g2-table td { font-size: 1.15rem; }
+  .g2-body:has(.g2-table) { gap: 4px; } .g2-body:has(.g2-table) .g2-story { font-size: 1.2rem; line-height: 1.2; } .g2-body:has(.g2-table) .g2-eq { font-size: 1.8rem; } .g2-body:has(.g2-table) .g2-why { font-size: 1.05rem; }
+}
+
+/* po odpovedi s dôvodom už otázku netreba, dôvod musí byť vidno celý */
+.g2-body:has(.g2-slot.on + .g2-why) .g2-ask { display: none; }
+#s-g2 { display: grid; gap: 16px; }
+@media (max-height: 600px) and (orientation: portrait) {
+  .g2-body:has(.g2-table) { gap: 3px; }
+  .g2-body:has(.g2-table) .g2-story { font-size: 1.2rem; line-height: 1.2; }
+  .g2-body:has(.g2-table) .g2-eq { font-size: 1.9rem; }
+  html.caps .g2-main.list { font-size: 1.55rem; }
+  .g2-body:has(.g2-word.long) .g2-q { font-size: 1.35rem; line-height: 1.2; }
+  .g2-q + .g2-word.long { font-size: 1.35rem; }
+}
