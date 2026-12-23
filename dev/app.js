@@ -7,7 +7,7 @@
 
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
-    lines: {}, wins: 0, comics: {}, today: null, tipSeen: false,
+    lines: {}, wins: 0, comics: {}, today: null, tipSeen: false, splitTog: {},
     grade: 1, g2: null, g3: null, capsBy: {}, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
@@ -2621,7 +2621,7 @@
       '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
       '<div class="note">' + esc(note) + "</div>" +
       '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + '" id="word" data-act="toggle" title="' + esc(t("split")) + '" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
-      '<p class="hint">' + esc(lvOf(item).hint) + "</p>" +
+      '<p class="hint">' + esc(splitDef(lvOf(item)) && !S.split && hasSyllables(item) ? t("hintWhole") : lvOf(item).hint) + "</p>" +
       '<div class="extras">' + extras + "</div>" +
       "</section>" +
       '<div class="controls">' +
@@ -2695,6 +2695,8 @@
     }
     return -1;
   }
+  function splitKey(lv) { return lv.kind === "sentence" ? "sent" : lv.make ? "make" : "on"; } // vety a slová druháka si pamätajú zvlášť
+  function splitDef(lv) { return lv.kind !== "sentence" && !lv.make; } // predvolene po slabikách?
   function goTo(pos) {
     var lv = L().levels[S.level];
     S.pos = pos; S.revealed = false; S.busy = false; S.say = ""; S.fb = ""; S.showAns = false; S.load = [];
@@ -2702,7 +2704,7 @@
     var o = store.open && store.open[S.rideKey];
     if (o && o.order === S.order) { o.pos = pos; o.ok = S.okCount; o.tries = S.tries; save(); }
     clearFx(); // na pomalom zariadení nesmie zvyšok oslavy zakryť ďalšie slovo
-    S.split = lv.kind !== "sentence" && !lv.make; // druhák číta celé slovo, slabiky až po ťuknutí
+    S.split = splitDef(lv) !== !!(store.splitTog && store.splitTog[splitKey(lv)]); // druhák číta celé slovo, slabiky až po ťuknutí; ťuknutie platí aj pre ďalšie slová a jazdy (rodič 23. 12. 2026)
     S.view = "play"; render();
   }
 
@@ -3041,7 +3043,11 @@
     else if (act === "jump") { if (!S.busy) goTo(+b.dataset.i); }
     else if (act === "toggle") {
       var item = S.order[S.pos];
-      if (!S.busy && hasSyllables(item)) { S.split = !S.split; render(); }
+      if (!S.busy && hasSyllables(item)) {
+        S.split = !S.split;
+        var dl = splitDef(L().levels[S.level]); store.splitTog = store.splitTog || {}; store.splitTog[splitKey(L().levels[S.level])] = S.split !== dl; save();
+        render();
+      }
     }
     else if (act === "reveal") { S.revealed = true; render(); }
     else if (act === "speak") speak((S.order[S.pos][2] || {}).vyslovnost || plain(S.order[S.pos]));
