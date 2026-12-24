@@ -8,7 +8,7 @@
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
     lines: {}, wins: 0, comics: {}, today: null, tipSeen: false, splitTog: {},
-    grade: 1, g2: null, g3: null, capsBy: {}, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
+    grade: 1, g2: null, g3: null, capsBy: {}, pseudo: 3, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -1798,7 +1798,7 @@
     var picks = [], dull = [];
     // deti 20. 12. 2026: radšej ukázať príklady, ktorými sa dá pochváliť, nie 9 − 9 = 0 alebo 3 + 0
     var boring = function (it) { var q = it[2] && it[2].q ? mathText(it[2].q) : ""; return /(^|\D)(\d+) − \2(\D|$)|[+−] 0(\D|$)|(^|\D)0 \+|= 0$/.test(q); };
-    S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !(it[2] && it[2].taste) && itemLevel(it) === lv.id) (boring(it) ? dull : picks).push(it); });
+    S.order.forEach(function (it, k) { if (S.done[k] && !S.missed[k] && !extraItem(it) && itemLevel(it) === lv.id) (boring(it) ? dull : picks).push(it); });
     picks = picks.concat(dull).slice(0, 3);
     return '<section class="cando"><span class="cando-title">' + esc(t("canDoTitle")) + "</span><strong>" + esc(line) + "</strong>" +
       (picks.length ? '<span class="cando-words">' + picks.map(function (it) { return it[2] && it[2].q ? mathText(it[2].q) : it[2] && it[2].q2 ? G2.text(it) : cased(plain(it)); }).filter(Boolean).map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("") + "</span>" : "") +
@@ -2569,7 +2569,7 @@
       ok(); return;
     }
     if (S.showAns) return;
-    if (!(item[2].taste) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
+    if (!extraItem(item) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
     S.missed[S.pos] = true; S.retry[S.pos] = true; S.fb = "no";
     var n = S.tries[S.pos] = (S.tries[S.pos] || 0) + 1;
     play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
@@ -2608,7 +2608,7 @@
     if (anyPic) extras += slot(true, S.revealed && item[1] ? '<span class="picture" role="img">' + item[1] + "</span>" : '<span class="pic-wait"></span>');
     // Jedna veľkosť písma na celé Sedenie: podľa najdlhšej Položky.
     var size = Math.max.apply(null, S.order.map(function (it) { return sizeN(it, lv); }));
-    var note = meta.taste ? t("taste") : meta.vyslovnost ? t("saidAs", { x: meta.vyslovnost }) : "";
+    var note = meta.pseudo ? t("pseudo") : meta.taste ? t("taste") : meta.vyslovnost ? t("saidAs", { x: meta.vyslovnost }) : "";
     app.innerHTML =
       '<div class="topbar">' +
       '<button class="icon-btn" data-act="map" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
@@ -2752,7 +2752,7 @@
     var levels = L().levels, lv = levels[S.level], main = 0, first = 0, mix = 0, mixFirst = 0, mixLv = "";
     S.order.forEach(function (it, k) {
       if (it[2] && it[2].mix) { mix++; mixLv = it[2].lvl; if (S.done[k] && !S.missed[k]) mixFirst++; return; }
-      if (it[2] && (it[2].taste || it[2].review)) return;
+      if (it[2] && (it[2].taste || it[2].pseudo || it[2].review)) return;
       main++;
       if (S.done[k] && !S.missed[k]) first++;
     });
@@ -2795,8 +2795,65 @@
       out.push(it);
       if ((k + 1) % 3 === 0 && tasters.length) out.push(tasters.shift());
     });
-    return out.concat(tasters);
+    return addPseudo(out.concat(tasters), lv);
   }
+  // Vymyslené slová (rodič 24. 12. 2026, proti hádaniu podľa začiatku slova): skutočné slovo levelu
+  // s inou samohláskou v jednej slabike (MA-SO → MA-SU). Stavba aj písmená ostanú, uhádnuť sa nedá.
+  // Nepočítajú sa do postupu; po ✓ sa ukáže mimozemšťan.
+  var PSEUDO_BAD = ["prd", "sra", "ser", "kak", "kurv", "pič", "píč", "pic", "čůr", "čur", "hovn", "jeb", "mrd", "kokot", "debil", "kret", "buzn", "chca", "zadek", "prc", "šuk", "kund", "pind", "fuk", "lul", "pyj", "sex", "čub", "děvk", "idiot", "blb", "smrd", "zmrd", "hajzl", "pakl"];
+  // bežné slová a tvary, ktoré v Slovníku nie sú, ale zmenou samohlásky by vznikli (z UX review 24. 12. 2026)
+  var PSEUDO_REAL = ["papa", "hady", "kose", "leda", "gama", "beta", "lono", "kaci", "malo", "mela", "dole", "mame", "mate", "tady", "tedy", "doma", "lesa", "pata", "repa", "vole", "kolo", "kola", "nese", "nosi", "pije", "peje", "laje", "myje", "meje", "maje", "seda", "sady", "sopa"];
+  function bare(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ů/g, "u"); }
+  var dictWords = null;
+  function realWord(x) {
+    if (!dictWords) {
+      dictWords = {};
+      ((window.SLOVNIK || {})[store.lang] || []).forEach(function (w) { dictWords[bare(w.slovo.replace(/-/g, ""))] = 1; });
+      PSEUDO_REAL.forEach(function (w) { dictWords[w] = 1; });
+    }
+    return !!dictWords[bare(x)];
+  }
+  function pseudoFrom(word) {
+    var ch = word.split(""), ok = learnedLetters(), spots = [];
+    function vow(c) { return c && (ALL_V + "ě").indexOf(c) >= 0; }
+    function near(i, d) { var j = i + d; while (ch[j] === "-") j += d; return ch[j]; }
+    // vo viacslabičnom slove sa posledná slabika nemení: inak by vznikali skutočné tvary (MASO → MASU, MASE)
+    var last = word.lastIndexOf("-");
+    if (last < 0) return ""; // jednoslabičné slová sa nemenia: skoro vždy vznikne skutočné (VLAK → VLEK, JDE → JDU)
+    ch.forEach(function (c, i) { if ("aeou".indexOf(c) >= 0 && i < last && !vow(near(i, -1)) && !vow(near(i, 1))) spots.push(i); });
+    shuffle(spots);
+    for (var k = 0; k < spots.length; k++) {
+      var i = spots[k], alt = shuffle("aeou".replace(ch[i], "").split("")).filter(function (v) { return !school() || schoolUpTo() === "all" || ok.indexOf(v) >= 0; });
+      for (var m = 0; m < alt.length; m++) {
+        var c2 = ch.slice(); c2[i] = alt[m];
+        var w = c2.join(""), flat = w.replace(/-/g, "");
+        if (realWord(flat) || PSEUDO_BAD.some(function (b) { return flat.indexOf(b) >= 0; })) continue;
+        return w;
+      }
+    }
+    return "";
+  }
+  function addPseudo(list, lv) {
+    var n = store.pseudo || 0;
+    if (!n || !lv || !lv.dict || !(window.SLOVNIK || {})[store.lang] || list.length < 8) return list;
+    var used = {}, made = [];
+    shuffle(levelItems(lv).filter(function (it) { return !it[2].vlastniJmeno && !(it[2].znaky || []).length; })).some(function (it) {
+      var w = pseudoFrom(it[0]);
+      if (w && !used[w]) { used[w] = 1; made.push([w, "👽", { temy: [], narocnost: it[2].narocnost, pseudo: true, lvl: lv.id, kind: lv.kind }]); }
+      return made.length >= n;
+    });
+    var out = list.slice(), step = Math.floor(out.length / (made.length + 1));
+    made.forEach(function (it, k) { // nahradí slovo levelu, nie ochutnávku ani slovo z utvrdzovaného levelu
+      var start = Math.max(2, step * (k + 1) + Math.floor(Math.random() * 3) - 1); // nie vždy na tom istom mieste
+      for (var p = start; p < out.length; p++) {
+        var m = out[p][2] || {};
+        var near = (out[p - 1] && out[p - 1][2] && out[p - 1][2].pseudo) || (out[p + 1] && out[p + 1][2] && out[p + 1][2].pseudo);
+        if (!m.taste && !m.mix && !m.pseudo && !near) { out[p] = it; break; }
+      }
+    });
+    return out;
+  }
+  function extraItem(it) { return !!(it && it[2] && (it[2].taste || it[2].pseudo)); }
   // Počítanie má málo rôznych príkladov (napr. 1 až 5): jazda sa doplní opakovaním, aby mala plnú dĺžku.
   function fillUp(list, lv, n) {
     if (lv.gen !== "math" || !list.length) return list;
@@ -2829,7 +2886,7 @@
       for (var k = 0; k < 5 - m && b.length; k++) out.push(b.shift());
       for (k = 0; k < m && a.length; k++) out.push(a.shift());
     }
-    return out;
+    return addPseudo(out, lv);
   }
   // Rozrobená jazda: kto odskočí na trať a vráti sa na ten istý level, pokračuje tam, kde prestal
   // (čítanie aj počítanie). Nová jazda len cez „Začít znovu“ dolu pod jazdou. Platí najviac 3 dni.
@@ -2912,7 +2969,7 @@
     S.busy = true;
     var lv = L().levels[S.level], item = S.order[S.pos];
     // Ochutnávka sa do Zvládnutia nepočíta; slovo s chybou v tejto jazde už ako „na prvý pokus“ nie.
-    if (!(item[2] && item[2].taste) && !S.done[S.pos] && !S.missed[S.pos]) markItem(itemLevel(item), item[0], true);
+    if (!extraItem(item) && !S.done[S.pos] && !S.missed[S.pos]) markItem(itemLevel(item), item[0], true);
     S.done[S.pos] = true; delete S.retry[S.pos]; save();
     var el = document.getElementById("word");
     // Bežné „OK“ je len potvrdenie (zvuk, poskočenie slova, zelené číslo), bez prskavky.
@@ -2935,7 +2992,7 @@
     if (S.busy) return;
     var lv = L().levels[S.level];
     var item = S.order[S.pos];
-    if (!(item[2] && item[2].taste) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
+    if (!extraItem(item) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
     S.retry[S.pos] = true; S.missed[S.pos] = true;
     // Krátke mäkké potvrdenie, že sa slovo ešte vráti, potom ďalšie.
     S.busy = true;
@@ -3151,6 +3208,9 @@
     $("s-mix-label").textContent = t("sMix");
     $("s-mix-help").textContent = t("sMixHelp");
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
+    $("s-pseudo-label").textContent = t("sPseudo");
+    $("s-pseudo-help").textContent = t("sPseudoHelp");
+    seg("s-pseudo", [0, 2, 3, 5].map(function (m) { return [String(m), m ? String(m) : t("off")]; }), String(store.pseudo || 0), function (v) { store.pseudo = +v; });
     $("s-variant-label").textContent = t("sVariant");
     $("s-variant-help").textContent = t("sVariantHelp");
     $("s-variant").closest(".field").hidden = true; // A/B skončilo: zbierka je štandard (rodič 20. 12. 2026)

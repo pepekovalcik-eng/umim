@@ -1692,3 +1692,8 @@ html.caps .stat-ask, html.caps .stat-ask *, html.caps #stat-dlg, html.caps #stat
 /* na výšku o 2 px väčšie písmo v cvičení (rodič 23. 12. 2026); na šírku ostáva */
 @media (orientation: portrait) { .view-play .word:not(.sent) { font-size: clamp(2.2rem, calc(min(100vw, 760px) * 1.12 / var(--n) + 2px), 10.5rem); } }
 @media (orientation: portrait) and (max-height: 720px) { .view-play .word:not(.sent) { font-size: clamp(2.2rem, min(calc(min(100vw, 760px) * 1.12 / var(--n) + 2px), 19svh), 10.5rem); } }
+
+/* vymyslené slová: „Vypnuto“ sa nesmie zalomiť (UX review 24. 12. 2026) */
+#s-pseudo button:first-child { flex: 1.8; white-space: nowrap; }
+/* pole otvorené z Průvodce nesmie ostať pod lepiacim pruhom nastavení */
+#settings .field { scroll-margin-top: 72px; }

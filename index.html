@@ -24,7 +24,7 @@
     if (h === "#hrat" && !saved) addEventListener("hashchange", function () { if (!location.hash && !known()) location.reload(); });
   }
   else addEventListener("hashchange", function () { if (location.hash === "#hrat") location.reload(); });
-  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=3efb7ac9">' : '<link rel="stylesheet" href="stranky.css?v=43fbcc87">');
+  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=a6573924">' : '<link rel="stylesheet" href="stranky.css?v=43fbcc87">');
 })();
 </script>
 <noscript><link rel="stylesheet" href="stranky.css?v=43fbcc87"></noscript>
@@ -225,6 +225,10 @@
       <div class="seg" id="s-mix"></div>
       <small class="help" id="s-mix-help"></small>
     </div>
+    <div class="field"><span id="s-pseudo-label"></span>
+      <div class="seg" id="s-pseudo"></div>
+      <small class="help" id="s-pseudo-help"></small>
+    </div>
     <div class="field"><label for="s-wow" id="s-wow-label"></label>
       <div class="slider"><input id="s-wow" type="range" min="1" max="10" step="1"><output id="s-wow-num" for="s-wow"></output></div>
     </div>
@@ -276,6 +280,6 @@
   </form>
 </dialog>
 
-<script>document.write(HRAJE ? '<script src="content.js?v=86e2bbb9"><\/script><script src="slovnik/cs.js?v=f5d581f1"><\/script><script src="prenos.js?v=daa5cb65"><\/script><script src="app.js?v=2891b2a9"><\/script><script src="analytika.js?v=780dd681"><\/script><script src="ucet.js?v=c340ea02"><\/script>' : '<script src="stranky.js?v=bc2bdb1e"><\/script>');</script>
+<script>document.write(HRAJE ? '<script src="content.js?v=76d609c4"><\/script><script src="slovnik/cs.js?v=f5d581f1"><\/script><script src="prenos.js?v=daa5cb65"><\/script><script src="app.js?v=57ed48b1"><\/script><script src="analytika.js?v=780dd681"><\/script><script src="ucet.js?v=c340ea02"><\/script>' : '<script src="stranky.js?v=bc2bdb1e"><\/script>');</script>
 </body>
 </html>
