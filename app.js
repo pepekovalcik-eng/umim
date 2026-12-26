@@ -281,6 +281,14 @@
     });
     return due >= 0 ? due : learn;
   }
+  // „Další level“ po jazde ide vždy dopredu: najbližší vyšší level s obsahom po tom, na ktorý sa ťuklo.
+  // Kontrolu nižšieho levelu ponúka len trať (rodič 26. 12. 2026: po leveli 3 appka skočila na Písmená).
+  function levelAfter() {
+    var levels = L().levels, base = S.from >= 0 ? S.from : S.level;
+    if (S.level > base && passed(levelInfo(levels[S.level]).state)) base = S.level; // zmiešaná jazda a vyšší level už ide tiež
+    for (var i = base + 1; i < levels.length; i++) if (levelItems(levels[i]).length) return i;
+    return -1;
+  }
   // Level, ktorý sa utvrdzuje: najbližší neprázdny level pred novým, ak už ide, ale hviezdu ešte nemá.
   function firmIdx(i) {
     var levels = L().levels;
@@ -2648,7 +2656,7 @@
   function tipGone() { if (!store.tipSeen) { store.tipSeen = true; save(); var ft = document.querySelector(".first-tip"); if (ft) ft.remove(); } }
   function todayRides() { return store.today && store.today.day === today() ? store.today.n : 0; }
   function renderWin() {
-    var last = S.level >= L().levels.length - 1, lv = L().levels[S.level];
+    var last = levelAfter() < 0, lv = L().levels[S.level];
     var st = levelInfo(lv).state, stay = !passed(st);
     var msg = S.levelUp === "star" ? t("winStar", { n: S.upN }) : S.levelUp === "good" ? t("winGood", { n: S.upN })
       : st === "learning" && S.rideShare >= PASS ? t("winAlmost") : t("winRide");
@@ -3132,12 +3140,8 @@
       save(); render();
     }
     else if (act === "nextLevel") {
-      var ni = nextLevelIdx(); // odporúčaný level (kontrola, zopakovanie alebo prvý, ktorý sa učí)
-      if (ni < 0 || ni === S.level) {
-        ni = S.level + 1;
-        while (ni < L().levels.length - 1 && !levelItems(L().levels[ni]).length) ni++;
-      }
-      openLevel(ni);
+      var ni = levelAfter();
+      if (ni >= 0) openLevel(ni); else { S.view = "map"; render(); }
     }
   });
   addEventListener("keydown", function (e) {
