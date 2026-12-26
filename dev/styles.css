@@ -228,8 +228,10 @@ html, body { overflow-x: clip; }
   font-weight: 800; font-variant-numeric: tabular-nums; font-size: .95rem; min-width: 0;
 }
 .grid button.done { background: var(--green); color: #fff; }
-.grid button.retry { box-shadow: inset 0 0 0 3px var(--coral); }
-.grid button.cur { background: var(--blue); color: #fff; }
+.grid button.done.fixed { background: var(--sun); color: var(--ink); }
+.grid button.retry { background: #cf3a25; color: #fff; position: relative; }
+.grid button.retry::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #fff; } /* chyba sa pozná aj bez farby */
+.grid button.cur { background: var(--blue); color: #fff; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue); }
 .tip { background: var(--paper); border-radius: 20px; padding: 12px 18px; color: var(--muted); }
 .tip summary { font-weight: 800; cursor: pointer; }
 .tip p { margin: 8px 0 4px; max-width: 65ch; }
@@ -359,7 +361,7 @@ dialog::backdrop { background: rgba(23, 35, 63, .55); }
   .view-play .topbar h1 { font-size: 1.2rem; }
   .view-play .topbar .icon-btn { width: 40px; height: 40px; }
   .view-play .rail, .view-play .tip, .view-play .foot, .view-play .hint { display: none; }
-  /* mriežka čísel sa na šírku zmení na rad bodiek: zelená = prečítané, modrá = tu sme */
+  /* mriežka čísel sa na šírku zmení na rad bodiek: zelená = prečítané, červená = chyba, žltá = opravená chyba */
   .view-play .grid { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 5px; pointer-events: none; }
   .view-play .grid button { flex: 1; height: 10px; padding: 0; font-size: 0; border-radius: 5px; }
   .view-play .card { grid-column: 1; grid-row: 3 / 5; padding: 8px 12px; gap: 4px; justify-content: space-between; }
@@ -724,7 +726,8 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .mfb-slot { position: absolute; top: 10px; right: 10px; height: 44px; display: flex; align-items: center; pointer-events: none; }
 .mfb { animation: mfbIn .25s ease-out; }
 .mfb.ok { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 1.6rem; font-weight: 900; box-shadow: 0 3px 0 #0e6e4f; }
-.mfb.no { background: #ffd34d; color: #5a4300; font-weight: 800; font-size: .85rem; padding: 8px 12px; border-radius: 999px; box-shadow: 0 3px 0 #d9a91a; }
+.mfb.ok.fixed { background: var(--sun); color: var(--ink); box-shadow: 0 3px 0 #d9a91a; }
+.mfb.no { background: #cf3a25; white-space: nowrap; color: #fff; font-weight: 800; font-size: .85rem; padding: 8px 12px; border-radius: 999px; box-shadow: 0 3px 0 #9c2817; }
 @keyframes mfbIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mfb { animation: none; } }
 .meq .mbig { white-space: nowrap; }
@@ -830,7 +833,7 @@ html.caps #ucet, html.caps #ucet * { text-transform: none; } /* okno účtu čí
 .mpic.big .mgrp .mt i, .meq.mrowq .mcol .mgrp .mt i { font-size: calc(.8rem * var(--k)); bottom: calc(-13px * var(--k)); }
 .mpic.big .mgrp:has(.mt i) .mrow + .mrow, .meq.mrowq .mcol .mgrp:has(.mt i) .mrow + .mrow { margin-top: calc(14px * var(--k)); }
 .mpic.big .mgrp:has(.mt i), .meq.mrowq .mcol .mgrp:has(.mt i) { padding-bottom: calc(16px * var(--k)); }
-.mfb.x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--red, #d64545); color: #fff; font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.mfb.x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #d8402a; color: #fff; font-size: 1.3rem; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
 .mhead .mfb-slot, .mhead .mfb { flex: none; }
 
 /* ===== Počítanie v5 (UX review 19. 12. 2026): plocha príkladu .xq, jedna veľkosť na jazdu, nič nepretečie =====
@@ -1102,7 +1105,10 @@ html.caps details.tip p { text-transform: none; } /* tip číta rodič */
 html.caps .view-welcome .help { text-transform: none; }
 /* rodič 20. 12. 2026: v pruhu postupu ide vozidlo dieťaťa namiesto modrej bodky; karta bez tlačidiel */
 @media (orientation: landscape) and (max-height: 540px) {
-  .view-play .grid button.cur { background: transparent; position: relative; overflow: visible; }
+  .view-play .grid button.retry { height: 6px; align-self: center; }
+  .view-play .grid button.retry::after { display: none; }
+  .view-play .grid button.done.fixed { box-shadow: inset 0 0 0 1.5px #b07c00; }
+  .view-play .grid button.cur { background: transparent; box-shadow: none; position: relative; overflow: visible; }
   .view-play .grid button.cur::after { content: attr(data-v); position: absolute; left: 50%; top: 50%; translate: -50% -55%; scale: -1 1; font-size: 24px; line-height: 1; }
 }
 .extras .pic-wait { display: inline-block; width: 1px; height: 1px; }

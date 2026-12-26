@@ -2531,8 +2531,15 @@
     if (q.op === "compare") return q.a + " " + q.ans + " " + q.b;
     return String(q.ans);
   }
+  // Číslo v mriežke jazdy (na šírku dielik pruhu): zelené = na prvý pokus, červené = chyba, ešte sa vráti,
+  // žlté = chyba už opravená (rodič 26. 12. 2026). Rovnako v čítaní, počítaní aj vo vyšších ročníkoch.
+  function gridBtn(i) {
+    var fixed = S.done[i] && S.missed[i], cls = i === S.pos ? "cur" : fixed ? "done fixed" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
+    var say = cls === "done fixed" ? t("dotFixed") : cls === "retry" ? t("dotBad") : "";
+    return '<button class="' + cls + '" data-act="jump" data-i="' + i + '"' + (say ? ' aria-label="' + (i + 1) + ", " + esc(say) + '"' : "") + (cls === "cur" ? ' aria-current="step" data-v="' + routeT().e + '"' : "") + ">" + (i + 1) + "</button>";
+  }
   function fbHtml() {
-    return S.fb === "ok" ? '<span class="mfb ok" aria-hidden="true">' + IC.yes + '</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : S.fb === "x" ? '<span class="mfb x" aria-hidden="true">' + IC.no + '</span>' : "";
+    return S.fb === "ok" ? '<span class="mfb ok' + (S.missed[S.pos] ? " fixed" : "") + '" aria-hidden="true">' + IC.yes + '</span>' : S.fb === "no" ? '<span class="mfb no">' + esc(t("tryAgain")) + "</span>" : S.fb === "x" ? '<span class="mfb x" aria-hidden="true">' + IC.no + '</span>' : "";
   }
   function renderMathPlay() {
     var lv = L().levels[S.level], n = S.order.length, item = S.order[S.pos], meta = item[2] || {};
@@ -2557,14 +2564,13 @@
       mathPad(item) +
       '<div class="grid">' +
       S.order.map(function (_, i) {
-        var cls = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
-        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '"' + (cls === "cur" ? ' data-v="' + routeT().e + '"' : "") + ">" + (i + 1) + "</button>";
+        return gridBtn(i);
       }).join("") +
       "</div>" +
       '<details class="tip"><summary>' + esc(t("tipTitle")) + "</summary><p>" + esc(ilv.tip) + "</p></details>" +
       '<div class="foot"><button class="btn link" data-act="restart">↺ ' + esc(t("restart")) + "</button></div>";
   }
-  // Odpoveď dieťaťa. Správne: zelená ✓ vpravo hore a ďalej ako ✓ pri čítaní. Zle: žlté „Zkus to znovu“
+  // Odpoveď dieťaťa. Správne: zelená ✓ vpravo hore (po chybe žltá) a ďalej ako ✓ pri čítaní. Zle: červené „Zkus to znovu“
   // a obrázok s vecami; 2. chyba veci s číslami; 3. chyba appka ukáže výsledok a dieťa naň ťukne.
   function mathAnswer(v) {
     if (S.busy) return;
@@ -2578,7 +2584,7 @@
     }
     if (S.showAns) return;
     if (!extraItem(item) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
-    S.missed[S.pos] = true; S.retry[S.pos] = true; S.fb = "no";
+    S.missed[S.pos] = true; S.retry[S.pos] = true; delete S.done[S.pos]; S.fb = "no";
     var n = S.tries[S.pos] = (S.tries[S.pos] || 0) + 1;
     play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]);
     if (n >= 2) {
@@ -2642,8 +2648,7 @@
       '<button class="icon-btn" data-act="next" aria-label="' + esc(t("nextItem")) + '">' + IC.fwd + "</button></div>" +
       '<div class="grid">' +
       S.order.map(function (_, i) {
-        var cls = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : "";
-        return '<button class="' + cls + '" data-act="jump" data-i="' + i + '"' + (cls === "cur" ? ' data-v="' + routeT().e + '"' : "") + ">" + (i + 1) + "</button>";
+        return gridBtn(i);
       }).join("") +
       "</div>" +
       '<details class="tip"><summary>' + esc(t("tipTitle")) + "</summary><p>" + esc(lv.tip) + "</p></details>" +
@@ -3001,7 +3006,7 @@
     var lv = L().levels[S.level];
     var item = S.order[S.pos];
     if (!extraItem(item) && !S.missed[S.pos] && !S.done[S.pos]) { markItem(itemLevel(item), item[0], false); save(); }
-    S.retry[S.pos] = true; S.missed[S.pos] = true;
+    S.retry[S.pos] = true; S.missed[S.pos] = true; delete S.done[S.pos]; // aj hotové slovo sa po ✕ vráti
     // Krátke mäkké potvrdenie, že sa slovo ešte vráti, potom ďalšie.
     S.busy = true;
     var el = document.getElementById("word"), note = document.querySelector(".note"), at = S.order;
@@ -3312,7 +3317,7 @@
 
   if (window.DRUHAK) G2 = window.DRUHAK({
     store: store, S: S, app: app, esc: esc, t: t, save: save, track: track, render: render, ok: ok, goTo: goTo, shuffle: shuffle, speak: speak, canSpeak: canSpeak, chime: chime,
-    skipShow: skipShow, markItem: markItem, itemLevel: itemLevel, lvOf: lvOf, rideTitle: rideTitle, shownNo: shownNo, fbHtml: fbHtml, thing: mThing,
+    skipShow: skipShow, markItem: markItem, itemLevel: itemLevel, lvOf: lvOf, rideTitle: rideTitle, shownNo: shownNo, fbHtml: fbHtml, gridBtn: gridBtn, thing: mThing,
     ic: function () { return IC; }, vehicle: function () { return routeT().e; }, level: function () { return L().levels[S.level]; },
     nextOpen: function (from) { return nextOpen(null, from); },
     buzz: function () { play([[392, 0, 0.16, "sine"], [330, 0.13, 0.26, "sine"]]); },

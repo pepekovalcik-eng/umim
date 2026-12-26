@@ -527,7 +527,7 @@ window.DRUHAK = function (A) {
       '<section class="card mcard g2card' + (x.raw || lv.raw ? " raw" : "") + " g2-" + S.mod + '" data-pad="' + padKind(x) + '"><div class="mhead"><div class="eyebrow">' + esc(A.t("of", { kind: A.t("kinds")[lv.kind] || "", a: A.shownNo(), b: n })) + '</div><span class="mfb-slot" id="mfb" aria-live="polite">' + A.fbHtml() + "</span></div>" +
       '<div class="g2-body" id="word">' + body(x) + "</div>" +
       '<p class="hint mhint">' + (sound ? '<button class="chip-btn" data-act="g2-say" aria-label="Poslechni">🔊</button> ' : "") + "<span>" + esc(hint) + "</span></p></section>" + (x.raw || lv.raw ? pad(x).replace('class="controls', 'class="raw controls') : pad(x)) +
-      '<div class="grid">' + S.order.map(function (_, i) { var c = i === S.pos ? "cur" : S.done[i] ? "done" : S.retry[i] ? "retry" : ""; return '<button class="' + c + '" data-act="jump" data-i="' + i + '"' + (c === "cur" ? ' data-v="' + A.vehicle() + '"' : "") + ">" + (i + 1) + "</button>"; }).join("") + "</div>" +
+      '<div class="grid">' + S.order.map(function (_, i) { return A.gridBtn(i); }).join("") + "</div>" +
       '<details class="tip"><summary>' + esc(A.t("tipTitle")) + "</summary><p>" + esc(lv.tip) + '</p></details><div class="foot"><button class="btn link" data-act="restart">↺ ' + esc(A.t("restart")) + "</button></div>";
   }
 
@@ -563,7 +563,7 @@ window.DRUHAK = function (A) {
   function wrong(v) {
     var x = q(), it = S.order[S.pos];
     if (!it[2].taste && !S.missed[S.pos] && !S.done[S.pos]) A.markItem(A.itemLevel(it), it[0], false);
-    S.missed[S.pos] = true; S.retry[S.pos] = true; A.save();
+    S.missed[S.pos] = true; S.retry[S.pos] = true; delete S.done[S.pos]; A.save();
     var n = S.tries[S.pos] = (S.tries[S.pos] || 0) + 1;
     A.buzz(); S.typed = ""; S.sel = [];
     // pri dvoch možnostiach je druhý pokus zbytočný: rovno správne slovo a dôvod
