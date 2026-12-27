@@ -2114,6 +2114,10 @@
     track("prvni-spusteni", { trasa: routeKind(), pismeno: picked ? picked.dataset.v : "zadne", cislo: store.mschool });
   }
 
+  // Dlaždice na úvode majú jeden tvar (rodič 27. 12. 2026): obrázok vľavo, veľký názov, pod ním popis.
+  function tile(cls, attrs, pic, name, sub) {
+    return '<button class="module ' + cls + '" ' + attrs + '><span class="pic">' + pic + '</span><span class="txt"><strong>' + esc(name) + "</strong><span>" + esc(sub) + "</span></span></button>";
+  }
   function renderHome() {
     app.innerHTML =
       '<div class="topbar"><button class="icon-btn" data-act="guide" aria-label="' + esc(t("guideBtn")) + '">' + IC.info + "</button>" +
@@ -2122,10 +2126,10 @@
       (G2 && store.lang === "cs" ? '<div class="seg g2-grade" role="group" aria-label="Ročník">' + gradeBtns("grade") + "</div>" : "") +
       '<p class="lead">' + esc(t("pick")) + "</p>" +
       '<div class="modules">' +
-      '<button class="module read" data-act="mod" data-v="read"><span class="pic">📖</span><strong>' + esc(t("reading")) + "</strong><span>" + esc(t("readingSub")) + "</span></button>" +
-      '<button class="module math" data-act="mod" data-v="math"><span class="pic">🔢</span><strong>' + esc(t("math")) + "</strong><span>" + esc(t("mathSub")) + "</span></button>" +
-      (grade2() ? '<button class="module spell" data-act="mod" data-v="spell"><span class="pic">✏️</span><strong>' + esc(t("spell")) + "</strong><span>" + esc(t("spellSub")) + "</span></button>" : "") +
-      (comicList().length ? '<button class="module comics" data-act="comics"><span class="pic">💬</span><span class="txt"><strong>' + esc(t("comics")) + "</strong><span>" + esc(t("comicsSub")) + "</span></span></button>" : "") +
+      tile("read", 'data-act="mod" data-v="read"', "📖", t("reading"), t("readingSub")) +
+      tile("math", 'data-act="mod" data-v="math"', "🔢", t("math"), t("mathSub")) +
+      (grade2() ? tile("spell", 'data-act="mod" data-v="spell"', "✏️", t("spell"), t("spellSub")) : "") +
+      (comicList().length ? tile("comics", 'data-act="comics"', "💬", t("comics"), t("comicsSub")) : "") +
       storiesTile() +
       '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (isB() ? collHtml(false) + boardHtml(-1) : "");
   }
@@ -2142,8 +2146,7 @@
   function storiesTile() {
     if (store.lang !== "cs") return "";
     var ok = storiesReady();
-    return '<button class="module comics stories" data-act="stories"' + (ok ? "" : " disabled") + '><span class="pic">🔎</span><span class="txt"><strong>' + esc(t("stories")) + "</strong><span>" +
-      esc(t(ok ? "storiesSub" : "storiesSoon")) + "</span></span></button>";
+    return tile("stories", 'data-act="stories"' + (ok ? "" : " disabled"), "🔎", t("stories"), t(ok ? "storiesSub" : "storiesSoon"));
   }
   function renderStories() {
     var l = grade2() || !school() || schoolUpTo() === "all" ? "all" : learnedLetters().join(",");

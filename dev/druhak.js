@@ -346,7 +346,7 @@ window.DRUHAK = function (A) {
 
   // ---------- texty rozhrania ----------
   var UI = {
-    readingSub: "Slova, věty a příběhy", mathSub: "Do 100, násobení a dělení", spell: "Pravopis", spellSub: "Doplň písmeno, diktát",
+    readingSub: "Slova, věty a příběhy", mathSub: "Do 100, krát a děleno", spell: "Pravopis", spellSub: "Doplň písmeno, diktát",
     comicsSub: "Čteme spolu s rodičem",
     locked: "Až to budete brát",
     kinds: { letter: "Písmeno", syllable: "Slabika", word: "Slovo", sentence: "Věta", math: "Příklad", spell: "Úkol", text: "Příběh" },
