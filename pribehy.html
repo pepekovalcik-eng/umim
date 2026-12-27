@@ -1553,8 +1553,11 @@ var BUSB="M-300 466V214Q-300 176 -262 176H256Q288 176 294 210L302 330V466Z";
 function busD(c){return beam()+pipe(-292,468)+bodyP(BUSB,c)+R(-284,192,566,244,CR,16)+R(-272,204,470,92,WIN,10)+[-178,-66,46].map(function(x){return R(x,204,12,92,"#e4dfcf")}).join("")+P("M214 204H262Q276 204 280 220L288 296H214Z",WIN)+
   R(96,204,84,232,"#e9e4d6",8)+ST("M138 204V436","#d3ccb8",5)+seatSh(-226,372,.78)+seatSh(-126,372,.78)+seatSh(-16,372,.78)+seatSh(214,362,.68)+driver(216,270,28)+ctl([252,298],[272,318],[258,408])+eng([-256,418])+
   lamps(298,440,-306,380)+R(-136,452,264,22,"#33415f",8)+wheel(-196,492,50)+wheel(196,492,50)}
-VT.vbus=[{n:"Autobus",cs:[["#e2433a","#a92a23"],["#3f7fd6","#2a5ca6"],["#2fa76b","#1d7a4b"]],d:busD},{n:"Školní autobus",end:"Školní autobus jede!",cs:[["#ffbe2e","#d99612"],["#f08a24","#b9620f"]],d:busD, // do školy nejede kočárek, babička, nákup ani lístky
-  at:{"KO-ČÁ-REK":null,"BA-BIČ-KA":null,"TAŠ-KA":null,"LÍS-TEK":null},add:[["HOL-KA","bholka",-214,350,"Kdo jede do školy?","Holka! Těší se na kamarádky."],["KLUK","bkluk",-6,352,"Kdo sedí u okna?","Kluk! Jede do školy."]]}];
+/* autobusy, jaké jezdí v Česku: městský červený se šedým pásem, dálkový žlutý nebo zelený; školní linky jezdí běžným městským vozem */
+var KIDS=[["HOL-KA","bholka",-214,350,"Kdo jede do školy?","Holka! Těší se na kamarádky."],["KLUK","bkluk",-6,352,"Kdo sedí u okna?","Kluk! Jede do školy."]];
+VT.vbus=[{n:"Městský autobus",cs:[["#e2433a","#a92a23"]],d:function(c){return busD(c).replace('<rect x="-136" y="452"',R(-296,438,594,28,"#d5dae2")+'<rect x="-136" y="452"')},add:KIDS},
+  {n:"Dálkový autobus",cs:[["#ffc928","#d99612"],["#7ac143","#4f9a2e"]],d:busD, // v dálkovém se nestojí a nezvoní se na zastávku
+  at:{"TYČ":null,"TLA-ČÍT-KO":null,"BA-BIČ-KA":null,"KO-ČÁ-REK":null}}];
 BIG.vbus=function(t,q){t=t||VT.vbus[0];q=q||t.cs[0];return t.d(q[0])};
 PART.vbus=[
  ["ŘI-DIČ","ridic",216,270,"Kdo řídí autobus?","Řidič! Veze nás až na konečnou."],
