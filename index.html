@@ -24,10 +24,10 @@
     if (h === "#hrat" && !saved) addEventListener("hashchange", function () { if (!location.hash && !known()) location.reload(); });
   }
   else addEventListener("hashchange", function () { if (location.hash === "#hrat") location.reload(); });
-  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=05257656">' : '<link rel="stylesheet" href="stranky.css?v=43fbcc87">');
+  document.write(HRAJE ? '<link rel="stylesheet" href="styles.css?v=05257656">' : '<link rel="stylesheet" href="stranky.css?v=103f6c59">');
 })();
 </script>
-<noscript><link rel="stylesheet" href="stranky.css?v=43fbcc87"></noscript>
+<noscript><link rel="stylesheet" href="stranky.css?v=103f6c59"></noscript>
 <style>html.hraje #vstup, html:not(.hraje) #fx, html:not(.hraje) #app { display: none; }</style>
 <link rel="canonical" href="https://skolajede.cz/">
 <meta name="seznam-wmt" content="yAVi61LEiWouNw9mhfYaflx1dR0Gx0Yq">
@@ -56,7 +56,7 @@
   <div>
     <h1>Úkoly pro prvňáky, které děti <em>baví</em></h1>
     <p class="lead">Domácí procvičování čtení a počítání pro 1. třídu, na pár minut denně. Podle učebnic Školák Pepa a Matýskova matematika.</p>
-    <p class="chips"><a class="read" href="#cteni">Čtení</a><a class="math" href="#pocitani">Počítání</a><a class="comic" href="#komiksy">Komiksy</a></p>
+    <p class="chips"><a class="read" href="#cteni">Čtení</a><a class="math" href="#pocitani">Počítání</a><a class="find" href="#cti-a-objevuj">Čti a objevuj</a><a class="comic" href="#komiksy">Komiksy</a></p>
     <a class="cta" href="./#hrat" data-stranka="uvod" data-kde="uvod">Začít</a>
     <p class="free">Celé je to zdarma, aby se děti mohly učit. Bez registrace a bez nutnosti instalovat aplikaci.</p>
   </div>
@@ -69,14 +69,14 @@
 <section>
   <div class="story">
     <h2>Proč to vzniklo</h2>
-    <p>Chtěl jsem se synem doma procvičovat čtení, ale nebavilo ho to. Od dalších rodičů slyším totéž. Tak jsem udělal procvičování, které má hlavu a patu a u kterého dítě vidí, že někam jede: po každé jízdě popojede o zastávku dál.</p>
+    <p>Chtěl jsem se synem doma procvičovat čtení, ale nebavilo ho to. Tak jsem udělal procvičování, které stojí na školních učebnicích a na tom, jak se děti učí číst a počítat. A aby je to táhlo dál, jedou přitom po trase: po každé jízdě popojedou o jednu zastávku.</p>
     <p class="who">táta prvňáka z Prahy</p>
   </div>
 </section>
 
 <section>
   <h2>Co se z učiva 1. třídy procvičuje</h2>
-  <div class="cards">
+  <div class="cards two">
     <div class="card read" id="cteni">
       <h3>Čtení</h3>
       <p>Devět levelů od písmen po krátké věty:</p>
@@ -87,7 +87,6 @@
         <li>delší slova, shluky souhlásek, měkké slabiky</li>
         <li>krátké věty</li>
       </ul>
-      <p><a href="cteni-slabik">Čtení slabik</a></p>
       <p><a href="skolak-pepa">Školák Pepa: procvičování čtení</a></p>
     </div>
     <div class="card math" id="pocitani">
@@ -102,6 +101,16 @@
       </ul>
       <p><a href="matyskova-matematika">Matýsek: procvičování počítání</a></p>
     </div>
+    <div class="card find" id="cti-a-objevuj">
+      <h3>Čti a objevuj</h3>
+      <img class="cover" loading="lazy" src="snimky/pribeh-vyrez.webp" width="400" height="312" alt="Obrázek z příběhu: kurýr přivezl balík, nad dveřmi je slovo TÁ-TA a otevírá táta">
+      <p>Jiný způsob, jak procvičovat čtení. Dítě přečte slovo a na obrázku se něco stane:</p>
+      <ul>
+        <li>11 krátkých příběhů, třeba kurýr, autobus, značky, farma nebo hrad</li>
+        <li>při dalším hraní přijdou jiná slova a místa</li>
+        <li>otevře se, až ve škole proberete písmeno R</li>
+      </ul>
+    </div>
     <div class="card comic" id="komiksy">
       <h3>Komiksy pro prvňáčky</h3>
       <img class="cover" loading="lazy" src="komiks/nahled/zlaty-klic-obalka.webp" width="400" height="312" alt="Obálka komiksu Kurýr Adam a zlatý klíč">
@@ -113,12 +122,11 @@
 </section>
 
 <section>
-  <h2>Proč to děti baví</h2>
-  <div class="cards four">
-    <div class="card"><h3>Jede se po trase</h3><p>Po každé dokončené jízdě popojede vozidlo o zastávku dál. Kurýr po Praze, vlak, letadlo, kůň nebo drak.</p></div>
+  <h2>Co na tom děti baví</h2>
+  <div class="cards">
     <div class="card"><h3>Velké oslavy</h3><p>Po pár správných odpovědích přejedou přes obrazovku hasiči, vrtulník nebo popeláři. Se zvukem a pokaždé jinak.</p></div>
-    <div class="card"><h3>Mise a nálepky</h3><p>1 jízda = 1 obrázek. 5 obrázků = nálepka. Za plnou tabulku nálepek můžete dítěti slíbit odměnu.</p></div>
-    <div class="card"><h3>Tři světy</h3><p>Doprava, Zvířata nebo Pohádka. Dítě si vybere, co ho baví, a podle toho vypadají obrázky i oslavy.</p></div>
+    <div class="card"><h3>Trasa, mise a nálepky</h3><p>Po každé jízdě popojede vozidlo o zastávku dál a dítě získá obrázek. Za 5 obrázků je nálepka.</p></div>
+    <div class="card"><h3>Úkoly se střídají</h3><p>Slova, příklady, příběhy i komiksy. Každá jízda je trochu jiná, takže se to neomrzí.</p></div>
   </div>
 </section>
 
@@ -134,9 +142,10 @@
 <section>
   <h2>Jak to vypadá</h2>
   <div class="shots">
-    <figure><div class="phone"><img loading="lazy" src="snimky/uvod.webp" width="600" height="1299" alt="Úvod appky: dlaždice Čtení, Počítání a Komiksy"></div><figcaption>Čtení, počítání, komiksy</figcaption></figure>
+    <figure><div class="phone"><img loading="lazy" src="snimky/uvod.webp" width="600" height="1299" alt="Úvod appky: dlaždice Čtení, Počítání, Komiksy a Čti a objevuj"></div><figcaption>Z čeho si dítě vybere</figcaption></figure>
     <figure><div class="phone"><img loading="lazy" src="snimky/trat-cteni.webp" width="600" height="1299" alt="Trať čtení s levely Písmena, Slabiky, Dvě slabiky a dalšími"></div><figcaption>Trať čtení po levelech</figcaption></figure>
     <figure><div class="phone"><img loading="lazy" src="snimky/trat-pocitani.webp" width="600" height="1299" alt="Trať počítání: Porovnávání, Sčítání, Odčítání, Rozklad čísla, Doplňovačka"></div><figcaption>Trať počítání po druzích úloh</figcaption></figure>
+    <figure><div class="phone"><img loading="lazy" src="snimky/pribeh.webp" width="600" height="1299" alt="Čti a objevuj: obrázek z příběhu a pod ním slovo rozdělené na barevné slabiky"></div><figcaption>Příběh ze Čti a objevuj</figcaption></figure>
   </div>
 </section>
 
@@ -154,8 +163,11 @@
   <details><summary>Musím se registrovat?</summary><p>Ne. Postup se ukládá v prohlížeči vašeho zařízení. Kdo chce mít postup i na jiném zařízení, může si ho uložit e-mailem, bez hesla.</p></details>
   <details><summary>Pro jak staré děti to je?</summary><p>Pro děti v 1. třídě a pro předškoláky, kteří začínají číst a počítat do 10.</p></details>
   <details><summary>Je tu celé učivo 1. třídy?</summary><p>Ne. Procvičuje se čtení velkých tiskacích písmen, slabik, slov a krátkých vět a počítání do 10. Psaní a počítání do 20 tu zatím nejsou.</p></details>
-  <details><summary>Jak dlouho denně?</summary><p>Stačí jedna až dvě jízdy denně. Krátce a pravidelně je lepší než dlouho a jednou za týden.</p></details>
   <details><summary>Máme ve škole jinou učebnici. Dá se to použít?</summary><p>Dá se to použít, jen bez nastavení písmen: jejich pořadí je podle učebnice Školák Pepa. Když písmeno nenastavíte, dítě čte slova ze všech písmen, velkými tiskacími. Počítání do 10 funguje s každou učebnicí.</p></details>
+  <div class="idea">
+    <h3>Máte nápad na zlepšení nebo vám tu něco chybí?</h3>
+    <p>Napište nám na <a href="mailto:info@skolajede.cz">info@skolajede.cz</a>.</p>
+  </div>
 </section>
 
 <div class="again">
@@ -167,13 +179,13 @@
 <footer>
   <nav aria-label="Další stránky">
     <a href="./#hrat">Otevřít appku</a>
-    <a href="cteni-slabik">Čtení slabik</a>
     <a href="komiksy-pro-prvni-cteni">Komiksy pro prvňáčky</a>
     <a href="skolak-pepa">Školák Pepa: procvičování</a>
     <a href="matyskova-matematika">Matýsek: procvičování</a>
     <a href="zasady.html">Ochrana údajů</a>
   </nav>
   <p>Škola jede! · domácí procvičování pro prvňáčky</p>
+  <p>Nezávislá appka, není spojená s nakladatelstvími učebnic.</p>
 </footer>
 </div>
 </div>
