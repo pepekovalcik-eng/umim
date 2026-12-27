@@ -1722,3 +1722,7 @@ html.caps .stat-ask, html.caps .stat-ask *, html.caps #stat-dlg, html.caps #stat
 html[data-world="pohadka"] .module.stories:not(:disabled) { background: #0f6f7c; box-shadow: 0 6px 0 #0a4d57; } /* fialové je tam Čtení */
 @media (orientation: landscape) { .modules + .worlds { margin-top: 8px; } }
 .view-stories .comic-done { bottom: calc(16px + env(safe-area-inset-bottom)); }
+/* chýbajúce meno v uvítaní (UX review 27. 12. 2026) */
+.field input[aria-invalid="true"] { border-color: #c22f22; outline-color: #c22f22; }
+.field-err { color: #b3261e; font-size: 1rem; }
+.field-err:empty { display: none; }

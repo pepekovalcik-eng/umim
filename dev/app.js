@@ -2084,7 +2084,7 @@
       '<section class="welcome"><div class="welcome-pic" aria-hidden="true">' + world().e + "</div>" +
       "<h1>" + esc(t("wTitle")) + "</h1>" +
       '<label class="field" for="w-name"><span>' + esc(t("wName")) + "</span>" +
-      '<input id="w-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done"></label>' +
+      '<input id="w-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-describedby="w-name-err"><strong class="field-err" id="w-name-err" role="alert"></strong></label>' +
       (G2 && store.lang === "cs" ? '<div class="field"><span id="w-grade-label">Do kterého ročníku chodí?</span><div class="seg" role="group" aria-labelledby="w-grade-label">' + gradeBtns("wGrade") + "</div></div>" : "") +
       '<div class="field"><span id="w-world-label">' + esc(t("wWorld")) + '</span><div class="worlds" id="w-world" role="group" aria-labelledby="w-world-label">' + worldTiles("wWorld") + "</div></div>" +
       '<div class="field"><span id="w-route-label">' + esc(t("wRoute")) + '</span><div class="routes-pick" id="w-route" role="group" aria-labelledby="w-route-label">' + routeTiles() + "</div></div>" +
@@ -2100,11 +2100,13 @@
       // len na verejnom webe po presťahovaní (web/prenos.js)
       (window.PRENOS_URL ? '<a class="help welcome-move" href="' + esc(window.PRENOS_URL) + '">' + esc(t("wMove")) + "</a>" : "") + "</section>";
     var input = document.getElementById("w-name");
-    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); startWelcome(); } });
+    // rodič 27. 12. 2026: kvačka na klávesnici len zavrie klávesnicu, formulár potvrdí až zelené „Začít“ dole
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); input.blur(); } });
+    input.addEventListener("input", function () { input.removeAttribute("aria-invalid"); document.getElementById("w-name-err").textContent = ""; });
   }
   function startWelcome() {
     var input = document.getElementById("w-name"), name = input.value.trim();
-    if (!name) { input.focus(); input.placeholder = t("wNameMissing"); return; }
+    if (!name) { input.value = ""; input.setAttribute("aria-invalid", "true"); document.getElementById("w-name-err").textContent = t("wNameMissing"); input.focus(); return; }
     var picked = document.querySelector('#w-school [aria-pressed="true"]');
     store.name = name;
     var pm = document.querySelector('#w-math [aria-pressed="true"]'); if (pm) store.mschool = +pm.dataset.v;
@@ -3341,6 +3343,8 @@
   $("s-route").addEventListener("input", function () {
     setOwnStops(this.value.trim()); save(); render();
   });
+  // aj v Nastaveniach kvačka na klávesnici len zavrie klávesnicu, nie celé okno
+  $("settings-form").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches('input[type="text"]')) { e.preventDefault(); e.target.blur(); } });
   $("s-name").addEventListener("input", function () {
     if (!this.value.trim()) return; // prázdne pole ponechá doterajšie meno
     store.name = this.value.trim(); save(); render();

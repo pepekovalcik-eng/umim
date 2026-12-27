@@ -69,7 +69,7 @@
   function more() { var a = el("a", "stat-more", t("more")); a.href = "zasady.html"; a.target = "_blank"; a.rel = "noopener"; return a; }
   function bubble() { // cookie lišta (rodič 20. 12. 2026: ako na bežných weboch); nie počas čítania a úvodných kariet
     var old = document.querySelector(".stat-ask"), app = document.getElementById("app");
-    var busy = !app || /\bview-(play|intro|comic|stories)\b/.test(app.className) || document.querySelector("dialog[open], .lv-pick"); // jazda, úvodné karty, komiks, okno, bublina ⋯ pri leveli
+    var busy = !app || /\bview-(play|intro|welcome|comic|stories)\b/.test(app.className) || document.querySelector("dialog[open], .lv-pick"); // jazda, úvodné karty, uvítací formulár (rodič 27. 12. 2026), komiks, okno, bublina ⋯ pri leveli
     if (choice() != null || busy) { if (old) { old.remove(); document.body.classList.remove("has-stat-ask"); document.body.style.removeProperty("--stat-h"); } return; }
     if (old) { measure(); return; }
     var box = el("div", "stat-ask"); box.setAttribute("role", "region"); box.setAttribute("aria-label", t("title"));
