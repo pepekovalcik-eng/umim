@@ -1618,11 +1618,16 @@ html.caps .btn.back-ride { text-transform: uppercase; }
   padding: 14px 16px; box-shadow: 0 6px 24px rgba(23, 35, 63, .18); font-family: var(--font-body); color: var(--ink); }
 .stat-text strong { display: block; font-family: var(--font-display); font-size: 1.05rem; margin-bottom: 2px; }
 .stat-ask p { margin: 0 0 14px; font-size: .9rem; line-height: 1.4; font-weight: 600; }
-.stat-ask a, #s-stats .help a, #stat-dlg a { color: var(--blue); display: inline-block; padding: 12px 8px; margin: -12px -8px; }
+.stat-ask a, #stat-dlg a { color: var(--ink); }
+#s-stats .help a { color: var(--blue); }
+.stat-ask :focus-visible { outline-color: #15171c; }
+.stat-ask a, #s-stats .help a, #stat-dlg a { display: inline-block; padding: 12px 8px; margin: -12px -8px; }
 .stat-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .stat-row .btn { min-height: 44px; font-size: .95rem; padding: 8px 12px; min-width: 0; border-radius: 999px; box-shadow: none; }
-.stat-row .stat-primary { background: var(--blue); border: 2px solid var(--blue); color: #fff; }
-.stat-row .stat-ghost { background: var(--paper); border: 2px solid var(--line); color: var(--blue); }
+/* rodič 27. 12. 2026: cookies čierne, aby sa nebili s farebnými dlaždicami za lištou */
+.stat-row .stat-primary { background: #15171c; border: 2px solid #15171c; color: #fff; }
+#stat-dlg .btn.primary { background: #15171c; box-shadow: none; }
+.stat-row .stat-ghost { background: var(--paper); border: 2px solid #15171c; color: #15171c; }
 body.has-stat-ask #app { padding-bottom: calc(var(--stat-h, 180px) + 24px); }
 @media (max-height: 500px) { /* na šírku: text vľavo, tlačidlá vpravo, nízka lišta */
   .stat-ask { width: min(820px, calc(100% - 24px)); padding: 10px 14px; }
@@ -1635,7 +1640,7 @@ body.has-stat-ask #app { padding-bottom: calc(var(--stat-h, 180px) + 24px); }
 .stat-line > span { display: flex; flex-direction: column; gap: 2px; }
 .stat-line b { font-size: 1rem; color: var(--ink); }
 .stat-line span span { font-size: .88rem; font-weight: 600; color: var(--muted); line-height: 1.35; }
-.stat-line input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--green); }
+.stat-line input { width: 26px; height: 26px; margin: 0; flex: none; accent-color: #15171c; }
 .stat-line input:disabled { cursor: default; }
 html.caps .stat-ask, html.caps .stat-ask *, html.caps #stat-dlg, html.caps #stat-dlg * { text-transform: none; }
 @media (min-height: 501px) { .stat-ask p { margin-bottom: 18px; } }
