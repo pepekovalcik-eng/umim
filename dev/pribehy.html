@@ -1377,9 +1377,10 @@ function spotKey(name,a,t){var b=PART[name].filter(function(o){return o[0]===a[0
 function parts(name,t){ // žádné slovo z minulé hry a pokud to jde, ani stejné místo na autě
   var last=runs["last-"+name]||{w:[],l:[]},keys={},o=[],n;
   var l=plist(name,t).filter(function(a){return mine(name,a[0])}).map(function(a){var k=spotKey(name,a,t);keys[k]=1;return {a:a,k:k,o:last.w.indexOf(a[0])>=0,s:last.l.indexOf(k)>=0?1:0,u:used[a[0]]||0,r:Math.random()}});
-  n=Math.max(6,Math.min(10,Object.keys(keys).length/2|0)); // jen polovina míst, druhá zbyde na příště
+  n=XT[name].n||Math.max(6,Math.min(10,Object.keys(keys).length/2|0)); // jen polovina míst, druhá zbyde na příště
   l.sort(function(p,q){return p.s-q.s||p.u-q.u||p.r-q.r});
   l.forEach(function(e){if(!e.o&&o.length<n&&o.every(function(b){return Math.hypot(e.a[2]-b.a[2],e.a[3]-b.a[3])>=76}))o.push(e)});
+  if(o.length<Math.min(n,7))l.forEach(function(e){if(e.o&&o.length<n&&o.every(function(b){return Math.hypot(e.a[2]-b.a[2],e.a[3]-b.a[3])>=76}))o.push(e)}); // s písmeny O–R je slov málo, vezmou se i minulá
   runs["last-"+name]={w:o.map(function(e){return e.a[0]}),l:o.map(function(e){return e.k})};
   o.forEach(function(e){used[e.a[0]]=++used._n});return shuf(o.map(function(e){return e.a}));
 }
@@ -1442,19 +1443,264 @@ Object.assign(IT,{
   zebrik:'<g transform="rotate(14)">'+R(-36,-92,12,184,"#e8a23a",4)+R(24,-92,12,184,"#e8a23a",4)+[-70,-38,-6,26,58].map(function(y){return R(-30,y,60,11,"#b9783f",3)}).join("")+'</g>'
 });
 IT.motorka=G(-34,-160,VEH.moped().replace(/<g class="incar"[\s\S]*?(?=<path d="M-6 444)/,""),"",.47);
+/* ---------- další příběhy na ťukání: autobus, značky, farma, hrad ---------- */
+var NI="#27304a",NO='stroke="#17233f" stroke-opacity=".28" stroke-width="3"',NS="#f6c9a0",NW='stroke="#c3ccda" stroke-width="4"';
+function addIT(o){for(var k in o){if(IT[k])console.error("IT dvakrát: "+k);IT[k]=o[k]}}
+function nPig(c,d){return R(-20,-16,9,16,d,4)+R(8,-16,9,16,d,4)+ST("M-34 -30q-12 -4 -8 -14",d,4)+E(0,-28,34,22,c)+C(30,-34,17,c)+P("M22 -48l4 -14l10 10Z",d)+E(45,-32,9,7,d)+C(43,-33,1.8,NI)+C(48,-33,1.8,NI)+C(32,-39,2.6,NI)}
+function nCow(c,s,h){return R(-36,-24,10,24,c,4,NO)+R(-18,-24,10,24,c,4,NO)+R(14,-24,10,24,c,4,NO)+R(30,-24,10,24,c,4,NO)+ST("M-46 -52Q-56 -40 -52 -24",s||c,5)+R(-46,-62,90,42,c,16,NO)+(s?C(-20,-48,12,s)+C(14,-38,10,s)+C(30,-56,7,s):"")+
+  R(34,-80,32,32,h,10,NO)+E(54,-56,13,9,"#f6b6c8")+C(48,-68,2.8,NI)+C(60,-68,2.8,NI)+ST("M38 -80l-6 -10M62 -80l6 -10","#d9c7a0",5)}
+function nCat(c){return ST("M10 -4Q26 -6 24 -24",c,5)+E(0,-14,12,15,c)+C(0,-36,11,c)+P("M-10 -42l2 -12l8 8ZM10 -42l-2 -12l-8 8Z",c)+C(-4,-37,2,NI)+C(4,-37,2,NI)+P("M-2 -32h4l-2 3Z","#f08fb0")}
+function nSheep(){return R(-18,-18,7,18,NI,3)+R(-4,-18,7,18,NI,3)+R(12,-18,7,18,NI,3)+C(-16,-32,17,"#fff",NW)+C(18,-30,16,"#fff",NW)+C(2,-40,19,"#fff",NW)+C(2,-26,18,"#fff")+E(36,-38,11,13,"#33415f")+E(28,-46,7,4,"#33415f",'transform="rotate(-30 28 -46)"')+C(39,-40,2,"#fff")}
+function nHen(c){return ST("M-6 -8V6M8 -8V6","#f08a24",4)+P("M-22 -30L-44 -52L-36 -22Z",c)+E(0,-26,26,20,c,NO)+E(-4,-24,13,10,"#8a5a2c",'opacity=".5"')+C(22,-46,12,c,NO)+C(18,-58,6,"#e2433a")+C(27,-58,6,"#e2433a")+P("M32 -48l12 4l-12 4Z","#ffbe2e")+C(30,-36,5,"#e2433a")+C(25,-48,2.2,NI)}
+function nGoat(){var c="#f3e9d8";return R(-24,-22,8,22,c,3,NO)+R(-10,-22,8,22,c,3,NO)+R(10,-22,8,22,c,3,NO)+R(22,-22,8,22,c,3,NO)+ST("M-32 -44l-10 -8",c,6)+E(0,-38,34,18,c,NO)+P("M22 -44L34 -70L50 -64L40 -34Z",c)+E(46,-66,15,12,c,NO)+ST("M40 -76Q34 -94 22 -92M48 -78Q46 -96 36 -100","#8a5a2c",5)+P("M50 -56l-2 16l-8 -12Z",c,NO)+C(50,-68,2.4,NI)+E(34,-70,8,4,c,NO+' transform="rotate(30 34 -70)"')}
+function nGoose(){return ST("M-4 -6V8M8 -6V8","#f08a24",5)+ST("M22 -28Q36 -58 26 -80","#c3ccda",18)+E(0,-24,32,20,"#fff",NW)+ST("M22 -28Q36 -58 26 -80","#fff",12)+C(27,-84,11,"#fff",NW)+P("M36 -88l16 5l-15 5Z","#f08a24")+C(30,-86,2.4,NI)+P("M-30 -28l-14 -10l4 16Z","#fff",NW)}
+function nDuck(){return ST("M-56 6q14 -8 28 0t28 0t28 0t28 0","#6fb7e8",6)+E(0,-14,36,18,"#b9824a")+P("M-34 -18l-16 -12l6 20Z","#8a5a2c")+E(-4,-14,18,9,"#8a5a2c")+C(30,-36,15,"#2f8a5a")+R(22,-26,16,5,"#fff",2)+P("M42 -40l18 5l-17 7Z","#ffbe2e")+C(34,-40,2.6,NI)}
+function nHorse(c,d){return R(-30,-40,10,40,c,4)+R(-14,-40,10,40,c,4)+R(14,-40,10,40,c,4)+R(28,-40,10,40,c,4)+ST("M-42 -58Q-58 -44 -54 -18",d,8)+E(0,-52,44,22,c)+P("M24 -60L42 -106L64 -98L50 -46Z",c)+E(62,-100,22,12,c,'transform="rotate(22 62 -100)"')+ST("M30 -64L44 -108",d,8)+P("M42 -108l2 -16l10 12Z",c)+C(64,-104,2.8,NI)}
+function nDragon(c,d){return ST("M-40 6Q-78 14 -88 -14",c,11)+P("M-88 -14l-14 -10l16 -6Z",d)+P("M-12 -12L-44 -70L-4 -44L22 -76L24 -14Z",d)+E(0,0,46,24,c)+R(-24,16,10,20,c,5)+R(12,16,10,20,c,5)+
+  P("M28 -8Q40 -34 56 -30L60 -6Z",c)+C(56,-22,17,c)+E(72,-16,13,9,c)+C(58,-27,4,"#fff")+C(59,-27,2,NI)+C(78,-18,2,NI)+P("M46 -38l6 -14l6 12Z",d)+many(3,function(k){return P("M"+(-22+k*16)+" -22l7 -12l7 12Z",d)})}
+function nKnight(c){return R(-13,-34,10,34,"#5b667c",4)+R(3,-34,10,34,"#5b667c",4)+ST("M20 -52L32 -108","#c3ccda",6)+ST("M14 -56L28 -52","#8a5a2c",5)+R(-17,-82,34,52,c,7,NO)+C(0,-96,16,c,NO)+R(-11,-100,22,6,NI,3)+P("M-4 -112Q4 -134 16 -122Q6 -120 4 -110Z","#e2433a")+
+  P("M-34 -72H-10V-48Q-22 -34 -34 -48Z","#3f7fd6",NO)+ST("M-22 -70V-44M-32 -60H-12","#ffd257",4)}
+function nEagle(c,h){return P("M-6 -4L-34 -44L4 -22L26 -46L18 -2Z",c)+E(0,0,28,12,c)+P("M-26 -2l-20 -6l2 14Z",c)+C(26,-6,11,h,NW)+P("M35 -8l14 4l-13 5Z","#ffbe2e")+C(28,-8,2.5,NI)}
+function nBust(hair,top,x){return P("M-46 78Q-44 34 0 34Q44 34 46 78Z",top)+C(0,-2,36,NS)+hair+C(-12,-4,3.6,NI)+C(12,-4,3.6,NI)+ST("M-11 12Q0 22 11 12","#a8433f",4)+(x||"")}
+function nCrown(y,s){return '<g transform="translate(0 '+y+') scale('+s+')">'+P("M-34 20L-40 -30L-18 -8L0 -40L18 -8L40 -30L34 20Z","#ffd257",NO)+C(0,6,5,"#e2433a")+C(-18,8,4,"#3f7fd6")+C(18,8,4,"#3f7fd6")+'</g>'}
+function sTri(i){return P("M0 -74L82 62H-82Z","#fff",'stroke="#e2433a" stroke-width="17" stroke-linejoin="round"')+i}
+function sCirc(i){return C(0,0,72,"#fff",'stroke="#e2433a" stroke-width="17"')+i}
+function sBlue(i,pan){return R(-76,-76,152,152,"#1f5fc0",18)+(pan?R(-54,-54,108,108,"#fff",8):"")+i}
+function sBlueC(i){return C(0,0,80,"#1f5fc0")+i}
+addIT({
+ /* farma */
+ prase:G(-8,46,nPig("#f6b6c8","#e58aa6"),"",1.5),
+ sele:E(0,44,70,14,"#a9825c")+G(-6,40,nPig("#f8c6d4","#e58aa6"),"",1.05),
+ telatko:G(-8,52,nCow("#c9a27c",0,"#e3cfa3"),"",1.12),
+ slama:C(-28,8,46,"#e9c46a",NO)+C(-28,8,28,"none",'stroke="#c79a2a" stroke-width="5"')+C(-28,8,10,"#c79a2a")+C(44,30,32,"#e9c46a",NO)+C(44,30,17,"none",'stroke="#c79a2a" stroke-width="5"'),
+ ul:P("M-58 -6L0 -56L58 -6Z","#8a5a2c")+R(-42,-8,84,72,"#ffd257",8,NO)+ST("M-42 16H42M-42 40H42","#e2a516",4)+R(-14,44,28,11,NI,4)+E(-66,-40,9,7,"#ffbe2e",NO)+E(62,-52,9,7,"#ffbe2e",NO)+E(70,6,9,7,"#ffbe2e",NO),
+ sedlo:R(-70,10,140,26,"#3f7fd6",8)+P("M-62 12Q-58 -48 -22 -28Q4 -12 34 -48Q66 -40 62 12Z","#8a5a2c",NO)+P("M-62 12Q-58 -48 -40 -36Q-44 -10 -40 12Z","#5f3d1c")+ST("M-4 12V56","#5b667c",7)+P("M-22 56H14V76H-22Z","none",'stroke="#5b667c" stroke-width="7" stroke-linejoin="round"'),
+ stado:G(-36,-4,nSheep(),"",.95)+G(30,22,nSheep(),"",.95)+G(-14,70,nSheep(),"",.95),
+ ovce:G(-14,50,nSheep(),"",1.7),
+ slepice:G(-4,52,nHen("#c98a4b"),"",1.8),
+ kocka:G(-12,66,nCat("#f08a24"),"",2.4),
+ koza:G(-10,62,nGoat(),"",1.4),
+ husa:G(-6,58,nGoose(),"",1.5),
+ kun:G(-8,72,nHorse("#a8663a","#4b3325"),"",1.1),
+ kachna:G(-6,30,nDuck(),"",1.5),
+ /* hrad */
+ prapor:ST("M-44 78V-76","#5b667c",11)+P("M-40 -72L66 -38L-40 -4Z","#e2433a")+C(-44,-80,8,"#ffd257"),
+ princezna:E(0,10,54,62,"#f2c14e")+nBust(P("M-37 -6Q0 -58 37 -6Q0 -28 -37 -6Z","#f2c14e"),"#e4577f",nCrown(-48,.8)),
+ vila:E(-46,6,30,44,"#d6c9f0",'transform="rotate(-24 -46 6)" '+NO)+E(46,6,30,44,"#d6c9f0",'transform="rotate(24 46 6)" '+NO)+P("M-30 78L0 0L30 78Z","#f6a9c6")+C(0,-16,24,NS)+P("M-25 -18Q0 -54 25 -18Q0 -32 -25 -18Z","#7a4524")+C(-8,-16,2.8,NI)+C(8,-16,2.8,NI)+ST("M24 26L56 -24","#8a5a2c",5)+star(60,-34,18,"#ffd257"),
+ perly:many(9,function(k){var a=Math.PI*(.08+k*.105);return C(-Math.cos(a)*56,-28+Math.sin(a)*70,11,"#fff",NW)})+C(0,58,15,"#f6a9c6",NO),
+ duch:P("M-48 64V-8Q-48 -68 0 -68Q48 -68 48 -8V64L32 46L16 64L0 46L-16 64L-32 46Z","#fff",'stroke="#9aa7bc" stroke-width="6" stroke-linejoin="round"')+C(-17,-16,9,NI)+C(17,-16,9,NI)+E(0,14,10,13,NI),
+ sova:P("M-36 -40l-6 -30l22 14ZM36 -40l6 -30l-22 14Z","#8a5a2c")+E(0,10,48,58,"#8a5a2c")+E(0,26,28,34,"#d9a55f")+C(-18,-16,19,"#fff",NO)+C(18,-16,19,"#fff",NO)+C(-18,-16,8,NI)+C(18,-16,8,NI)+P("M-8 -2H8L0 14Z","#f08a24")+ST("M-14 68v8M14 68v8","#f08a24",6),
+ dudy:'<g transform="rotate(-18)">'+R(-34,-84,11,70,"#8a5a2c",4)+R(-14,-92,11,78,"#8a5a2c",4)+R(6,-76,11,62,"#8a5a2c",4)+R(-38,-90,19,10,"#ffd257",3)+R(-18,-98,19,10,"#ffd257",3)+R(2,-82,19,10,"#ffd257",3)+'</g>'+E(4,22,54,38,"#2fa76b",NO)+ST("M-40 10H46M-30 34H40M-14 -12V56M18 -12V56","#1d7a4b",4)+ST("M52 14L84 -14","#8a5a2c",9)+R(-10,54,14,34,"#8a5a2c",4),
+ orloj:C(0,0,78,"#2a3f7a")+C(0,0,66,"#e2a516")+C(0,0,58,"#f3e2c2")+many(12,function(k){return R(-3,-54,6,12,"#2a3f7a",2,'transform="rotate('+k*30+')"')})+C(22,-22,10,"#ffd257",NO)+ST("M0 0V-40M0 0L26 14","#2a3f7a",8)+C(0,0,8,"#2a3f7a"),
+ kral:nBust("","#a92a23",R(-46,56,92,14,"#fff",6)+P("M-30 8Q0 74 30 8Q0 30 -30 8Z","#f4f7fb",NO)+nCrown(-44,1)),
+ koruna:P("M-64 44L-76 -40L-36 -4L0 -60L36 -4L76 -40L64 44Z","#ffd257",NO)+R(-64,30,128,20,"#e2a516",7)+C(0,6,10,"#e2433a")+C(-36,12,8,"#3f7fd6")+C(36,12,8,"#3f7fd6")+C(-76,-44,8,"#ffd257",NO)+C(0,-64,8,"#ffd257",NO)+C(76,-44,8,"#ffd257",NO),
+ rytir:G(0,82,nKnight("#c9d3e2"),"",1.25),
+ mec:'<g transform="rotate(35)">'+P("M-9 26V-66L0 -88L9 -66V26Z","#dfe6f2",NO)+R(-36,24,72,14,"#e2a516",6)+R(-7,38,14,36,"#8a5a2c",4)+C(0,82,11,"#e2a516")+'</g>',
+ trun:R(-44,-80,88,118,"#a92a23",10)+R(-56,-88,112,22,"#ffd257",9,NO)+R(-56,16,112,26,"#cf3b28",7)+R(-64,-14,20,86,"#e2a516",6,NO)+R(44,-14,20,86,"#e2a516",6,NO)+C(-54,-90,10,"#ffd257",NO)+C(54,-90,10,"#ffd257",NO),
+ poklad:E(0,-12,52,18,"#ffd257",NO)+C(-22,-20,11,"#ffd257",NO)+C(6,-26,11,"#ffd257",NO)+C(28,-18,11,"#ffd257",NO)+R(-62,-8,124,72,"#8a5a2c",8,NO)+R(-62,-8,124,14,"#5f3d1c",5)+R(-9,-2,18,26,"#ffd257",4,NO)+C(-74,56,11,"#ffd257",NO)+C(76,50,11,"#ffd257",NO),
+ drak:G(4,24,nDragon("#2fa76b","#1d7a4b"),"",1.05),
+ oslici:G(-34,-6,IT.osel,"",.6)+G(36,30,IT.osel,"",.62),
+ orel:G(-10,20,nEagle("#8a5a2c","#fff"),"",1.75),
+ sudy:G(-36,6,rc(IT.sud,{"#3f74b5":"#a8662f","#6d9bd2":"#c98a4b","#27406e":"#5f3d1c"}),"",.62)+G(38,22,rc(IT.sud,{"#3f74b5":"#a8662f","#6d9bd2":"#c98a4b","#27406e":"#5f3d1c"}),"",.62),
+ kocar:P("M-58 -10Q-58 -62 0 -62Q58 -62 58 -10V28H-58Z","#f6a9c6",NO)+R(-24,-42,48,34,"#dff2fd",9,NO)+R(-62,12,124,18,"#e4577f",7)+nCrown(-74,.42)+[-42,42].map(function(x){return C(x,52,25,"#fff",'stroke="#e2a516" stroke-width="8"')+ST("M"+x+" 30V74M"+(x-22)+" 52H"+(x+22),"#e2a516",4)+C(x,52,6,"#e2a516")}).join(""),
+ mapah:R(-74,-54,148,108,"#f3e2b8",10,NO)+R(-74,-54,16,108,"#e3cf9c",8)+R(58,-54,16,108,"#e3cf9c",8)+P("M-44 -8l15 -26l15 26Z","#2fa76b")+ST("M-46 32Q-24 4 2 22T40 -8","#8a5a2c",5,'stroke-dasharray="9 9"')+ST("M30 -36L52 -14M52 -36L30 -14","#e2433a",9),
+ most:R(-90,36,180,40,"#6fb7e8",8)+P("M-86 40V-6Q0 -64 86 -6V40H56Q0 -30 -56 40Z","#b9c2d0",NO)+R(-90,-16,180,12,"#8f9bb0",5),
+ /* značky */
+ zakaz:C(0,0,80,"#e2433a")+R(-56,-14,112,28,"#fff",5),
+ slepa:sBlue(R(-13,-22,26,84,"#fff")+R(-44,-52,88,32,"#e2433a",5)),
+ deti:sTri(C(-16,-2,9,NI)+ST("M-16 8V32M-16 32L-26 52M-16 32L-8 52M-28 20H-4",NI,7)+C(18,6,8,NI)+ST("M18 15V36M18 36L10 52M18 36L26 52M8 25H28",NI,6)),
+ zletadlo:sTri(R(-6,-30,12,82,NI,6)+P("M0 0L-40 26V38L0 24L40 38V26Z",NI)+P("M0 36L-17 48V55L0 50L17 55V48Z",NI)),
+ zjidlo:sBlue(ST("M-18 -40V40",NI,8)+ST("M-30 -40V-16Q-30 -4 -18 -4Q-6 -4 -6 -16V-40",NI,5)+P("M12 -42Q32 -28 30 4H20V40H12Z",NI),1),
+ zmasinka:sTri(R(-40,14,46,24,NI,4)+R(4,-2,24,40,NI,4)+R(9,4,14,12,"#fff",2)+R(-31,0,10,16,NI,2)+C(-22,-12,6,NI)+C(-12,-22,4,NI)+C(-26,44,8,NI)+C(-4,44,8,NI)+C(18,44,8,NI)+R(-48,30,10,6,NI,2)),
+ ztram:sTri(R(-36,10,72,32,NI,7)+[-27,-7,13].map(function(x){return R(x,16,14,12,"#fff",2)}).join("")+C(-20,46,6,NI)+C(20,46,6,NI)+ST("M-9 10L0 -8L9 10M-11 -8H11",NI,4)),
+ zpumpa:sBlue(R(-26,-38,36,72,NI,5)+R(-19,-30,22,18,"#fff",2)+R(-32,34,48,9,NI,3)+ST("M10 -18H22Q32 -18 32 -8V18Q32 28 24 28",NI,6),1),
+ zauto:R(-76,-76,152,152,"#1f5fc0",18)+P("M-44 32V4L-30 -28H30L44 4V32Z","#fff")+P("M-27 -2L-20 -19H20L27 -2Z","#1f5fc0")+C(-29,15,6,"#1f5fc0")+C(29,15,6,"#1f5fc0")+R(-42,32,16,13,"#fff",3)+R(26,32,16,13,"#fff",3),
+ kruhac:sBlueC(C(0,0,40,"none",'stroke="#fff" stroke-width="14" stroke-dasharray="56 28"')+many(3,function(k){return P("M30 -34L58 -26L42 -2Z","#fff",'transform="rotate('+k*120+')"')})),
+ motel:sBlue(R(-40,12,80,14,NI,4)+R(-40,-18,12,56,NI,3)+C(-14,-2,11,NI)+R(0,-6,40,16,NI,7)+R(32,12,8,26,NI,2),1),
+ zatacka:sTri(ST("M-16 50V28Q-16 6 10 -4L22 -10",NI,13)+P("M12 -26L42 -18L22 6Z",NI)),
+ sipka:sBlueC(ST("M0 46V-24","#fff",20)+P("M-36 -14L0 -62L36 -14Z","#fff")),
+ stop:P([0,1,2,3,4,5,6,7].map(function(k){var a=Math.PI/8+k*Math.PI/4;return (k?"L":"M")+(Math.cos(a)*84).toFixed(1)+" "+(Math.sin(a)*84).toFixed(1)}).join("")+"Z","#cf2a1f",'stroke="#fff" stroke-width="9"')+T(0,17,46,"#fff","STOP",'text-anchor="middle" font-weight="800"'),
+ prace:sTri(C(-8,-6,9,NI)+ST("M-8 4L-16 28L-28 52M-16 28L0 52M-10 12L16 28",NI,7)+ST("M12 20L34 46",NI,5)+P("M8 54Q26 28 46 54Z",NI)),
+ pomalu:sCirc(T(0,26,74,NI,"30")),
+ cyklista:sBlueC(C(-28,26,18,"none",'stroke="#fff" stroke-width="7"')+C(28,26,18,"none",'stroke="#fff" stroke-width="7"')+ST("M-28 26L-8 -2H16L28 26M-8 -2L4 26M16 -2L10 -16H22M-8 -2L-2 -26","#fff",7)+C(2,-40,10,"#fff")),
+ stuj:R(-46,-80,92,160,"#27304a",18)+C(0,-42,14,"#ff4d3d")+ST("M0 -24V18M0 18L-13 56M0 18L13 56M-20 -8H20","#ff4d3d",12),
+ led:sTri(ST("M0 -22V50M-31 -4L31 32M-31 32L31 -4",NI,9)+C(0,14,7,NI)),
+ jelen:sTri(E(0,28,24,11,NI)+ST("M-18 34L-24 54M-8 36L-10 54M10 36L14 54M20 32L28 52M18 22L28 2",NI,6)+C(30,-2,8,NI)+ST("M28 -8L20 -24M28 -8L34 -26M22 -18L14 -20M32 -18L40 -22",NI,4)),
+ dalnice:R(-78,-68,156,136,"#1d8a4e",16)+P("M-42 56L-16 -34H-5L-12 56Z","#fff")+P("M42 56L16 -34H5L12 56Z","#fff")+R(-58,-36,116,13,"#fff",4),
+ kamen:sTri(P("M-50 54V-6L-28 -26L-12 54Z",NI)+C(8,6,8,NI)+C(26,26,10,NI)+C(6,42,9,NI)),
+ nemocnice:sBlue(R(-13,-42,26,84,"#e2433a",4)+R(-42,-13,84,26,"#e2433a",4),1),
+ vitr:sTri(ST("M-32 54V-14",NI,8)+P("M-28 -16L42 -4V20L-28 14Z","#e2433a")+P("M-6 -12L14 -9V17L-6 15Z","#fff")),
+ kemp:sBlue(P("M-46 40L0 -42L46 40Z",NI)+P("M-11 40L0 12L11 40Z","#fff"),1),
+ /* autobus */
+ ridic:P("M-52 80Q-50 30 0 30Q50 30 52 80Z","#2a5ca6")+C(0,0,34,NS)+P("M-36 -12Q-34 -46 0 -46Q34 -46 36 -12Z",NI)+R(-40,-16,92,12,NI,6)+C(0,-30,7,"#ffd257")+C(-11,2,3.4,NI)+C(11,2,3.4,NI)+ST("M-10 16Q0 24 10 16","#a8433f",4)+P("M-10 30L0 46L10 30Z","#fff"),
+ listek:R(-70,-38,140,76,"#fff7d6",10,NO)+ST("M-24 -34V34","#c79a2a",4,'stroke-dasharray="7 8"')+R(-58,-18,24,36,"#e2433a",4)+R(-8,-22,62,10,NI,4)+R(-8,-2,46,10,"#8d99b0",4)+R(-8,16,54,8,"#8d99b0",4),
+ tlacitko:R(-52,-70,104,140,"#ffbe2e",18,NO)+C(0,-14,36,"#e2433a",NO)+C(-10,-24,9,"#ff9d92")+R(-24,40,48,12,NI,6),
+ tyc:R(-11,-88,22,176,"#ffbe2e",11,NO)+R(-38,-22,76,30,NS,15,NO)+ST("M-22 -22V8M-6 -22V8M10 -22V8","#d9a27c",3),
+ misto:P("M-50 -66H2L20 16H62Q74 16 74 30V52H-28Z","#3f7fd6",'stroke="#2a5ca6" stroke-width="10" stroke-linejoin="round"')+R(-22,52,12,30,"#5b667c",4)+R(46,52,12,30,"#5b667c",4)+C(48,-44,26,"#16936a")+ST("M36 -44L45 -34L61 -54","#fff",8),
+ lide:G(-46,22,nBust(P("M-37 -6Q0 -58 37 -6Q0 -28 -37 -6Z","#7a4524"),"#e2433a"),"",.62)+G(46,22,nBust(P("M-37 -6Q0 -58 37 -6Q0 -28 -37 -6Z","#f2c14e"),"#2fa76b"),"",.62)+G(0,-18,nBust(P("M-37 -6Q0 -58 37 -6Q0 -28 -37 -6Z","#33415f"),"#3f7fd6"),"",.7),
+ skolbatoh:ST("M-22 -52Q0 -84 22 -52",NI,9)+R(-48,-54,96,120,"#e2433a",24,NO)+R(-32,6,64,44,"#a92a23",12)+R(-10,22,20,8,"#ffd257",4)+R(-34,-36,68,10,"#a92a23",5),
+ kocarek:ST("M54 -8L86 -48","#5b667c",9)+P("M-54 -8A54 54 0 0 1 0 -62V-8Z","#3f7fd6")+P("M-58 -8H58Q52 40 0 40Q-52 40 -58 -8Z","#5b8fd6",NO)+ST("M-30 40L-36 58M30 40L36 58","#5b667c",7)+C(-36,66,17,NI)+C(36,66,17,NI)+C(-36,66,7,"#c9d3e2")+C(36,66,7,"#c9d3e2"),
+ pudl:R(-30,20,9,34,"#fff",4,NW)+R(-12,20,9,34,"#fff",4,NW)+R(14,20,9,34,"#fff",4,NW)+R(30,20,9,34,"#fff",4,NW)+ST("M-44 -6L-58 -26","#c3ccda",7)+C(-60,-32,13,"#fff",NW)+E(0,6,46,26,"#fff",NW)+C(46,-28,24,"#fff",NW)+C(40,-56,17,"#fff",NW)+E(26,-22,11,20,"#fff",NW)+E(66,-18,12,9,"#fff",NW)+C(76,-20,4,NI)+C(52,-32,3.4,NI)+C(-30,56,9,"#fff",NW)+C(34,56,9,"#fff",NW),
+ taska:ST("M-24 -22Q-24 -66 0 -66Q24 -66 24 -22",NI,8)+R(10,-78,16,60,"#d9a55f",8,NO)+C(-14,-34,18,"#6fcf6a",NO)+P("M-52 -24H52L42 76H-42Z","#2fa76b",NO)+R(-52,-24,104,14,"#1d7a4b",5),
+ okno:R(-76,-56,152,112,"#33415f",16)+R(-64,-44,128,88,"#bfe3f7",8)+P("M-64 44V24Q-28 2 12 30Q34 38 64 36V44Z","#8fce7d")+E(28,-16,26,11,"#fff")+E(46,-26,18,11,"#fff")+R(-4,-44,8,88,"#33415f"),
+ bholka:C(-39,10,13,"#7a4524")+C(39,10,13,"#7a4524")+nBust(P("M-37 -6Q0 -58 37 -6Q0 -28 -37 -6Z","#7a4524"),"#e4577f",C(-39,-6,6,"#ffd257")+C(39,-6,6,"#ffd257")),
+ bkluk:nBust(P("M-37 -8Q-36 -44 0 -42Q36 -44 37 -8Q8 -26 -37 -8Z","#33415f"),"#2fa76b"),
+ cislo:R(-80,-44,160,88,"#27304a",14)+T(0,26,70,"#ffbe2e","135")
+});
+
+/* autobus v řezu */
+var BUSB="M-300 466V214Q-300 176 -262 176H256Q288 176 294 210L302 330V466Z";
+function busD(c){return beam()+pipe(-292,468)+bodyP(BUSB,c)+R(-284,192,566,244,CR,16)+R(-272,204,470,92,WIN,10)+[-178,-66,46].map(function(x){return R(x,204,12,92,"#e4dfcf")}).join("")+P("M214 204H262Q276 204 280 220L288 296H214Z",WIN)+
+  R(96,204,84,232,"#e9e4d6",8)+ST("M138 204V436","#d3ccb8",5)+seatSh(-226,372,.78)+seatSh(-126,372,.78)+seatSh(-16,372,.78)+seatSh(214,362,.68)+driver(216,270,28)+ctl([252,298],[272,318],[258,408])+eng([-256,418])+
+  lamps(298,440,-306,380)+R(-136,452,264,22,"#33415f",8)+wheel(-196,492,50)+wheel(196,492,50)}
+VT.vbus=[{n:"Autobus",cs:[["#e2433a","#a92a23"],["#3f7fd6","#2a5ca6"],["#2fa76b","#1d7a4b"]],d:busD},{n:"Školní autobus",end:"Školní autobus jede!",cs:[["#ffbe2e","#d99612"],["#f08a24","#b9620f"]],d:busD, // do školy nejede kočárek, babička, nákup ani lístky
+  at:{"KO-ČÁ-REK":null,"BA-BIČ-KA":null,"TAŠ-KA":null,"LÍS-TEK":null},add:[["HOL-KA","bholka",-214,350,"Kdo jede do školy?","Holka! Těší se na kamarádky."],["KLUK","bkluk",-6,352,"Kdo sedí u okna?","Kluk! Jede do školy."]]}];
+BIG.vbus=function(t,q){t=t||VT.vbus[0];q=q||t.cs[0];return t.d(q[0])};
+PART.vbus=[
+ ["ŘI-DIČ","ridic",216,270,"Kdo řídí autobus?","Řidič! Veze nás až na konečnou."],
+ ["LÍS-TEK","listek",276,322,"Co si koupíme u řidiče?","Lístek! Bez něj se nejede."],
+ ["DIS-PLEJ","displej",276,322,"Co ukazuje řidiči rychlost?","Displej! Jedeme padesát."],
+ ["PE-DÁL","pedal",258,408,"Co řidič sešlápne nohou?","Pedál! Šlápneme na plyn.","motor"],
+ ["TLA-ČÍT-KO","tlacitko",138,300,"Co zmáčkneme, když chceme vystoupit?","Tlačítko! Cink, příště vystupujeme.","light"],
+ ["TYČ","tyc",56,262,"Čeho se držíme, když stojíme?","Tyč! Držíme se pevně."],
+ ["MÍS-TO","misto",-6,352,"Co hledáme, když si chceme sednout?","Místo! Tady je volno."],
+ ["BA-BIČ-KA","babka",-6,352,"Koho pustíme sednout?","Babička! Děkuje a usmívá se."],
+ ["LI-DÉ","lide",-116,352,"Kdo jede autobusem?","Lidé! Je jich plný autobus."],
+ ["BA-TOH","skolbatoh",-116,352,"Co má školák na zádech?","Batoh! Jsou v něm sešity."],
+ ["KO-ČÁ-REK","kocarek",-62,426,"V čem jede miminko?","Kočárek! Miminko v něm spí."],
+ ["PUDL","pudl",-62,426,"Kdo sedí pod sedadlem?","Pudl! Haf, jede taky.","dog"],
+ ["TAŠ-KA","taska",-214,350,"V čem vezeme nákup?","Taška! Je plná dobrot."],
+ ["SE-DAD-LO","sedadlo",-214,350,"Na čem v autobusu sedíme?","Sedadlo! Je měkké."],
+ ["MO-TOR","motor",-256,430,"Co vzadu vrčí?","Motor! Vrrr, ten má sílu.","motor"],
+ ["OK-NO","okno",-122,248,"Čím se díváme ven?","Okno! Je z něj vidět ven."],
+ ["ČÍS-LO","cislo",-10,208,"Co svítí nahoře na autobusu?","Číslo! Podle něj poznáme linku."],
+ ["SEDM","sedm",-10,208,"Jaké číslo má naše linka?","Sedm! Sedmička jede k nám."]
+];
+JENOR.vbus="DISPLEJ PEDÁL SEDADLO MOTOR SEDM";
+XT.vbus={scn:SCN.slice(1),n:9,sub:"Kdo jede a co je uvnitř?",t:"Autobus",end:"Autobus jede!",m:"Co má autobus v sobě?",dots:[[216,270],[-116,352],[-196,492]]};
+
+/* značky u silnice: prázdné cedule, značka přijde až po přečtení */
+var ZP=[[-290,300],[-175,300],[-60,300],[55,300],[170,300],[285,300],[-232,400],[-118,400],[-3,400],[112,400],[228,400]];
+VT.vznacky=[{n:"Značky",cs:[["#8d99b0","#5b667c"]]}];
+BIG.vznacky=function(){var st=S&&S.id==="vznacky"&&S.d&&S.d.stops; // ve hře stojí jen cedule, které se budou číst
+  return ZP.filter(function(o){return !st||st.some(function(p){return p.x===o[0]&&p.y===o[1]})}).map(function(o){return R(o[0]-5,o[1],10,472-o[1],"#8d99b0",3)+C(o[0],o[1],40,"#e9eef5",'stroke="#aab4c4" stroke-width="6"')}).join("")};
+PART.vznacky=[
+ ["ZÁ-KAZ","zakaz",-290,300,"Jaká značka říká, že sem auta nesmí?","Zákaz! Tudy se nejede."],
+ ["SLE-PÁ","slepa",-290,300,"Jak se říká ulici, která nikam nevede?","Slepá! Musíme se otočit."],
+ ["DĚ-TI","deti",-175,300,"Na koho dává řidič pozor u školy?","Děti! Jdou ze školy."],
+ ["LE-TAD-LO","zletadlo",-175,300,"Co létá nízko nad silnicí u letiště?","Letadlo! Pozor, letí nízko."],
+ ["KRU-HÁČ","kruhac",-60,300,"Jak se říká křižovatce dokola?","Kruháč! Jezdí se pořád dokola."],
+ ["MO-TEL","motel",-60,300,"Kde se dá u silnice přespat?","Motel! Tam se vyspíme."],
+ ["ZA-TÁČ-KA","zatacka",55,300,"Kde silnice zahýbá?","Zatáčka! Zpomalíme."],
+ ["O-BĚD","zjidlo",55,300,"Co si dáme v restauraci u silnice?","Oběd! Dobrou chuť."],
+ ["JÍD-LO","zjidlo",55,300,"Co dostaneme v restauraci u silnice?","Jídlo! Dobrou chuť."],
+ ["ŠIP-KA","sipka",170,300,"Co ukazuje, kudy jet?","Šipka! Jedeme rovně."],
+ ["STOP","stop",170,300,"Jaká značka říká zastav?","Stop! Zastavíme a rozhlédneme se."],
+ ["DĚL-NÍK","prace",285,300,"Kdo opravuje silnici?","Dělník! Kope a opravuje cestu."],
+ ["PO-MA-LU","pomalu",285,300,"Jak máme jet kolem školy?","Pomalu! Nikam nespěcháme."],
+ ["CYK-LIS-TA","cyklista",-232,400,"Kdo jede po stezce na kole?","Cyklista! Šlape do pedálů."],
+ ["STŮJ","stuj",-232,400,"Co říká červený panáček?","Stůj! Počkáme na zelenou."],
+ ["MA-ŠIN-KA","zmasinka",-118,400,"Co je na značce před kolejemi?","Mašinka! Pozor, jede vlak."],
+ ["LED","led",-118,400,"Co klouže na silnici v zimě?","Led! Jedeme opatrně."],
+ ["JE-LEN","jelen",-3,400,"Kdo může vyběhnout z lesa?","Jelen! Pozor na zvěř."],
+ ["DÁL-NI-CE","dalnice",-3,400,"Kde jezdí auta nejrychleji?","Dálnice! Tam se jede rychle."],
+ ["TRAM","ztram",-3,400,"Co jezdí po kolejích a cinká?","Tram! Pozor, má přednost."],
+ ["KÁ-MEN","kamen",112,400,"Co může spadnout ze skály?","Kámen! Pozor nahoře."],
+ ["NE-MOC-NI-CE","nemocnice",112,400,"Kde nám pomůže doktor?","Nemocnice! Tam jsou doktoři."],
+ ["AU-TO","zauto",112,400,"Co smí jet po rychlé silnici?","Auto! Tady jezdí jen auta."],
+ ["VÍTR","vitr",228,400,"Co fouká na mostě?","Vítr! Držíme volant pevně."],
+ ["KEMP","kemp",228,400,"Kde se spí ve stanu?","Kemp! Postavíme stan."],
+ ["PUM-PA","zpumpa",228,400,"Kde auto dostane benzín?","Pumpa! Natankujeme."]
+];
+JENOR.vznacky="STOP POMALU STŮJ LED LETADLO JÍDLO TRAM AUTO PUMPA";
+XT.vznacky={n:10,sub:"Co říkají značky u silnice?",t:"Značky",end:"Všechny značky známe!",stay:1,scn:[SCN[1],SCN[2],SCN[4],SCN[5]],hi:"Značky! Která je která? Ťukni na světýlko.",fin:"Všechny značky jsou na místě.",w:700,dots:[[-175,300],[55,300],[-118,400]],cardbg:function(){return SCN[2](-900,900)}};
+
+/* farma */
+function farmScene(q){return R(-2090,-900,4180,1400,"#cdebf8")+cloud(-250,40,1)+cloud(250,90,.8)+E(-260,440,420,120,"#b5dfa4")+E(330,440,400,100,"#a6d696")+R(-2090,430,4180,900,"#8fce7d")+
+  R(30,300,20,140,"#8a5a2c",4)+C(-10,292,44,"#45a052")+C(92,292,44,"#45a052")+C(40,250,70,"#4fae5a")+
+  P("M-300 440V250L-205 172L-110 250V440Z",q[0])+ST("M-312 256L-205 168L-98 256","#5f3d1c",14)+R(-250,330,90,110,"#4b3325",4)+ST("M-250 330H-160","#fff",6)+R(-228,222,46,46,"#4b3325",4)+
+  R(-96,372,72,68,"#d9a55f",4)+P("M-108 378L-60 340L-12 378Z","#a9552f")+R(-74,398,28,42,"#4b3325",4)+ST("M-52 440L-30 462","#b9824a",6)+
+  R(60,404,140,8,"#b9824a")+R(60,424,140,8,"#b9824a")+many(6,function(k){return R(60+k*26,392,10,50,"#d9a55f",3)})+
+  R(280,246,16,44,q[1])+R(196,300,130,140,"#fff7e6",0,NO)+P("M184 304L261 240L338 304Z",q[1])+R(208,376,34,64,q[1],4)+R(254,326,50,44,"#4b5f86",4,'stroke="#fff" stroke-width="6"')+
+  E(-150,524,150,40,"#6fb7e8")+E(-150,524,150,40,"none",'stroke="#5aa0d2" stroke-width="5"')+E(-82,540,22,8,"#4fae5a")+ST("M-286 520v-34M-274 524v-26","#4f9a55",5)+
+  E(40,506,56,18,"#8a6a4a")+R(86,498,96,36,"#a9825c",10)+ST("M96 510H172M96 522H172","#8a6a4a",3)+
+  many(6,function(k){return C(206+k*22,486+(k%3)*22,5,k%2?"#fff":"#ffd257")})+
+  R(-344,452,70,8,"#b9824a")+R(-338,440,10,46,"#d9a55f",3)+R(-290,440,10,46,"#d9a55f",3)}
+VT.vfarma=[{n:"Farma",cs:[["#cf3b28","#8a5a2c"],["#3f7fd6","#33415f"],["#b9824a","#5f3d1c"]]}];
+BIG.vfarma=function(t,q){return farmScene(q||VT.vfarma[0].cs[0])};
+PART.vfarma=[
+ ["PRA-SE","prase",-205,388,"Kdo chrochtá ve stodole?","Prase! Chro, chro."],
+ ["KŮŇ","kun",-205,388,"Kdo řehtá ve stodole?","Kůň! Íhaha."],
+ ["SLÁ-MA","slama",-205,246,"Co je nahoře na půdě?","Sláma! Na ní se dobře spí."],
+ ["MYŠ","mys",-205,246,"Kdo piští nahoře na půdě?","Myš! Píp, píp."],
+ ["SLE-PI-CE","slepice",-60,410,"Kdo bydlí v kurníku?","Slepice! Kokodák."],
+ ["ÚL","ul",40,300,"Kde bydlí včely?","Úl! Bzz, bzz."],
+ ["MO-TÝL","motyl",40,300,"Kdo létá kolem stromu?","Motýl! Ten je barevný."],
+ ["TE-LE","telatko",128,400,"Kdo bučí v ohradě?","Tele! Bú, malá kravička."],
+ ["KO-ZA","koza",128,400,"Kdo mečí v ohradě?","Koza! Mé, mé."],
+ ["KOČ-KA","kocka",279,348,"Kdo se dívá z okna?","Kočka! Mňau."],
+ ["PES","pes",279,348,"Kdo štěká v domě?","Pes! Haf, haf.","dog"],
+ ["HU-SA","husa",-205,522,"Kdo kejhá na rybníku?","Husa! Ga, ga."],
+ ["KACH-NA","kachna",-205,522,"Kdo plave na rybníku?","Kachna! Káč, káč."],
+ ["ŽÁ-BA","zaba",-100,532,"Kdo kváká u vody?","Žába! Kvak, kvak."],
+ ["SE-LE","sele",40,500,"Kdo se válí v blátě?","Sele! To je malé prasátko."],
+ ["SA-LÁT","salat",134,514,"Co roste na záhonku?","Salát! Křup, křup."],
+ ["JE-ŽEK","jezek",134,514,"Kdo dupe na záhonku?","Ježek! Má bodliny."],
+ ["STÁ-DO","stado",250,500,"Co se pase na louce?","Stádo! Samé ovečky."],
+ ["OV-CE","ovce",250,500,"Kdo bečí na louce?","Ovce! Bé, bé."],
+ ["SE-DLO","sedlo",-310,456,"Co se dává koni na záda?","Sedlo! Hop a jedeme."],
+ ["O-SEL","osel",-310,456,"Kdo hýká u plotu?","Osel! Íá, íá."]
+];
+JENOR.vfarma="MOTÝL PES SALÁT OSEL";
+XT.vfarma={n:10,sub:"Kdo bydlí na farmě?",t:"Farma",end:"Na farmě je veselo!",stay:1,scn:[function(){return ""}],hi:"Farma! Kdo tu bydlí? Ťukni na světýlko.",fin:"Všichni jsou doma.",dots:[[-205,388],[128,400],[250,500]],vb:"-350 130 700 467",w:740};
+
+/* hrad */
+function hradScene(q){var tw=function(x){return many(3,function(k){return R(x-4+k*37,112,24,24,q[0])})+R(x,132,90,308,q[0])+R(x,226,90,8,q[1])+P("M"+(x+27)+" 196V176Q"+(x+27)+" 160 "+(x+45)+" 160Q"+(x+63)+" 160 "+(x+63)+" 176V196Z","#3b4363")+P("M"+(x-12)+" 118L"+(x+45)+" 30L"+(x+102)+" 118Z","#cf3b28")};
+  return R(-2090,-900,4180,1400,"#cfe8fb")+cloud(-120,10,.9)+cloud(60,-40,.7)+E(-250,440,360,90,"#a8d8a0")+E(290,440,380,110,"#9ccf95")+R(-2090,432,4180,900,"#7cc47a")+
+  tw(-300)+tw(210)+many(9,function(k){return R(-214+k*50,258,28,24,q[0])})+R(-214,280,428,160,q[0])+ST("M-190 312H-150M96 312H136M150 404H190M-190 414H-158M70 412H104",q[1],5)+
+  P("M-50 440V370Q-50 322 0 322Q50 322 50 370V440Z","#3b4363")+R(-152,336,44,48,"#3b4363",8)+P("M100 440V392Q100 366 130 366Q160 366 160 392V440Z","#3b4363")+R(-280,372,50,68,"#3b4363",8)+C(255,300,30,"#3b4363")+
+  E(0,506,330,30,"#6fb7e8")+E(0,506,330,30,"none",'stroke="#5aa0d2" stroke-width="5"')+ST("M-250 500q14 -8 28 0M180 512q14 -8 28 0","#a6dcf5",5)}
+VT.vhrad=[{n:"Hrad",cs:[["#b9c2d0","#8f9bb0"],["#e3cfa3","#b89b66"],["#f0c4d6","#cf8fae"]]}];
+BIG.vhrad=function(t,q){return hradScene(q||VT.vhrad[0].cs[0])};
+PART.vhrad=[
+ ["PRA-POR","prapor",-255,84,"Co vlaje nad věží?","Prapor! Je vidět zdaleka."],
+ ["PRIN-CEZ-NA","princezna",-255,180,"Kdo mává z věže?","Princezna! Má zlatou korunku."],
+ ["VÍ-LA","vila",-255,180,"Kdo kouzlí ve věži?","Víla! Čáry máry."],
+ ["PER-LY","perly",-255,180,"Co se leskne ve věži?","Perly! Krásně se třpytí."],
+ ["DUCH","duch",255,180,"Kdo straší ve věži?","Duch! Bú, ale je hodný."],
+ ["SO-VA","sova",255,180,"Kdo houká ve věži?","Sova! Hú, hú."],
+ ["DU-DY","dudy",255,180,"Co hraje ve věži?","Dudy! Hrají do tance.","music"],
+ ["OR-LOJ","orloj",255,300,"Co ukazuje čas na věži?","Orloj! Bim bam, je poledne.","light"],
+ ["KRÁL","kral",-110,262,"Kdo vládne na hradě?","Král! Vládne spravedlivě."],
+ ["KO-RU-NA","koruna",-110,262,"Co nosí král na hlavě?","Koruna! Je celá ze zlata."],
+ ["TRUM-PE-TA","trumpeta",-110,262,"Co troubí z hradeb?","Trumpeta! Tramtará.","music"],
+ ["RY-TÍŘ","rytir",110,262,"Kdo hlídá hradby?","Rytíř! Má brnění a štít."],
+ ["MEČ","mec",110,262,"Co má rytíř v ruce?","Meč! Je ostrý, pozor."],
+ ["TRŮN","trun",-130,362,"Na čem sedí král v sále?","Trůn! Je zlatý a červený."],
+ ["KO-ČÁR","kocar",0,392,"Co vyjíždí z brány?","Kočár! Veze princeznu na bál."],
+ ["MOST","most",0,502,"Po čem přejdeme vodu k bráně?","Most! Dupy dup."],
+ ["PO-KLAD","poklad",-255,404,"Co je schované ve sklepě?","Poklad! Samé zlato."],
+ ["SU-DY","sudy",-255,404,"Co stojí ve sklepě?","Sudy! Jsou plné až po okraj."],
+ ["DRAK","drak",140,96,"Kdo letí nad hradem?","Drak! Neboj, ten je hodný."],
+ ["O-REL","orel",140,96,"Kdo krouží nad hradem?","Orel! Vidí úplně všechno."],
+ ["OS-LI","oslici",130,404,"Kdo hýká ve stáji?","Osli! Íá, íá."],
+ ["MA-PA","mapah",-130,362,"Co ukazuje cestu k pokladu?","Mapa! Křížek ukazuje poklad."]
+];
+JENOR.vhrad="MOST MAPA";
+XT.vhrad={n:10,sub:"Kdo bydlí na hradě?",t:"Hrad",end:"Na hradě je veselo!",stay:1,scn:[function(){return ""}],hi:"Hrad! Co se tu skrývá? Ťukni na světýlko.",fin:"Celý hrad je prozkoumaný.",dots:[[-255,180],[0,392],[140,96]],vb:"-360 10 720 480",w:720};
 function cap(w){w=w.replace(/-/g,"").toLowerCase();return w.charAt(0).toUpperCase()+w.slice(1)}
 function explore(id){
   var my=++run,l;runs[id]=(runs[id]||0)+1;SEED=Math.random()*1000;
-  var t=turn(id,VT[id]),q=turn(id+t.n,t.cs),w=t.tc&&turn(id+t.n+"t",t.tc),bg=turn("scn"+id,SCN)(-2090,2090);
+  var t=turn(id,VT[id]),q=turn(id+t.n,t.cs),w=t.tc&&turn(id+t.n+"t",t.tc),bg=turn("scn"+id,XT[id].scn||SCN)(-2090,2090);
   l=parts(id,t).map(function(a){return {w:a[0],it:a[1],svg:art(a[1],t,q,w),x:a[2],y:a[3],say:a[4],yes:a[5],fx:a[6]}});
   try{localStorage.setItem(KEY,JSON.stringify({used:used,runs:runs}))}catch(e){}
-  S={id:id,x:true,d:{stops:l,end:t.end||XT[id].end,type:t.n},minW:664,i:0,busy:false,split:true,got:[],read:[],bad:{},my:my,path:l.map(function(_,i){return i}),open:-1};
+  S={id:id,x:true,d:{stops:l,end:t.end||XT[id].end,type:t.n},minW:XT[id].w||664,i:0,busy:false,split:true,got:[],read:[],bad:{},my:my,path:l.map(function(_,i){return i}),open:-1};
   [].forEach.call(document.querySelectorAll(".conf"),function(e){e.remove()});
   tellApp("start",id);Y=scrollY;$("home").hidden=true;$("play").hidden=false;$("over").hidden=true;$("over").innerHTML="";
   $("svg").setAttribute("class","");
   $("svg").innerHTML=bg+'<g class="drive" id="veh"><g id="rum">'+BIG[id](t,q,w)+'</g></g><g id="spots">'+l.map(function(p,i){return '<g class="spot" id="t'+i+'" data-i="'+i+'" role="button" tabindex="0" aria-label="Místo '+(i+1)+'" transform="translate('+p.x+' '+p.y+')">'+C(0,0,46,"#fff",'opacity="0"')+C(0,0,31,"#ffbe2e",'class="ring" opacity=".6"')+'<g class="dot">'+C(0,0,24,"#fff",'stroke="#ffbe2e" stroke-width="8"')+C(0,0,8,"#2f62d0")+'</g></g>'}).join("")+'</g>'+
     '<g id="card"></g>';
-  fit();btns(false);prog();$("say").textContent=t.n+"! Co má v sobě? Ťukni na světýlko.";
+  fit();btns(false);prog();$("say").textContent=XT[id].hi||t.n+"! Co má v sobě? Ťukni na světýlko.";
 }
 function openPart(i){ // slovo se ukáže rovnou u místa, po ✓ na něm zůstane malý obrázek
   if(!S||!S.x||S.open>=0||S.busy)return;var p=S.d.stops[i],c=$("card"),t=$("t"+i);if(p.done)return;
@@ -1472,7 +1718,7 @@ function openPart(i){ // slovo se ukáže rovnou u místa, po ✓ na něm zůsta
 async function yesPart(){
   var my=S.my,i=S.open,p=S.d.stops[i],c=$("card"),t=$("t"+i),k;S.busy=true;S.fin=S.i>=S.path.length-1;btns(false);
   FX.ok();$("s"+i).classList.add("pop");$("say").textContent=p.yes;S.read.push(p.w.replace(/-/g,""));
-  p.done=true;t.setAttribute("class","spot done");t.innerHTML='<g class="dot">'+C(0,0,37,"#fff",'stroke="#16936a" stroke-width="6"')+G(0,0,p.svg,"",.34)+'</g>';
+  p.done=true;t.setAttribute("class","spot done");k=XT[S.id].stay?1.22:1;t.innerHTML='<g class="dot">'+C(0,0,37*k,"#fff",'stroke="#16936a" stroke-width="6"')+G(0,0,p.svg,"",.34*k)+'</g>';
   await wait(260);if(!alive(my))return;
   if(p.fx)({light:FX.ding,wheel:FX.whee,motor:FX.motor,horn:FX.horn,alarm:FX.alarm,music:FX.music,dog:FX.haf})[p.fx]();
   if(p.fx==="light")$("veh").classList.add("lit");
@@ -1483,8 +1729,10 @@ async function yesPart(){
   k=++S.i;S.open=-1;prog();
   if(k<S.path.length){S.busy=false; // hned se dá ťuknout dál, věta chvíli zůstane
     setTimeout(function(){if(alive(my)&&S.i===k&&S.open<0)$("say").textContent="Kam se podíváme teď?"},1500);return}
-  await wait(1000);if(!alive(my))return;$("say").textContent="Všechno je na svém místě. Startujeme!";
+  await wait(1000);if(!alive(my))return;$("say").textContent=XT[S.id].fin||"Všechno je na svém místě. Startujeme!";
   await wait(900);if(!alive(my))return;
+  if(XT[S.id].stay){done();return} // na místě se nikam neodjíždí, obrázky zůstanou
+  
   $("spots").style.display="none";$("veh").querySelector(".incar").setAttribute("visibility","visible");$("veh").classList.add("lit","spinw");$("rum").setAttribute("class","shakeit");FX.motor();
   await wait(1100);if(!alive(my))return;FX.horn();$("veh").classList.add("go");await wait(1400);if(!alive(my))return;done();
 }
@@ -1815,14 +2063,14 @@ function cards(){var now0=NOW,wx0=WX;WX=NOW=null;
     kuryr:'<svg viewBox="-250 215 520 290" preserveAspectRatio="xMidYMid slice">'+(NOW=PLACE.kuryr[0],R(-900,-100,2000,900,"#bfe3f7")+NOW.far(3)+R(-900,470,2000,300,"#5b667c"))+G(-60,500,vanRide("#f4f7fb","#ffbe2e").replace('<g id="load"></g>',LOADS.map(function(q,k){var z=slot(k);return G(z.x,z.y,IT[q],"",z.s)}).join("")),"",1.12)+G(150,452,IT.bal2,"",.9)+G(206,382+76,IT.bal0,"",.7)+(NOW=null,"")+'</svg>',
     doprava:'<svg viewBox="-250 215 520 290" preserveAspectRatio="xMidYMid slice">'+R(-900,-100,2000,900,"#cfe6f7")+PLACE.ulice[2].far(3)+R(-900,470,2000,300,"#5b667c")+G(-80,500,carRide("#e2433a","#a92a23"),"",1.12)+lampBox(80,238,3)+C(80,273,25,"#ff4d3d")+C(80,335,25,"#ffc22e")+C(80,397,25,"#4fd06a")+R(186,330,10,142,"#8d99b0")+C(191,300,56,"#fff")+C(191,300,50,"#1f5fc0")+ST("M160 300H216M198 280L220 300L198 320","#fff",12)+'</svg>',
     ulice:'<svg viewBox="-260 226 520 290" preserveAspectRatio="xMidYMid slice">'+ST0.ulice.back(-920,920)+'<g>'+G(60,30,KIND.tram().replace('class="tram-in"',"").replace(' id="intram"',"").replace('translate(66 84)','translate(0 0)'))+'</g>'+G(-196,512,kid(),"",.86)+'</svg>'};
-  $("cards").innerHTML=["vauto","vkamion"].map(function(k){return '<button class="card" data-k="'+k+'"><svg viewBox="-330 110 660 440" preserveAspectRatio="xMidYMid meet">'+R(-900,-100,1800,570,"#d5deea")+R(-900,470,1800,300,"#93a1b8")+BIG[k]().replace(' id="riders"',"")+(k==="vauto"?[[160,356],[-54,366],[-165,490]]:[[112,414],[-112,286],[120,232]]).map(function(q){return C(q[0],q[1],34,"#ffbe2e",'opacity=".7"')+C(q[0],q[1],24,"#fff",'stroke="#ffbe2e" stroke-width="8"')+C(q[0],q[1],8,"#2f62d0")}).join("")+'</svg><b>'+XT[k].t+'</b><span>Ťukni na světýlko a čti</span><i class="st"></i></button>'}).join("")+Object.keys(ST0).map(function(k){return '<button class="card" data-k="'+k+'">'+art[k].replace(/ id="(body|head)"/g,"")+'<b>'+ST0[k].t+'</b><span>'+{kuryr:"Nalož balíky a rozvez je",doprava:"Značky, světla a co všechno jezdí",garaz:"Něco nejede. Oprav to!",obchod:"Naplň nákupní košík",ulice:"Čti nápisy cestou domů"}[k]+'</span><i class="st"></i></button>'}).join("");
+  $("cards").innerHTML=Object.keys(XT).map(function(k){return '<button class="card" data-k="'+k+'"><svg viewBox="'+(XT[k].vb||"-330 110 660 440")+'" preserveAspectRatio="xMidYMid meet">'+(XT[k].cardbg?XT[k].cardbg():R(-900,-100,1800,570,"#d5deea")+R(-900,470,1800,300,"#93a1b8"))+BIG[k]().replace(' id="riders"',"")+(XT[k].dots||(k==="vauto"?[[160,356],[-54,366],[-165,490]]:[[112,414],[-112,286],[120,232]])).map(function(q){return C(q[0],q[1],34,"#ffbe2e",'opacity=".7"')+C(q[0],q[1],24,"#fff",'stroke="#ffbe2e" stroke-width="8"')+C(q[0],q[1],8,"#2f62d0")}).join("")+'</svg><b>'+XT[k].t+'</b><span>'+(XT[k].sub||"Ťukni na světýlko a čti")+'</span><i class="st"></i></button>'}).join("")+Object.keys(ST0).map(function(k){return '<button class="card" data-k="'+k+'">'+art[k].replace(/ id="(body|head)"/g,"")+'<b>'+ST0[k].t+'</b><span>'+{kuryr:"Nalož balíky a rozvez je",doprava:"Značky, světla a co všechno jezdí",garaz:"Něco nejede. Oprav to!",obchod:"Naplň nákupní košík",ulice:"Čti nápisy cestou domů"}[k]+'</span><i class="st"></i></button>'}).join("");
   NOW=now0;WX=wx0;marks();
 }
 $("cards").onclick=function(e){var b=e.target.closest(".card");if(!b)return;
   if(S&&S.id===b.dataset.k){Y=scrollY;$("home").hidden=true;$("play").hidden=false;fit();return}
   (XT[b.dataset.k]?explore:start)(b.dataset.k)};
 cards();tellApp("pripraveno");
-window.PROTO={IT:IT,mine:mine,farFor:farFor,BUILD:BUILD,sit:sit,PLACE:PLACE,force:function(i){FORCE=i},cam:cam,TELL:TELL,dv:function(){return runs["dk-"+S.id+S.lay]},decks:function(){return ["t","a","d","r","p","g","s"].map(function(q){return (runs["dk-"+q]||[]).slice()})},VT:VT,plist:plist,art:art,SCN:SCN,LOOK:LOOK,PAL:PAL,get s(){return S},POOL:POOL,canRead:canRead,ROAD:ROAD,build:function(id,k){return BUILD[id](k,ROAD[id][k%3][0]).map(function(o){return o.w})},IT:IT,KIND:KIND,BIG:BIG,VEH:VEH,all:function(v){letters=v}};
+window.PROTO={XT:XT,PART:PART,IT:IT,mine:mine,farFor:farFor,BUILD:BUILD,sit:sit,PLACE:PLACE,force:function(i){FORCE=i},cam:cam,TELL:TELL,dv:function(){return runs["dk-"+S.id+S.lay]},decks:function(){return ["t","a","d","r","p","g","s"].map(function(q){return (runs["dk-"+q]||[]).slice()})},VT:VT,plist:plist,art:art,SCN:SCN,LOOK:LOOK,PAL:PAL,get s(){return S},POOL:POOL,canRead:canRead,ROAD:ROAD,build:function(id,k){return BUILD[id](k,ROAD[id][k%3][0]).map(function(o){return o.w})},IT:IT,KIND:KIND,BIG:BIG,VEH:VEH,all:function(v){letters=v}};
 })();
 </script>
 </body>
