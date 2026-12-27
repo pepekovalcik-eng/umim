@@ -7,7 +7,7 @@
 
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
-    lines: {}, wins: 0, comics: {}, today: null, tipSeen: false, splitTog: {},
+    lines: {}, wins: 0, comics: {}, stories: {}, today: null, tipSeen: false, splitTog: {},
     grade: 1, g2: null, g3: null, capsBy: {}, pseudo: 3, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
@@ -1853,6 +1853,7 @@
     else if (S.view === "play") renderPlay();
     else if (S.view === "comics") renderComics();
     else if (S.view === "comic") renderComic();
+    else if (S.view === "stories") renderStories();
     else { renderWin(); moveVan(); }
     // Rozbehnutý posun víťaznej obrazovky nesmie dobehnúť na ďalšej obrazovke.
     if (S.view !== "win" && (winScroll || S.lastView === "win")) { // z víťaznej obrazovky vždy začať hore
@@ -2125,6 +2126,7 @@
       '<button class="module math" data-act="mod" data-v="math"><span class="pic">🔢</span><strong>' + esc(t("math")) + "</strong><span>" + esc(t("mathSub")) + "</span></button>" +
       (grade2() ? '<button class="module spell" data-act="mod" data-v="spell"><span class="pic">✏️</span><strong>' + esc(t("spell")) + "</strong><span>" + esc(t("spellSub")) + "</span></button>" : "") +
       (comicList().length ? '<button class="module comics" data-act="comics"><span class="pic">💬</span><span class="txt"><strong>' + esc(t("comics")) + "</strong><span>" + esc(t("comicsSub")) + "</span></span></button>" : "") +
+      storiesTile() +
       '</div><div class="worlds" role="group" aria-label="' + esc(t("wWorld")) + '">' + worldTiles("world") + "</div>" + weekHtml() + (isB() ? collHtml(false) + boardHtml(-1) : "");
   }
 
@@ -2134,6 +2136,38 @@
     var all = (window.COMICS || []).slice(), w = store.world;
     return all.filter(function (c) { return c.w === w; }).concat(all.filter(function (c) { return c.w !== w; }));
   }
+  // Čti a objevuj (rodič 27. 12. 2026): príbehy s nápismi, dlaždica pod komiksami. Bežia v okne z pribehy.html
+  // (len po česky) a slová sú z prebraných písmen; pred R ich je na príbeh málo, vtedy je dlaždica sivá ako level bez slov.
+  function storiesReady() { return grade2() || !school() || schoolUpTo() === "all" || learnedLetters().indexOf("r") >= 0; }
+  function storiesTile() {
+    if (store.lang !== "cs") return "";
+    var ok = storiesReady();
+    return '<button class="module comics stories" data-act="stories"' + (ok ? "" : " disabled") + '><span class="pic">🔎</span><span class="txt"><strong>' + esc(t("stories")) + "</strong><span>" +
+      esc(t(ok ? "storiesSub" : "storiesSoon")) + "</span></span></button>";
+  }
+  function renderStories() {
+    var l = grade2() || !school() || schoolUpTo() === "all" ? "all" : learnedLetters().join(",");
+    // kým sa okno načíta (alebo keď nie je sieť), je hore šípka späť
+    app.innerHTML = '<div class="comic-top"><button class="icon-btn" data-act="home" aria-label="' + esc(t("back")) + '">' + IC.back + "</button><h1>" + esc(t("storiesLoad")) + "</h1></div>" +
+      '<iframe class="stories-frame" title="' + esc(t("stories")) + '" src="pribehy.html?app=1&zvuk=' + (store.sound ? 1 : 0) + "&pismena=" + encodeURIComponent(l) + "&hotove=" + Object.keys(store.stories).join(",") + '"></iframe>';
+  }
+  // Správy z okna príbehov. Prvé dočítanie príbehu dá obrázok do misie ako komiks; ukáže sa až po záverečnom okne.
+  window.addEventListener("message", function (e) {
+    var f = document.querySelector(".stories-frame"), d = e.data;
+    if (!f || e.source !== f.contentWindow || !d || !d.pribehy) return;
+    if (d.pribehy === "konec") {
+      var first = !store.stories[d.id];
+      store.stories[d.id] = today(); save(); track("pribeh-docitany", { pribeh: d.id });
+      if (first && isB()) { var idx = collect(); markDay(); save(); S.storyPend = function () { comicShow(idx, t("storyDone")); }; }
+      return;
+    }
+    if (d.pribehy === "pripraveno") { f.classList.add("on"); var bar = document.querySelector(".view-stories .comic-top"); if (bar) bar.remove(); return; }
+    if (d.pribehy === "zvuk") { store.sound = !!d.id; save(); return; }
+    if (d.pribehy === "start") { track("pribeh", { pribeh: d.id }); return; } // „Znovu“: obrázok počká, aby neprekryl novú hru
+    if (d.pribehy === "zpet") { S.view = "home"; render(); window.scrollTo(0, 0); }
+    var go = S.storyPend; S.storyPend = null;
+    if (go) go();
+  });
   function renderComics() {
     app.innerHTML =
       '<div class="topbar"><button class="icon-btn" data-act="home" aria-label="' + esc(t("back")) + '">' + IC.back + "</button>" +
@@ -2156,16 +2190,16 @@
     var idx = collect(); markDay();
     return function () { comicShow(idx); };
   }
-  function comicShow(idx) {
+  function comicShow(idx, done) {
     // najprv veľký obrázok misie v strede, potom (pri novej nálepke) oslava nálepky
     var pop = document.createElement("div");
     pop.className = "coll-pop comic-pop"; pop.setAttribute("aria-hidden", "true"); pop.textContent = S.collNew;
     document.body.appendChild(pop);
     setTimeout(function () { pop.remove(); }, 1800);
-    if (idx >= 0) { if (store.sound) sfx(sparkle(0)); setTimeout(function () { if (S.view === "comic" || S.view === "comics") stickerParty(stickerAt(idx)); }, 1900); return; }
+    if (idx >= 0) { if (store.sound) sfx(sparkle(0)); setTimeout(function () { if (/^(comics?|stories|home)$/.test(S.view)) stickerParty(stickerAt(idx)); }, 1900); return; }
     var box = document.createElement("div");
     box.className = "comic-done"; box.setAttribute("role", "status");
-    box.innerHTML = '<span class="pic">' + S.collNew + "</span><span><strong>" + esc(t("comicDone")) + "</strong><br>" +
+    box.innerHTML = '<span class="pic">' + S.collNew + "</span><span><strong>" + esc(done || t("comicDone")) + "</strong><br>" +
       esc(t("collNew") + " " + t("collCount", { a: coll().got.length, b: SET })) + "</span>";
     app.appendChild(box);
     if (store.sound) sfx(sparkle(0).concat(sparkle(0.5)));
@@ -3039,6 +3073,7 @@
     else if (act === "grade") { setGrade(+b.dataset.v); save(); render(); track("nastaveni", { pole: "grade", hodnota: b.dataset.v, kde: "uvod" }); }
     else if (act === "wGrade") { var nm = $("w-name").value; setGrade(+b.dataset.v); render(); $("w-name").value = nm; }
     else if (/^g[23]-/.test(act)) { if (grade2()) G2.act(act, b); }
+    else if (act === "stories") { S.storyPend = null; S.view = "stories"; render(); window.scrollTo(0, 0); }
     else if (act === "comics") { S.view = "comics"; render(); window.scrollTo(0, 0); }
     else if (act === "comic") {
       S.comic = b.dataset.v; track("komiks", { komiks: S.comic }); S.view = "comic"; render(); window.scrollTo(0, 0);

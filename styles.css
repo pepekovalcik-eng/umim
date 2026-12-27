@@ -1703,3 +1703,16 @@ html.caps .stat-ask, html.caps .stat-ask *, html.caps #stat-dlg, html.caps #stat
 #s-pseudo button:first-child { flex: 1.8; white-space: nowrap; }
 /* pole otvorené z Průvodce nesmie ostať pod lepiacim pruhom nastavení */
 #settings .field { scroll-margin-top: 72px; }
+
+/* ---------- Čti a objevuj (rodič 27. 12. 2026): pruh pod Komiksy, príbehy v okne cez celú obrazovku ---------- */
+.module.stories { background: #6b4bb8; box-shadow: 0 6px 0 #47308a; }
+.module.stories span { color: #f1ebff; }
+.module.stories:active { box-shadow: 0 3px 0 #47308a; }
+.module.stories:disabled { opacity: 1; background: #dfe5ee; box-shadow: 0 6px 0 #c5cedb; color: #55617a; cursor: default; transform: none; }
+.module.stories:disabled span { color: #55617a; }
+#app.view-stories { max-width: none; padding: 0; }
+.stories-frame { position: fixed; left: env(safe-area-inset-left); top: env(safe-area-inset-top); width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - env(safe-area-inset-top)); border: 0; background: #e6f0fb; visibility: hidden; }
+.stories-frame.on { visibility: visible; }
+html[data-world="pohadka"] .module.stories:not(:disabled) { background: #0f6f7c; box-shadow: 0 6px 0 #0a4d57; } /* fialové je tam Čtení */
+@media (orientation: landscape) { .modules:has(.stories) + .worlds { margin-top: 8px; } }
+.view-stories .comic-done { bottom: calc(16px + env(safe-area-inset-bottom)); }
