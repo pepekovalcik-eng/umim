@@ -11,7 +11,7 @@
     cs: { save: "Uložit postup na víc zařízení", open: "Už mám účet, načíst postup", title: "Účet rodiče", field: "Účet",
       intro: "Postup zůstane uložený, i když vyměníte telefon nebo tablet. Heslo není potřeba.", mail: "Váš e-mail", send: "Poslat odkaz", sending: "Posílám…",
       sent: "Odkaz je na cestě na {m}. Otevřete ho na zařízení, kde se má číst. Když nepřijde, podívejte se do spamu.",
-      privacy: "Uložíme jen e-mail, jméno nebo přezdívku dítěte, nastavení a postup ve čtení. Účet můžete kdykoli smazat.",
+      privacy: "Uložíme jen e-mail, jméno nebo přezdívku dítěte, nastavení a postup v appce. Účet můžete kdykoli smazat.",
       again: "Pro jistotu ještě jednou zadejte e-mail, na který odkaz přišel.", confirm: "Přihlásit se", working: "Přihlašuji…",
       on: "Přihlášeno: {m}. Postup se ukládá sám.", out: "Odhlásit", del: "Smazat účet", delSure: "Opravdu smazat? Klepněte znovu", deleted: "Účet je smazaný. Postup zůstal jen v tomto zařízení.",
       relogin: "Pro smazání se prosím odhlaste, znovu přihlaste a zkuste to ještě jednou.",
@@ -20,11 +20,11 @@
       guest: "Host", signed: "Přihlášeno", hi: "Jak chcete pokračovat?",
       hiText: "Jako host: postup zůstane jen v tomto telefonu.",
       hiSave: "S e-mailem: postup se uloží a najdete ho i jinde. Heslo není potřeba.",
-      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem", rules: "Info o GDPR", gdpr: "Ukládáme jen e-mail a postup. " },
+      asGuest: "Pokračovat jako host", saveMail: "Uložit postup e-mailem", rules: "Info o GDPR", gdpr: "Ukládáme e-mail, jméno dítěte a postup. " },
     sk: { save: "Uložiť postup na viac zariadení", open: "Už mám účet, načítať postup", title: "Účet rodiča", field: "Účet",
       intro: "Postup zostane uložený, aj keď vymeníte telefón alebo tablet. Heslo netreba.", mail: "Váš e-mail", send: "Poslať odkaz", sending: "Posielam…",
       sent: "Odkaz je na ceste na {m}. Otvorte ho na zariadení, kde sa má čítať. Ak nepríde, pozrite sa do spamu.",
-      privacy: "Uložíme len e-mail, meno alebo prezývku dieťaťa, nastavenia a postup v čítaní. Účet môžete kedykoľvek zmazať.",
+      privacy: "Uložíme len e-mail, meno alebo prezývku dieťaťa, nastavenia a postup v appke. Účet môžete kedykoľvek zmazať.",
       again: "Pre istotu ešte raz zadajte e-mail, na ktorý odkaz prišiel.", confirm: "Prihlásiť sa", working: "Prihlasujem…",
       on: "Prihlásené: {m}. Postup sa ukladá sám.", out: "Odhlásiť", del: "Zmazať účet", delSure: "Naozaj zmazať? Ťuknite znova", deleted: "Účet je zmazaný. Postup zostal len v tomto zariadení.",
       relogin: "Na zmazanie sa prosím odhláste, znova prihláste a skúste to ešte raz.",
@@ -33,7 +33,7 @@
       guest: "Hosť", signed: "Prihlásené", hi: "Ako chcete pokračovať?",
       hiText: "Ako hosť: postup zostane len v tomto telefóne.",
       hiSave: "S e-mailom: postup sa uloží a nájdete ho aj inde. Heslo netreba.",
-      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom", rules: "Info o GDPR", gdpr: "Ukladáme len e-mail a postup. " },
+      asGuest: "Pokračovať ako hosť", saveMail: "Uložiť postup e-mailom", rules: "Info o GDPR", gdpr: "Ukladáme e-mail, meno dieťaťa a postup. " },
   };
   function t(k, v) { var s = (TEXT[A.lang()] || TEXT.cs)[k]; for (var x in v) s = s.replace("{" + x + "}", v[x]); return s; }
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

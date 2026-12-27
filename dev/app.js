@@ -2674,12 +2674,12 @@
       '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + '" id="word" data-act="toggle" title="' + esc(t("split")) + '" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
       '<p class="hint">' + esc(splitDef(lvOf(item)) && !S.split && hasSyllables(item) ? t("hintWhole") : lvOf(item).hint) + "</p>" +
       '<div class="extras">' + extras + "</div>" +
+      (store.tipSeen ? "" : '<div class="first-tip" role="note"><p>' + esc(t("tipFirst")) + '</p><button type="button" class="btn ghost" data-act="tipOk">' + esc(t("tipOk")) + "</button></div>") +
       "</section>" +
       '<div class="controls">' +
       // rodič 20. 12. 2026: pri prvom čítaní raz vysvetliť, kto ťuká ✓ a ✕ (zmizne po prvom ťuknutí)
       '<button class="ok" data-act="ok" aria-label="' + esc(t("ok")) + '">' + IC.yes + "</button>" +
       '<button class="nope" data-act="retry" aria-label="' + esc(t("retry")) + '">' + IC.no + "</button></div>" +
-      (store.tipSeen ? "" : '<div class="first-tip" role="note"><p>' + esc(t("tipFirst")) + '</p><button type="button" class="btn ghost" data-act="tipOk">' + esc(t("tipOk")) + "</button></div>") +
       '<div class="steps">' +
       '<button class="icon-btn" data-act="prev" aria-label="' + esc(t("prev")) + '">' + IC.back + "</button>" +
       '<button class="icon-btn" data-act="next" aria-label="' + esc(t("nextItem")) + '">' + IC.fwd + "</button></div>" +
@@ -2852,7 +2852,7 @@
   // Nepočítajú sa do postupu; po ✓ sa ukáže mimozemšťan.
   var PSEUDO_BAD = ["prd", "sra", "ser", "kak", "kurv", "pič", "píč", "pic", "čůr", "čur", "hovn", "jeb", "mrd", "kokot", "debil", "kret", "buzn", "chca", "zadek", "prc", "šuk", "kund", "pind", "fuk", "lul", "pyj", "sex", "čub", "děvk", "idiot", "blb", "smrd", "zmrd", "hajzl", "pakl"];
   // bežné slová a tvary, ktoré v Slovníku nie sú, ale zmenou samohlásky by vznikli (z UX review 24. 12. 2026)
-  var PSEUDO_REAL = ["papa", "hady", "kose", "leda", "gama", "beta", "lono", "kaci", "malo", "mela", "dole", "mame", "mate", "tady", "tedy", "doma", "lesa", "pata", "repa", "vole", "kolo", "kola", "nese", "nosi", "pije", "peje", "laje", "myje", "meje", "maje", "seda", "sady", "sopa"];
+  var PSEUDO_REAL = ["papa", "hady", "kose", "leda", "gama", "beta", "lono", "kaci", "malo", "mela", "dole", "mame", "mate", "tady", "tedy", "doma", "lesa", "pata", "repa", "vole", "kolo", "kola", "nese", "nosi", "pije", "peje", "laje", "myje", "meje", "maje", "seda", "sady", "sopa", "rasa", "lopota"];
   function bare(x) { return x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ů/g, "u"); }
   var dictWords = null;
   function realWord(x) {

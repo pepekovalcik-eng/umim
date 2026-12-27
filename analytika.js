@@ -5,7 +5,7 @@
    Súhlas (rodič 20. 12. 2026): kto súhlasí, dostane náhodné anonymné číslo (uložené v prehliadači), aby sa jeho
    návštevy dali spojiť aj cez iné siete a dni. Bez súhlasu (predvolene) sa nič také neukladá a Umami počíta ako doteraz.
    Pýtame sa raz cookie lištou (Povolit vše / Odmítnout vše / Další možnosti ako Google, rodič 20. 12. 2026); postup v zariadení je nevyhnutný a ukladá sa vždy,
-   súhlas je len na štatistiku. Zmena v Nastaveniach → Ostatní → Anonymní statistiky.
+   súhlas je len na štatistiku. Zmena v Nastaveniach → Ostatní → Měření návštěvnosti.
    Načíta sa pred ucet.js, aby počúvala aj jej udalosti. Skúšobná verzia má značku „dev“. */
 (function () {
   "use strict";

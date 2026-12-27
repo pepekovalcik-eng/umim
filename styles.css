@@ -1089,10 +1089,16 @@ html.caps .win-day, html.caps .first-tip p { text-transform: none; }
 html.caps details.tip p { text-transform: none; } /* tip číta rodič */
 @media (orientation: portrait) { .comic-done { top: calc(100px + env(safe-area-inset-top)); } }
 /* Opravy z UX review 20. 12. 2026 */
-.first-tip { position: static; translate: none; width: auto; margin: 10px 0 0; flex-direction: row; text-align: left; gap: 10px; padding: 8px 10px 8px 14px; }
+.card { position: relative; }
+.first-tip { position: absolute; left: 8px; right: 8px; bottom: 8px; translate: none; width: auto; margin: 0; flex-direction: row; text-align: left; gap: 10px; padding: 8px 10px 8px 14px; }
 .first-tip::after { display: none; }
 .first-tip p { flex: 1; font-size: .88rem; }
 .first-tip .btn { flex: none; }
+/* kým je bublina v karte, pokyn pod slovom sa neukáže, aby sa neprekrývali (review 27. 12. 2026) */
+.card:has(.first-tip) .hint { visibility: hidden; }
+@media (max-width: 340px) { #settings .dialog-actions .btn { padding: 12px 10px; } }
+@media (orientation: landscape) { .first-tip { bottom: 4px; padding-block: 6px; } .first-tip p { font-size: .8rem; } }
+@media (max-width: 340px) { .first-tip { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; } .first-tip p { font-size: .84rem; } .first-tip .btn { align-self: center; padding: 6px 18px; } }
 .win.has-sticker .trophy { font-size: 3.2rem; }
 .win.has-sticker > h1 + p { display: none; }
 .comic-done { width: max-content; }
