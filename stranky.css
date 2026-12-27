@@ -58,7 +58,7 @@ section > p, details p { max-width: 760px; }
 ul, ol { margin: 0 0 12px; padding-left: 1.25em; }
 li { margin-bottom: 4px; }
 .story { background: #fff; border-radius: 22px; padding: 22px; box-shadow: 0 5px 0 var(--line); border-left: 8px solid var(--blue); max-width: 760px; }
-.story .who { color: var(--mut); margin: 0; }
+.story p:last-child { margin: 0; }
 .letters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
 .letters li { margin: 0; min-width: 40px; height: 40px; padding: 0 8px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--line); font: 800 1.15rem "Baloo 2", sans-serif; }
 .letters li:nth-child(even) { color: var(--green-deep); }
