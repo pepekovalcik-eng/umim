@@ -2078,6 +2078,8 @@
     document.dispatchEvent(new Event("intro-done")); // web/ucet.js potom ukáže „Vítejte!“ (host / e-mail)
   }
 
+  // Rodič 27. 12. 2026: prvá obrazovka je len meno a svet, pod nimi „Začít“ a „Ještě nastavit“;
+  // trasa a učivo zo školy sa rozbalia až druhým tlačidlom (S.wMore), inak platia predvolené.
   function renderWelcome() {
     var sc = school();
     app.innerHTML =
@@ -2085,9 +2087,9 @@
       "<h1>" + esc(t("wTitle")) + "</h1>" +
       '<label class="field" for="w-name"><span>' + esc(t("wName")) + "</span>" +
       '<input id="w-name" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" aria-describedby="w-name-err"><strong class="field-err" id="w-name-err" role="alert"></strong></label>' +
-      (G2 && store.lang === "cs" ? '<div class="field"><span id="w-grade-label">Do kterého ročníku chodí?</span><div class="seg" role="group" aria-labelledby="w-grade-label">' + gradeBtns("wGrade") + "</div></div>" : "") +
+      (G2 && store.lang === "cs" ? '<div class="field w-grade"><span id="w-grade-label">Do kterého ročníku chodí?</span><div class="seg" role="group" aria-labelledby="w-grade-label">' + gradeBtns("wGrade") + "</div></div>" : "") +
       '<div class="field"><span id="w-world-label">' + esc(t("wWorld")) + '</span><div class="worlds" id="w-world" role="group" aria-labelledby="w-world-label">' + worldTiles("wWorld") + "</div></div>" +
-      '<div class="field"><span id="w-route-label">' + esc(t("wRoute")) + '</span><div class="routes-pick" id="w-route" role="group" aria-labelledby="w-route-label">' + routeTiles() + "</div></div>" +
+      '<div class="w-more" id="w-more"' + (S.wMore ? "" : " hidden") + '><div class="field" id="w-route-field" tabindex="-1"><span id="w-route-label">' + esc(t("wRoute")) + '</span><div class="routes-pick" id="w-route" role="group" aria-labelledby="w-route-label">' + routeTiles() + "</div></div>" +
       (grade2() ? G2.welcome() : (!sc ? "" : '<div class="field"><span id="w-school-label">' + esc(t("wSchool")) + "</span>" +
         '<div class="seg seg-wrap" id="w-school" role="group" aria-labelledby="w-school-label">' + lettersAbc().map(function (l) {
           return '<button type="button" data-act="wLetter" data-v="' + l + '" aria-pressed="false">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
@@ -2095,8 +2097,9 @@
       '<div class="field"><span id="w-math-label">' + esc(t("wMath")) + "</span>" +
         '<div class="seg seg-wrap" id="w-math" role="group" aria-labelledby="w-math-label">' + MATH_ORDER.map(function (v) {
           return '<button type="button" data-act="wMath" data-v="' + v + '" aria-pressed="' + (v === store.mschool) + '">' + v + "</button>";
-        }).join("") + '</div><small class="help">' + esc(t("wMathHelp")) + "</small></div>") +
-      '<button class="btn primary" data-act="wStart">' + esc(t("wStart")) + "</button>" +
+        }).join("") + '</div><small class="help">' + esc(t("wMathHelp")) + "</small></div>") + "</div>" +
+      '<div class="w-go"><button class="btn primary" data-act="wStart">' + esc(t("wStart")) + "</button>" +
+      (S.wMore ? "" : '<button type="button" class="btn ghost" data-act="wMore" aria-describedby="w-more-help">' + esc(t("wMore")) + '</button><small class="help" id="w-more-help">' + esc(t(grade2() ? "wMoreHelp2" : "wMoreHelp")) + "</small>") + "</div>" +
       // len na verejnom webe po presťahovaní (web/prenos.js)
       (window.PRENOS_URL ? '<a class="help welcome-move" href="' + esc(window.PRENOS_URL) + '">' + esc(t("wMove")) + "</a>" : "") + "</section>";
     var input = document.getElementById("w-name");
@@ -2113,7 +2116,7 @@
     if (school()) store.school[store.lang] = picked ? picked.dataset.v : "all";
     if (grade2()) G2.welcomed();
     S.view = "home"; save(); render(); scrollTo(0, 0);
-    track("prvni-spusteni", { trasa: routeKind(), pismeno: picked ? picked.dataset.v : "zadne", cislo: store.mschool });
+    track("prvni-spusteni", { trasa: routeKind(), pismeno: picked ? picked.dataset.v : "zadne", cislo: store.mschool, donastavil: S.wMore ? "ano" : "ne" });
   }
 
   // Dlaždice na úvode majú jeden tvar (rodič 27. 12. 2026): obrázok vľavo, veľký názov, pod ním popis.
@@ -2246,7 +2249,7 @@
     var cur = schoolUpTo();
     return '<div class="mquick"><button type="button" class="mquick-btn" data-act="mqToggle" aria-expanded="' + !!S.mqOpen + '">' +
       esc(line) + " " + (S.mqOpen ? "▴" : "▾") + "</button>" +
-      (S.mqOpen ? '<div class="mquick-list" role="group" aria-label="' + esc(t("sSchool")) + '">' + lettersAbc().map(function (l) {
+      (S.mqOpen ? '<p class="mquick-ask">' + esc(t("qLast")) + '</p><div class="mquick-list" role="group" aria-label="' + esc(t("sSchool")) + '">' + lettersAbc().map(function (l) {
         return '<button type="button" data-act="rqPick" data-v="' + esc(l) + '" aria-pressed="' + (l === cur) + '">' + esc(l.toLocaleUpperCase(store.lang)) + "</button>";
       }).join("") + '<button type="button" class="wide" data-act="rqPick" data-v="all" aria-pressed="' + (cur === "all") + '">' + esc(t("sSchoolAll")) + "</button></div>" : "") + "</div>";
   }
@@ -2954,6 +2957,14 @@
     }
     return null;
   }
+  // Po zmene posledného písmena sa zahodí rozrobená jazda, v ktorej ešte čaká neprebraté písmeno; iné jazdy ostanú.
+  function dropUnread() {
+    if (grade2() || !store.open) return;
+    Object.keys(store.open).forEach(function (k) {
+      var o = store.open[k];
+      if (k.indexOf("r/" + store.lang + "/") === 0 && o && o.order && o.order.some(function (it, i) { return !(o.done || {})[i] && !readable(String(it[0])); })) delete store.open[k];
+    });
+  }
   function rideKey(lv, f) { return (isMath() ? "m" : "r") + "/" + store.lang + "/" + lv.id + "/" + (f >= 0 ? L().levels[f].id : ""); }
   function openLevel(i, fresh) {
     var f = -1, tapped = i;
@@ -3076,7 +3087,14 @@
     if (S.view === "play" && S.tLast) { var now = Date.now(); S.tAct += Math.min(now - S.tLast, 60000); S.tLast = now; }
     if (act === "home") { S.view = "home"; render(); }
     else if (act === "grade") { setGrade(+b.dataset.v); save(); render(); track("nastaveni", { pole: "grade", hodnota: b.dataset.v, kde: "uvod" }); }
-    else if (act === "wGrade") { var nm = $("w-name").value; setGrade(+b.dataset.v); render(); $("w-name").value = nm; }
+    else if (act === "wGrade") { // meno, písmeno a číslo prežijú nové vykreslenie
+      var nm = $("w-name").value, on = function (id) { var x = document.querySelector("#" + id + ' [aria-pressed="true"]'); return x ? x.dataset.v : null; };
+      if ($("w-school")) S.wPick = { "w-school": on("w-school"), "w-math": on("w-math") };
+      setGrade(+b.dataset.v); render(); $("w-name").value = nm;
+      if (S.wPick && $("w-school")) Object.keys(S.wPick).forEach(function (id) {
+        document.querySelectorAll("#" + id + " button").forEach(function (x) { x.setAttribute("aria-pressed", String(x.dataset.v === S.wPick[id])); });
+      });
+    }
     else if (/^g[23]-/.test(act)) { if (grade2()) G2.act(act, b); }
     else if (act === "stories") { S.storyPend = null; S.view = "stories"; render(); window.scrollTo(0, 0); }
     else if (act === "comics") { S.view = "comics"; render(); window.scrollTo(0, 0); }
@@ -3096,15 +3114,23 @@
       }, 1000);
     }
     else if (act === "wStart") startWelcome();
+    else if (act === "wMore") { // rozbalí na mieste, aby nezmizlo napísané meno
+      S.wMore = true;
+      $("w-more").hidden = false; $("w-more-help").remove(); b.remove();
+      var wf = $("w-route-field"); wf.focus({ preventScroll: true });
+      wf.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
     else if (act === "wWorld") { // bez nového vykreslenia, aby nezmizlo napísané meno
+      var ownRoute = S.wRouteSet && store.routeKind;
       setWorld(b.dataset.v);
+      if (ownRoute) store.routeKind = ownRoute; // trasu, ktorú rodič sám ťukol, svet neprepíše
       document.documentElement.dataset.world = store.world;
       document.querySelector(".welcome-pic").textContent = world().e;
       document.querySelectorAll("#w-world button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
       document.getElementById("w-route").innerHTML = routeTiles(); // svet nastaví predvolenú trasu, dá sa prepísať
     }
     else if (act === "wRoute") {
-      store.routeKind = b.dataset.v;
+      store.routeKind = b.dataset.v; S.wRouteSet = true;
       document.querySelectorAll("#w-route button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
     }
     else if (act === "world") { setWorld(b.dataset.v); save(); render(); chime(); }
@@ -3120,7 +3146,7 @@
     else if (act === "map") { clearFx(); S.view = "map"; render(); }
     else if (act === "mod") { S.mqOpen = false; S.mod = b.dataset.v === "math" ? "math" : b.dataset.v === "spell" && grade2() ? "spell" : "read"; S.lvMenu = -1; S.view = "map"; render(); }
     else if (act === "ans") mathAnswer(b.dataset.v);
-    else if (act === "rqPick") { store.school = store.school || {}; store.school[store.lang] = b.dataset.v; S.mqOpen = false; S.lvMenu = -1; save(); render(); track("nastaveni", { pole: "school", hodnota: b.dataset.v, kde: "trat" }); }
+    else if (act === "rqPick") { store.school = store.school || {}; store.school[store.lang] = b.dataset.v; dropUnread(); S.mqOpen = false; S.lvMenu = -1; save(); render(); track("nastaveni", { pole: "school", hodnota: b.dataset.v, kde: "trat" }); }
     else if (act === "mqToggle") { S.mqOpen = !S.mqOpen; render(); }
     else if (act === "mqPick") { store.mschool = +b.dataset.v; S.mqOpen = false; S.lvMenu = -1; save(); render(); track("nastaveni", { pole: "mschool", hodnota: b.dataset.v, kde: "trat" }); }
     else if (act === "mload") mathAnswer((S.load || []).filter(Boolean).length);
@@ -3240,7 +3266,7 @@
       $("s-school-label").textContent = t("secSchoolRead");
       $("s-school-help").textContent = t("sSchoolHelp");
       seg("s-school", lettersAbc().map(function (l) { return [l, l.toLocaleUpperCase(store.lang)]; }).concat([["all", t("sSchoolAll")]]),
-        schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; });
+        schoolUpTo(), function (v) { store.school = store.school || {}; store.school[store.lang] = v; dropUnread(); });
     }
     $("s-mschool-label").textContent = t("secSchoolMath");
     $("s-mschool-help").textContent = t("sMSchoolHelp");
