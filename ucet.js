@@ -144,7 +144,7 @@
       }).then(function () { me.mail = m; keep(); open(function (b) { b.appendChild(el("p", "ucet-plain", t("sent", { m: m }))); closer(); }); });
     });
   }
-  function account() {
+  function account() { if (!document.querySelector("#app.view-welcome")) { me.seen = true; keep(); } // kto účet otvoril sám po uvítaní, toho sa už nepýtať
     // ťuknutie skôr, než Firebase potvrdí prihlásenie: počká sa naň (inak by sa ukázalo prihlásenie hosťa)
     if (!user && !checked && signedHere()) return load().then(function (f) { return f.auth.authStateReady().then(function () { user = f.auth.currentUser; checked = true; place(); account(); }); }).catch(signInForm);
     if (!user) return signInForm();
@@ -176,7 +176,14 @@
     });
   }
   dlg.addEventListener("close", function () { asking = false; });
-  function firstVisit() { // prvá návšteva bez uloženého postupu: host, alebo účet len s e-mailom
+  // Rodič 27. 12. 2026: okno host / e-mail až po prvej dokončenej jazde, keď je čo uložiť, a až na trati alebo úvode,
+  // aby nerušilo víťaznú obrazovku. Len u toho, kto prišiel ako nový (me.ask).
+  function afterRide() {
+    if (!me.ask || me.seen || user || signedHere() || !document.querySelector("#app.view-home, #app.view-map") || document.querySelector("dialog[open]")) return;
+    var o; try { o = JSON.parse(read(KEY)); } catch (e) { return; }
+    if (o && o.wins > 0) firstVisit();
+  }
+  function firstVisit() { // host, alebo účet len s e-mailom
     me.seen = true; keep();
     open(function (b) {
       b.appendChild(el("p", "", t("hiText")));
@@ -214,7 +221,7 @@
     var b = el("button", "btn ghost", user ? t("title") : t("save")); b.type = "button"; b.addEventListener("click", account); s.appendChild(b);
   }
 
-  document.addEventListener("appka:render", function () { place(); if (user && !document.querySelector("#app.view-play") && read(KEY) !== me.copy) later(); });
+  document.addEventListener("appka:render", function () { place(); afterRide(); if (user && !document.querySelector("#app.view-play") && read(KEY) !== me.copy) later(); });
   document.addEventListener("appka:save", later);
   function later() { if (user) { clearTimeout(timer); timer = setTimeout(sync, 3000); } }
   document.addEventListener("visibilitychange", function () { if (user && (!document.hidden || read(KEY) !== me.copy)) sync(); });
@@ -240,7 +247,6 @@
       } else mailForm(t("again"), t("confirm"), enter);
     });
   } else if (signedHere()) watch();
-  else if (!me.seen && document.querySelector("#app.view-welcome")) firstVisit();
-  else if (!me.seen && document.querySelector("#app.view-intro")) // „Vítejte!“ až po úvodných kartách
-    document.addEventListener("intro-done", function () { if (!me.seen && document.querySelector("#app.view-welcome")) firstVisit(); });
+  else if (!me.seen && document.querySelector("#app.view-welcome, #app.view-intro")) { me.ask = true; keep(); } // nový človek: opýtať sa po prvej jazde
+  else afterRide(); // zavrel appku na víťaznej obrazovke: okno hneď pri otvorení, nie po náhodnom ťuknutí
 })();

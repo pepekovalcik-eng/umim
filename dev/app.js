@@ -2075,10 +2075,9 @@
     track("uvod", { volba: how, karta: introAt() + 1 + L().ui.intro.cards.length - introCards().length });
     S.view = S.introFrom === "home" ? "home" : "welcome"; S.introFrom = "";
     render(); scrollTo(0, 0);
-    document.dispatchEvent(new Event("intro-done")); // web/ucet.js potom ukáže „Vítejte!“ (host / e-mail)
   }
 
-  // Rodič 27. 12. 2026: prvá obrazovka je len meno a svet, pod nimi „Začít“ a „Ještě nastavit“;
+  // Rodič 27. 12. 2026: prvá obrazovka je len meno a svet, pod nimi „Začít“ a „Dodatečné nastavení“;
   // trasa a učivo zo školy sa rozbalia až druhým tlačidlom (S.wMore), inak platia predvolené.
   function renderWelcome() {
     var sc = school();
