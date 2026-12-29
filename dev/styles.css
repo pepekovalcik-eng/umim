@@ -173,6 +173,7 @@ button, input { text-transform: inherit; }
 .word .a, .word .c { color: var(--syl); }
 .word .b, .word .v { color: var(--green); }
 .word .dash { color: var(--ink); opacity: .85; margin: 0 .16em; }
+.word.sent:has(.dash) { column-gap: .85em; } /* rozdelená veta: medzera medzi slovami musí byť väčšia než pri pomlčke */
 .word.pop { animation: pop .6s ease; }
 .word.charge { animation: charge .52s linear both; }
 .word.launch { animation: launch .7s cubic-bezier(.2, .8, .3, 1); }
@@ -1742,3 +1743,6 @@ html[data-world="pohadka"] .module.stories:not(:disabled) { background: #0f6f7c;
 .field input[aria-invalid="true"] { border-color: #c22f22; outline-color: #c22f22; }
 .field-err { color: #b3261e; font-size: 1rem; }
 .field-err:empty { display: none; }
+
+/* úzky telefón: veta rozdelená po hláskach sa musí zmestiť na 3 riadky, aby sa karta medzi vetami nehýbala */
+@media (max-width: 340px) and (orientation: portrait) { .view-play .word.sent:has(.dash) { font-size: 1.75rem; } }

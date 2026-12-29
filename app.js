@@ -8,7 +8,7 @@
   // ---------- uložený stav ----------
   var store = { name: "", lang: "cs", caps: true, sound: true, progress: {}, themes: ["doprava"], rides: {}, school: { cs: "r" }, days: [], route: {}, trip: 0, wow: 5, routeKind: "kuryr", routes: {}, trips: {}, world: "doprava", mem: {}, log: {}, memV: 0, variant: "B", mix: 2, mschool: 10, open: {}, coll: { got: [], sets: [], used: {} },
     lines: {}, wins: 0, comics: {}, stories: {}, today: null, tipSeen: false, splitTog: {},
-    grade: 1, g2: null, g3: null, capsBy: {}, pseudo: 3, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
+    grade: 1, g2: null, g3: null, capsBy: {}, pseudo: 3, hlasky: false, // ročník; 2. ročník je v druhak.js (zatiaľ len /dev/)
     rewards: { on: false, prize: "", goal: 10, per: 10, stickers: 0, partial: 0, claimed: 0, v: 2 } };
   var isNew = true; // prvé spustenie na tomto zariadení: najprv uvítanie s menom
   try {
@@ -339,7 +339,12 @@
   // ---------- vykreslení textu ke čtení ----------
   function cased(s) { return store.caps ? s.toLocaleUpperCase(store.lang) : s; }
 
+  // Hlásky (rodič 29. 12. 2026): v Nastaveniach sa dá zvoliť delenie po hláskach namiesto slabík; CH (v slovenčine aj DZ, DŽ) je jedna hláska.
+  function sounds(s) { return s.match(store.lang === "sk" ? /ch|dz|dž|./gi : /ch|./gi) || []; }
+  var DASH = '<span class="dash">-</span>';
+  function canSplit(item) { return hasSyllables(item) || (!!store.hlasky && item[0].indexOf(" ") < 0 && sounds(item[0]).length > 1); }
   function wordHtml(item, level, split) {
+    var hl = !!store.hlasky && split;
     var words = item[0].split(" ");
     var single = words.length === 1 && words[0].indexOf("-") < 0;
     var html = words.map(function (raw, wi) {
@@ -348,10 +353,10 @@
       var out;
       if (single) {
         // jedna slabika: samohlásky zeleně, souhlásky modře
-        out = word.split("").map(function (ch, ci) {
-          var shown = !store.caps && ci === 0 && item[2] && item[2].vlastniJmeno ? ch.toLocaleUpperCase(store.lang) : cased(ch);
-          return '<span class="' + (VOWELS.indexOf(ch) >= 0 ? "v" : "c") + '">' + esc(shown) + "</span>";
-        }).join("");
+        out = (hl ? sounds(word) : word.split("")).map(function (ch, ci) {
+          var shown = !store.caps && ci === 0 && item[2] && item[2].vlastniJmeno ? ch.charAt(0).toLocaleUpperCase(store.lang) + ch.slice(1) : cased(ch);
+          return '<span class="' + (VOWELS.indexOf(ch.charAt(0).toLowerCase()) >= 0 ? "v" : "c") + '">' + esc(shown) + "</span>";
+        }).join(hl ? DASH : "");
       } else {
         // víc slabik: slabiky se střídají modrá / zelená
         out = word.split("-").map(function (syl, i) {
@@ -360,8 +365,8 @@
           if (!store.caps && i === 0 && (proper || (level.kind === "sentence" && wi === 0))) {
             txt = txt.charAt(0).toLocaleUpperCase(store.lang) + txt.slice(1);
           }
-          return '<span class="' + (i % 2 ? "b" : "a") + '">' + esc(txt) + "</span>";
-        }).join(split ? '<span class="dash">-</span>' : "");
+          return '<span class="' + (i % 2 ? "b" : "a") + '">' + (hl ? sounds(txt).map(esc).join(DASH) : esc(txt)) + "</span>";
+        }).join(split ? DASH : "");
       }
       return '<span class="w">' + out + esc(punct) + "</span>";
     }).join("");
@@ -371,7 +376,8 @@
   function hasSyllables(item) { return item[0].indexOf("-") >= 0; }
   function sizeN(item, level) {
     if (level.kind === "sentence") return 12;
-    return Math.max(item[0].length, 2) + (level.kind === "letter" ? 3 : 0);
+    var len = store.hlasky && level.kind !== "letter" ? item[0].replace(/-/g, "").length + sounds(item[0].replace(/-/g, "")).length - 1 : item[0].length; // po hláskach je pomlčiek viac
+    return Math.max(len, 2) + (level.kind === "letter" ? 3 : 0);
   }
 
   // ---------- zvuk ----------
@@ -2676,7 +2682,7 @@
       '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
       '<div class="note">' + esc(note) + "</div>" +
       '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + '" id="word" data-act="toggle" title="' + esc(t("split")) + '" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
-      '<p class="hint">' + esc(splitDef(lvOf(item)) && !S.split && hasSyllables(item) ? t("hintWhole") : lvOf(item).hint) + "</p>" +
+      '<p class="hint">' + esc(splitDef(lvOf(item)) && !S.split && canSplit(item) ? t("hintWhole") : store.hlasky ? String(lvOf(item).hint || "").replace("slabiky", "hlásky") : lvOf(item).hint) + "</p>" +
       '<div class="extras">' + extras + "</div>" +
       (store.tipSeen ? "" : '<div class="first-tip" role="note"><p>' + esc(t("tipFirst")) + '</p><button type="button" class="btn ghost" data-act="tipOk">' + esc(t("tipOk")) + "</button></div>") +
       "</section>" +
@@ -3178,7 +3184,7 @@
     else if (act === "jump") { if (!S.busy) goTo(+b.dataset.i); }
     else if (act === "toggle") {
       var item = S.order[S.pos];
-      if (!S.busy && hasSyllables(item)) {
+      if (!S.busy && canSplit(item)) {
         S.split = !S.split;
         var dl = splitDef(L().levels[S.level]); store.splitTog = store.splitTog || {}; store.splitTog[splitKey(L().levels[S.level])] = S.split !== dl; save();
         render();
@@ -3282,6 +3288,9 @@
     $("s-mix-label").textContent = t("sMix");
     $("s-mix-help").textContent = t("sMixHelp");
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
+    $("s-hlasky-label").textContent = t("sHlasky");
+    $("s-hlasky-help").textContent = t("sHlaskyHelp");
+    seg("s-hlasky", [["0", t("sHlaskySyl")], ["1", t("sHlaskyOn")]], store.hlasky ? "1" : "0", function (v) { store.hlasky = v === "1"; });
     $("s-pseudo-label").textContent = t("sPseudo");
     $("s-pseudo-help").textContent = t("sPseudoHelp");
     seg("s-pseudo", [0, 2, 3, 5].map(function (m) { return [String(m), m ? String(m) : t("off")]; }), String(store.pseudo || 0), function (v) { store.pseudo = +v; });
