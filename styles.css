@@ -173,7 +173,7 @@ button, input { text-transform: inherit; }
 .word .a, .word .c { color: var(--syl); }
 .word .b, .word .v { color: var(--green); }
 .word .dash { color: var(--ink); opacity: .85; margin: 0 .16em; }
-.word.sent:has(.dash) { column-gap: .85em; } /* rozdelená veta: medzera medzi slovami musí byť väčšia než pri pomlčke */
+.word.sent.hl { column-gap: .85em; } /* veta po hláskach: medzera medzi slovami musí byť väčšia než pri pomlčke */
 .word.pop { animation: pop .6s ease; }
 .word.charge { animation: charge .52s linear both; }
 .word.launch { animation: launch .7s cubic-bezier(.2, .8, .3, 1); }
@@ -1744,5 +1744,12 @@ html[data-world="pohadka"] .module.stories:not(:disabled) { background: #0f6f7c;
 .field-err { color: #b3261e; font-size: 1rem; }
 .field-err:empty { display: none; }
 
-/* úzky telefón: veta rozdelená po hláskach sa musí zmestiť na 3 riadky, aby sa karta medzi vetami nehýbala */
-@media (max-width: 340px) and (orientation: portrait) { .view-play .word.sent:has(.dash) { font-size: 1.75rem; } }
+/* Delenie po hláskach (.hl): pomlčiek je viac, preto môže byť písmo menšie než bežné minimum, aby dlhé slovo nepretieklo z karty.
+   Vety delené po slabikách sa nemenia. */
+.word { min-height: max(1.15em, 44px); }
+.view-play .word.hl:not(.sent) { font-size: clamp(1.1rem, calc(min(100vw, 760px) * 1.12 / var(--n)), 10.5rem); }
+@media (orientation: portrait) { .view-play .word.hl:not(.sent) { font-size: clamp(1.1rem, calc(min(100vw, 760px) * 1.12 / var(--n) + 2px), 10.5rem); } }
+@media (orientation: portrait) and (max-height: 720px) { .view-play .word.hl:not(.sent) { font-size: clamp(1.1rem, min(calc(min(100vw, 760px) * 1.12 / var(--n) + 2px), 19svh), 10.5rem); } }
+@media (orientation: landscape) and (max-height: 540px) { .view-play .word.hl:not(.sent) { font-size: clamp(1.1rem, min(calc((100vw - 260px) * 1.12 / var(--n)), 34vh), 10rem); } }
+@media (max-width: 340px) and (orientation: portrait) { .view-play .word.sent.hl { font-size: 1.75rem; min-height: 7.26rem; } }
+#settings .field { scroll-margin-top: 96px; }

@@ -342,7 +342,7 @@
   // Hlásky (rodič 29. 12. 2026): v Nastaveniach sa dá zvoliť delenie po hláskach namiesto slabík; CH (v slovenčine aj DZ, DŽ) je jedna hláska.
   function sounds(s) { return s.match(store.lang === "sk" ? /ch|dz|dž|./gi : /ch|./gi) || []; }
   var DASH = '<span class="dash">-</span>';
-  function canSplit(item) { return hasSyllables(item) || (!!store.hlasky && item[0].indexOf(" ") < 0 && sounds(item[0]).length > 1); }
+  function canSplit(item) { return hasSyllables(item) || (!!store.hlasky && sounds(item[0].replace(/[ .!?,-]/g, "")).length > 1); }
   function wordHtml(item, level, split) {
     var hl = !!store.hlasky && split;
     var words = item[0].split(" ");
@@ -2681,8 +2681,8 @@
       '<section class="card">' +
       '<div class="eyebrow">' + esc(eyebrow) + "</div>" +
       '<div class="note">' + esc(note) + "</div>" +
-      '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + '" id="word" data-act="toggle" title="' + esc(t("split")) + '" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
-      '<p class="hint">' + esc(splitDef(lvOf(item)) && !S.split && canSplit(item) ? t("hintWhole") : store.hlasky ? String(lvOf(item).hint || "").replace("slabiky", "hlásky") : lvOf(item).hint) + "</p>" +
+      '<button class="word' + (lv.kind === "sentence" ? " sent" : "") + (store.hlasky && S.split ? " hl" : "") + '" id="word" data-act="toggle" title="' + esc(t("split")) + '" style="--n:' + size + '" aria-label="' + esc(plain(item)) + '">' + wordHtml(item, lv, S.split) + "</button>" +
+      '<p class="hint">' + esc(splitDef(lvOf(item)) && !S.split && canSplit(item) ? t("hintWhole") : store.hlasky && S.split && lvOf(item).kind !== "sentence" && lvOf(item).kind !== "letter" && canSplit(item) ? t("hintHlasky") : lvOf(item).hint) + "</p>" +
       '<div class="extras">' + extras + "</div>" +
       (store.tipSeen ? "" : '<div class="first-tip" role="note"><p>' + esc(t("tipFirst")) + '</p><button type="button" class="btn ghost" data-act="tipOk">' + esc(t("tipOk")) + "</button></div>") +
       "</section>" +
@@ -3290,7 +3290,7 @@
     seg("s-mix", [4, 3, 2, 1].map(function (m) { return [String(m), (5 - m) + " : " + m]; }), String(store.mix), function (v) { store.mix = +v; });
     $("s-hlasky-label").textContent = t("sHlasky");
     $("s-hlasky-help").textContent = t("sHlaskyHelp");
-    seg("s-hlasky", [["0", t("sHlaskySyl")], ["1", t("sHlaskyOn")]], store.hlasky ? "1" : "0", function (v) { store.hlasky = v === "1"; });
+    seg("s-hlasky", [["0", t("sHlaskySyl")], ["1", t("sHlaskyOn")]], store.hlasky ? "1" : "0", function (v) { store.hlasky = v === "1"; if (store.splitTog) delete store.splitTog.on; }); // po prepnutí sú slová zase rozdelené, aby rodič zmenu hneď videl
     $("s-pseudo-label").textContent = t("sPseudo");
     $("s-pseudo-help").textContent = t("sPseudoHelp");
     seg("s-pseudo", [0, 2, 3, 5].map(function (m) { return [String(m), m ? String(m) : t("off")]; }), String(store.pseudo || 0), function (v) { store.pseudo = +v; });
