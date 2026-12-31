@@ -99,7 +99,7 @@ window.CONTENT = {
           ["📖", "Čtete spolu", "Dítě čte nahlas, vy klepnete ✓ nebo ✕."],
           ["🔁", "Co nešlo, se vrací", "Slovo s chybou přijde znovu."],
           ["⭐", "Hvězda až po čase", "17 z 20 napoprvé, ve dvou různých dnech, a po týdnu znovu."],
-          ["🧩", "Jízda: 20 slov nebo 10 příkladů", "Něco nového, něco starého k zopakování."]
+          ["🧩", "Jízda: 20 slov nebo 10 příkladů", "Něco nového, něco k zopakování. První čtení je kratší."]
         ],
         note: "Postup je uložený v prohlížeči tohoto zařízení."
       },
@@ -517,7 +517,7 @@ window.CONTENT = {
           ["📖", "Čítate spolu", "Dieťa číta nahlas, vy ťuknete ✓ alebo ✕."],
           ["🔁", "Čo nešlo, sa vracia", "Slovo s chybou príde znova."],
           ["⭐", "Hviezda až po čase", "17 z 20 na prvý pokus, v dvoch rôznych dňoch, a po týždni znova."],
-          ["🧩", "Jazda: 20 slov alebo 10 príkladov", "Niečo nové, niečo staré na zopakovanie."]
+          ["🧩", "Jazda: 20 slov alebo 10 príkladov", "Niečo nové, niečo na zopakovanie. Prvé čítanie je kratšie."]
         ],
         note: "Postup je uložený v prehliadači tohto zariadenia."
       },

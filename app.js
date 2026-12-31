@@ -2770,8 +2770,19 @@
 
   // Jedno Sedenie zo Slovníka: nezvládnuté slová Levelu, zvolené Témy majú prednosť,
   // zvyšok doplní Základná sada; zhruba každé štvrté slovo je Ochutnávka z ďalšieho Levelu.
-  var RIDE = 20;
-  function rideN(lv) { return lv && lv.ride ? lv.ride : isMath() ? MATH_RIDE : RIDE; }
+  var RIDE = 20, FIRST_RIDE = 10;
+  // Rodič 31. 12. 2026: úplne prvá jazda čítania má len 10 položiek (noví ľudia dlhú nedokončili);
+  // platí, kým dieťa nedokončí prvú jazdu čítania v ktoromkoľvek leveli. Ďalšie sú ako predtým.
+  function firstRead() {
+    if (isMath() || grade2()) return false;
+    function any(all, has) { // vo všetkých jazykoch, bez počítania (id „m-…“)
+      return Object.keys(all || {}).some(function (lg) {
+        return Object.keys(all[lg] || {}).some(function (id) { return id.indexOf("m-") !== 0 && has(all[lg][id]); });
+      });
+    }
+    return !any(store.log, function (g) { return g && g.days && g.days.length; }) && !any(store.progress, function (l) { return l && l.length; });
+  }
+  function rideN(lv) { return lv && lv.ride ? lv.ride : isMath() ? MATH_RIDE : firstRead() ? FIRST_RIDE : RIDE; }
   function byEase(a, b) { return a[2].narocnost - b[2].narocnost || Math.random() - 0.5; }
   // Poradie: slová s chybou, rozpracované (nie dnes), nové (Témy majú prednosť), potom zvyšok.
   function pickWords(level, count) {
@@ -2895,7 +2906,7 @@
   }
   function addPseudo(list, lv) {
     var n = store.pseudo || 0;
-    if (!n || !lv || !lv.dict || !(window.SLOVNIK || {})[store.lang] || list.length < 8) return list;
+    if (!n || firstRead() || !lv || !lv.dict || !(window.SLOVNIK || {})[store.lang] || list.length < 8) return list;
     var used = {}, made = [];
     shuffle(levelItems(lv).filter(function (it) { return !it[2].vlastniJmeno && !(it[2].znaky || []).length; })).some(function (it) {
       var w = pseudoFrom(it[0]);
@@ -2995,7 +3006,12 @@
     if (f >= 0) S.order = mixRide(i, f);
     else if (usesDict(lv)) S.order = buildRide(i);
     else {
-      S.order = shuffle(levelItems(lv).slice());
+      S.order = levelItems(lv).slice();
+      if (firstRead()) { // najprv prvé písmená podľa učebnice, dlhé samohlásky až nakoniec
+        var isLong = function (it) { return /^[áéíóúůý]$/i.test(it[0]); };
+        S.order = S.order.filter(function (it) { return !isLong(it); }).concat(S.order.filter(isLong)).slice(0, FIRST_RIDE);
+      }
+      S.order = shuffle(S.order);
       if (!S.order.length) { S.view = "map"; render(); return; }
     }
     track("jazda-zacatek", { level: lv.id, smisena: f >= 0 ? "ano" : "ne", dni: daysBucket(), trasa: routeKind() });
